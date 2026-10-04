@@ -62,6 +62,22 @@ def test_build_is_deterministic(cfg: Config, tmp_path: Path) -> None:
         assert (a / name).read_bytes() == (b / name).read_bytes()
 
 
+def assert_close(a: object, b: object, path: str = "") -> None:
+    """Equal structure and values, with floats compared to 1e-9."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        assert a.keys() == b.keys(), path
+        for k in a:
+            assert_close(a[k], b[k], f"{path}.{k}")
+    elif isinstance(a, list) and isinstance(b, list):
+        assert len(a) == len(b), path
+        for i, (x, y) in enumerate(zip(a, b, strict=True)):
+            assert_close(x, y, f"{path}[{i}]")
+    elif isinstance(a, float) or isinstance(b, float):
+        assert a == pytest.approx(b, rel=1e-9, abs=1e-9), path
+    else:
+        assert a == b, path
+
+
 def test_committed_fixture_is_up_to_date(
     cfg: Config, built: fx.Fixture, committed: dict[str, pd.DataFrame]
 ) -> None:
@@ -83,9 +99,13 @@ def test_committed_fixture_is_up_to_date(
     assert built.centreline.geometry.iloc[0].equals_exact(
         committed["centreline"].geometry.iloc[0], 1e-9
     )
-    assert json.loads((COMMITTED / "truth.json").read_text()) == json.loads(json.dumps(built.truth))
-    assert json.loads((COMMITTED / "osm_features.json").read_text()) == json.loads(
-        json.dumps(built.osm_features)
+    # numbers within 1e-9 (projection maths differs in the last digits between platforms), everything else exact
+    assert_close(
+        json.loads((COMMITTED / "truth.json").read_text()), json.loads(json.dumps(built.truth))
+    )
+    assert_close(
+        json.loads((COMMITTED / "osm_features.json").read_text()),
+        json.loads(json.dumps(built.osm_features)),
     )
 
 
