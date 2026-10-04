@@ -1,0 +1,380 @@
+"""The Raasta API (PLAN §8.11; tasks E2, E3).
+
+Read-mostly endpoints over one finished run per corridor (``db.repo.FileRepo``), a live budget plan, reviews and a
+hash-chained audit log per browser session. Every response goes through ``public``, which removes internal
+provenance keys (``status``, ``rule_status``, ``licence_tier``, ``source``) at any depth; the optimiser's own result
+status is served as ``outcome``. Only blurred images are served.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any, Literal
+
+import orjson
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+from slowapi import Limiter
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
+
+from raasta import __version__
+from raasta.api.audit import SessionStore
+from raasta.core.config import Config
+from raasta.db.repo import INTERNAL_KEYS, FileRepo, NotFoundError, plain
+from raasta.optimise.mckp import solve
+from raasta.stages.s15_plans import plan_json
+
+SESSION_COOKIE = "raasta_session"
+PLAN_RATE = "30/minute"
+MAX_STRIP_M = 5000.0  # one request renders at most five 1 km sheets
+MAX_BUDGET_INR = 10**11  # 10,000 crore: far above any corridor programme, rejects nonsense input
+
+
+def public(v: Any) -> Any:
+    """``v`` without internal provenance keys, at any depth."""
+    if isinstance(v, dict):
+        return {k: public(x) for k, x in v.items() if k not in INTERNAL_KEYS}
+    if isinstance(v, list):
+        return [public(x) for x in v]
+    return v
+
+
+class PublicJSON(JSONResponse):
+    media_type = "application/json"
+
+    def render(self, content: Any) -> bytes:
+        return orjson.dumps(public(plain(content)), option=orjson.OPT_NON_STR_KEYS)
+
+
+# --------------------------------------------------------------------------------------------
+# request bodies
+# --------------------------------------------------------------------------------------------
+class PlanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    budget_inr: int = Field(ge=0, le=MAX_BUDGET_INR)
+    lambda_safety: float = Field(default=1.0, ge=0.0, le=10.0)
+    scenario: Literal["standard", "pre_monsoon"] = "standard"
+    must_do_policy: bool = True
+
+
+class ReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    item_type: Literal["finding", "plan_item", "segment"]
+    item_id: str = Field(min_length=1, max_length=64)
+    decision: Literal["accept", "reject", "correct"]
+    reviewer_name: str = Field(min_length=1, max_length=80)
+    note: str = Field(default="", max_length=2000)
+    correction: dict[str, Any] | None = None
+
+
+# --------------------------------------------------------------------------------------------
+# app
+# --------------------------------------------------------------------------------------------
+def create_app(
+    data_dir: Path,
+    cfg: Config,
+    corridors: list[str] | None = None,
+    *,
+    metrics_dir: Path | None = None,
+    cors_origins: list[str] | None = None,
+    hosted: bool = False,
+    static_dir: Path | None = None,
+) -> FastAPI:
+    """``corridors``: ids to serve (default: every configured corridor with a run in ``data_dir``)."""
+    wanted = corridors if corridors is not None else sorted(cfg.corridors)
+    repos: dict[str, FileRepo] = {}
+    for cid in wanted:
+        try:
+            repos[cid] = FileRepo.latest(data_dir, cfg, cid)
+        except NotFoundError:
+            if corridors is not None:
+                raise
+    sessions = SessionStore()
+    limiter = Limiter(key_func=get_remote_address)
+
+    app = FastAPI(title="Raasta API", version=__version__, default_response_class=PublicJSON)
+    app.state.limiter = limiter
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins or ["http://localhost:5173"],
+        allow_credentials=True,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+
+    @app.exception_handler(NotFoundError)
+    async def _not_found(request: Request, exc: NotFoundError) -> PublicJSON:
+        return PublicJSON({"detail": f"not found: {exc}"}, status_code=404)
+
+    @app.exception_handler(RateLimitExceeded)
+    async def _rate(request: Request, exc: RateLimitExceeded) -> PublicJSON:
+        return PublicJSON({"detail": f"too many requests: {exc.detail}"}, status_code=429)
+
+    def repo(corridor_id: str) -> FileRepo:
+        r = repos.get(corridor_id)
+        if r is None:
+            raise NotFoundError(f"corridor {corridor_id}")
+        return r
+
+    def session_id(request: Request, response: Response) -> str:
+        sid = request.cookies.get(SESSION_COOKIE)
+        if not sid or len(sid) > 64:
+            sid = sessions.new_id()
+            response.set_cookie(SESSION_COOKIE, sid, httponly=True, samesite="lax", secure=hosted)
+        return sid
+
+    # -- read endpoints --------------------------------------------------------------------------
+    @app.get("/health")
+    def health() -> dict[str, Any]:
+        return {"ok": True, "version": __version__, "corridors": sorted(repos)}
+
+    @app.get("/corridors")
+    def list_corridors() -> list[dict[str, Any]]:
+        return [
+            {k: v for k, v in r.corridor().items() if k != "geometry"}
+            for _, r in sorted(repos.items())
+        ]
+
+    @app.get("/corridors/{corridor_id}")
+    def get_corridor(corridor_id: str) -> dict[str, Any]:
+        return repo(corridor_id).corridor()
+
+    @app.get("/corridors/{corridor_id}/segments")
+    def get_segments(corridor_id: str) -> dict[str, Any]:
+        return repo(corridor_id).segments_geojson()
+
+    @app.get("/corridors/{corridor_id}/segments/{segment_id}")
+    def get_segment(corridor_id: str, segment_id: str) -> dict[str, Any]:
+        return repo(corridor_id).segment(segment_id)
+
+    @app.get("/corridors/{corridor_id}/findings")
+    def get_findings(
+        corridor_id: str,
+        type: str | None = Query(default=None, max_length=32),
+        criticality: str | None = Query(default=None, max_length=16),
+    ) -> list[dict[str, Any]]:
+        return repo(corridor_id).findings(type, criticality)
+
+    @app.get("/corridors/{corridor_id}/findings/{finding_id}")
+    def get_finding(corridor_id: str, finding_id: str) -> dict[str, Any]:
+        return repo(corridor_id).finding(finding_id)
+
+    @app.get("/corridors/{corridor_id}/at-risk")
+    def get_at_risk(
+        corridor_id: str, limit: int = Query(default=50, ge=1, le=500)
+    ) -> list[dict[str, Any]]:
+        return repo(corridor_id).at_risk(limit)
+
+    @app.get("/corridors/{corridor_id}/frontier")
+    def get_frontier(
+        corridor_id: str, scenario: Literal["standard", "pre_monsoon"] = "standard"
+    ) -> list[dict[str, Any]]:
+        return repo(corridor_id).frontier(scenario)
+
+    @app.get("/corridors/{corridor_id}/plans")
+    def get_plans(corridor_id: str) -> list[dict[str, Any]]:
+        return repo(corridor_id).plans()
+
+    @app.get("/corridors/{corridor_id}/plans/{plan_id}")
+    def get_plan(corridor_id: str, plan_id: str) -> dict[str, Any]:
+        return repo(corridor_id).plan(plan_id)
+
+    @app.get("/corridors/{corridor_id}/works")
+    def get_works(
+        corridor_id: str, scenario: Literal["standard", "pre_monsoon"] = "standard"
+    ) -> list[dict[str, Any]]:
+        return repo(corridor_id).works(scenario)
+
+    @app.get("/corridors/{corridor_id}/sensitivity")
+    def get_sensitivity(
+        corridor_id: str, scenario: Literal["standard", "pre_monsoon"] = "standard"
+    ) -> list[dict[str, Any]]:
+        return repo(corridor_id).sensitivity(scenario)
+
+    @app.get("/corridors/{corridor_id}/monsoon")
+    def get_monsoon(corridor_id: str) -> dict[str, Any]:
+        return repo(corridor_id).monsoon()
+
+    @app.get("/corridors/{corridor_id}/resurvey")
+    def get_resurvey(corridor_id: str) -> list[dict[str, Any]]:
+        return repo(corridor_id).resurvey()
+
+    @app.get("/corridors/{corridor_id}/images/{image_id}", response_class=FileResponse)
+    def get_image(corridor_id: str, image_id: str) -> FileResponse:
+        return FileResponse(repo(corridor_id).image_path(image_id), media_type="image/jpeg")
+
+    @app.get("/corridors/{corridor_id}/images/{image_id}/detections")
+    def get_image_detections(corridor_id: str, image_id: str) -> dict[str, Any]:
+        return repo(corridor_id).image_detections(image_id)
+
+    @app.get("/eval/summary")
+    def eval_summary() -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "note": "Public-benchmark numbers; field numbers are reported separately.",
+            "models": {},
+        }
+        for f in sorted((metrics_dir or Path("metrics")).glob("*_public.json")):
+            doc = json.loads(f.read_text())
+            runs = doc.get("runs") or {"run": doc.get("run")}
+            out["models"][doc.get("model", f.stem)] = {
+                "note": doc.get("note"),
+                "runs": {
+                    name: {"test": r.get("test"), "val": r.get("val")}
+                    for name, r in runs.items()
+                    if r
+                },
+            }
+        return out
+
+    # -- strip chart and exports ------------------------------------------------------------------
+    @app.get("/corridors/{corridor_id}/strip", response_class=Response)
+    def get_strip(
+        corridor_id: str,
+        from_m: float = Query(default=0.0, ge=0.0),
+        to_m: float = Query(default=1000.0, gt=0.0),
+        plan_id: str | None = Query(default=None, max_length=64),
+    ) -> Response:
+        from raasta.reporting.strip import render_strip
+
+        if to_m - from_m > MAX_STRIP_M:
+            raise HTTPException(
+                status_code=422, detail=f"at most {MAX_STRIP_M:g} m per strip request"
+            )
+        r = repo(corridor_id)
+        plan = r.plan(plan_id) if plan_id else None
+        try:
+            svg = render_strip(r, from_m, to_m, plan)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return Response(svg, media_type="image/svg+xml")
+
+    def _csv(text: str, name: str) -> Response:
+        return Response(
+            text,
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
+
+    @app.get("/corridors/{corridor_id}/export/findings.csv", response_class=Response)
+    def export_findings(corridor_id: str) -> Response:
+        from raasta.reporting.exports import findings_csv
+
+        return _csv(findings_csv(repo(corridor_id)), f"{corridor_id}_findings.csv")
+
+    @app.get("/corridors/{corridor_id}/export/segments.csv", response_class=Response)
+    def export_segments(corridor_id: str) -> Response:
+        from raasta.reporting.exports import segments_csv
+
+        return _csv(segments_csv(repo(corridor_id)), f"{corridor_id}_segments.csv")
+
+    @app.get("/corridors/{corridor_id}/plans/{plan_id}/work_orders.csv", response_class=Response)
+    def export_work_orders(
+        corridor_id: str, plan_id: str, sid: str = Depends(session_id)
+    ) -> Response:
+        from raasta.reporting.exports import work_orders_csv
+
+        r = repo(corridor_id)
+        text = work_orders_csv(r, r.plan(plan_id), sessions.get(sid).entries)
+        return _csv(text, f"{corridor_id}_{plan_id}_work_orders.csv")
+
+    # -- live plan -------------------------------------------------------------------------------
+    @app.post("/corridors/{corridor_id}/plan")
+    @limiter.limit(PLAN_RATE)
+    def post_plan(request: Request, corridor_id: str, body: PlanRequest) -> dict[str, Any]:
+        r = repo(corridor_id)
+        items = r.interventions(body.scenario)
+        pc = cfg.pipeline.planning
+        plan = solve(
+            items, body.budget_inr, lam=body.lambda_safety, enforce_must_do=body.must_do_policy,
+            min_benefit_cost_ratio=pc.min_benefit_cost_ratio, time_limit_s=pc.time_limit_s,
+            segment_lengths=r.segment_lengths(),
+        )  # fmt: skip
+        doc = plan_json(plan, items)
+        doc["params"]["outcome"] = doc["params"].pop("status")
+        doc["params"]["scenario"] = body.scenario
+        doc["selected_iv_ids"] = plan.selected
+        return doc
+
+    # -- reviews and the audit log -----------------------------------------------------------------
+    def _check_item(r: FileRepo, item_type: str, item_id: str) -> None:
+        if item_type == "finding":
+            r.finding(item_id)
+        elif item_type == "segment":
+            r.segment(item_id)
+        else:
+            ids = set(r.interventions("standard")["iv_id"]) | set(
+                r.interventions("pre_monsoon")["iv_id"]
+            )
+            if item_id not in ids:
+                raise NotFoundError(f"plan item {item_id}")
+
+    @app.post("/corridors/{corridor_id}/reviews")
+    def post_review(
+        corridor_id: str, body: ReviewRequest, sid: str = Depends(session_id)
+    ) -> dict[str, Any]:
+        r = repo(corridor_id)
+        _check_item(r, body.item_type, body.item_id)
+        try:
+            entry = sessions.get(sid).append(
+                actor=body.reviewer_name, action=f"review.{body.decision}",
+                payload={"corridor": corridor_id, "run": r.run_id, **body.model_dump(exclude={"reviewer_name"})},
+            )  # fmt: skip
+        except OverflowError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return entry
+
+    @app.get("/audit-log")
+    def get_audit_log(verify: bool = False, sid: str = Depends(session_id)) -> dict[str, Any]:
+        log = sessions.get(sid)
+        out: dict[str, Any] = {"entries": log.entries}
+        if verify:
+            out["verification"] = log.verify()
+        return out
+
+    @app.post("/reset-demo")
+    def reset_demo(sid: str = Depends(session_id)) -> dict[str, Any]:
+        sessions.reset(sid)
+        return {"reset": True}
+
+    if static_dir is not None and (static_dir / "index.html").is_file():
+        from fastapi.staticfiles import StaticFiles
+
+        app.mount(
+            "/", StaticFiles(directory=static_dir, html=True), name="web"
+        )  # after the API routes
+
+        @app.middleware("http")
+        async def _no_stale_page(request: Request, call_next: Any) -> Response:
+            # the page names its hashed bundles; it must be re-checked so a redeploy reaches every browser
+            response: Response = await call_next(request)
+            if request.url.path in ("/", "/index.html"):
+                response.headers["Cache-Control"] = "no-cache"
+            return response
+
+    return app
+
+
+def app_from_env() -> FastAPI:
+    """Entry point for ``uvicorn raasta.api.app:app_from_env --factory`` (settings from the environment)."""
+    from raasta.core.config import load_config
+
+    origins = [o for o in os.environ.get("RAASTA_CORS_ORIGINS", "").split(",") if o]
+    corridors = [c for c in os.environ.get("RAASTA_CORRIDORS", "").split(",") if c] or None
+    return create_app(
+        Path(os.environ.get("RAASTA_DATA_DIR", "data")),
+        load_config(),
+        corridors,
+        metrics_dir=Path(os.environ.get("RAASTA_METRICS_DIR", "metrics")),
+        cors_origins=origins or None,
+        hosted=os.environ.get("RAASTA_ENV") == "hosted",
+        static_dir=Path(os.environ["RAASTA_STATIC_DIR"])
+        if os.environ.get("RAASTA_STATIC_DIR")
+        else None,
+    )

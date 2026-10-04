@@ -1,0 +1,9 @@
+# Synthetic test corridor (task A6 generates the fixture data for it).
+id: synthetic
+name: Synthetic test corridor (about 2 km)
+imagery: fixture
+road_category: highway
+highway_class: primary
+direction: forward
+buffer_m: 30
+as_of_date: "2026-10-02"

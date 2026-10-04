@@ -1,0 +1,1209 @@
+{
+  "bridges": [
+    {
+      "ch_end_m": 1750.0,
+      "ch_start_m": 1700.0
+    }
+  ],
+  "camera": {
+    "cx": 960.0,
+    "cy": 540.0,
+    "f": 1000.0,
+    "height": 1080,
+    "height_m": 1.4,
+    "lateral_offset_m": -1.75,
+    "width": 1920,
+    "z_max_ground": 30.0,
+    "z_max_upright": 60.0,
+    "z_min_ground": 3.0,
+    "z_min_upright": 5.0
+  },
+  "carriageway_width_m": 7.0,
+  "curves": [
+    {
+      "ch_end_m": 520.0,
+      "ch_start_m": 400.0,
+      "direction": "right",
+      "id": "curve_1",
+      "radius_m": 150,
+      "v_app_kmh": 100.0,
+      "v_safe_kmh": 64.738,
+      "warrants_curve_sign": true
+    },
+    {
+      "ch_end_m": 740.0,
+      "ch_start_m": 630.0,
+      "direction": "left",
+      "id": "curve_2",
+      "radius_m": 180,
+      "v_app_kmh": 100.0,
+      "v_safe_kmh": 70.917,
+      "warrants_curve_sign": true
+    },
+    {
+      "ch_end_m": 1150.0,
+      "ch_start_m": 1000.0,
+      "direction": "right",
+      "id": "curve_3",
+      "radius_m": 400,
+      "v_app_kmh": 100.0,
+      "v_safe_kmh": 105.717,
+      "warrants_curve_sign": false
+    },
+    {
+      "ch_end_m": 1910.0,
+      "ch_start_m": 1850.0,
+      "direction": "right",
+      "id": "curve_4",
+      "radius_m": 300,
+      "v_app_kmh": 100.0,
+      "v_safe_kmh": 91.553,
+      "warrants_curve_sign": false
+    },
+    {
+      "ch_end_m": 2100.0,
+      "ch_start_m": 2040.0,
+      "direction": "left",
+      "id": "curve_5",
+      "radius_m": 300,
+      "v_app_kmh": 100.0,
+      "v_safe_kmh": 91.553,
+      "warrants_curve_sign": false
+    }
+  ],
+  "expected_drainage": [
+    {
+      "ch_start_m": 0.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 0,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 0.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 0,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 100.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 1,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 100.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 1,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 200.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 2,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 200.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 2,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 300.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 3,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 300.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 3,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 400.0,
+      "expected_state": "drain_clear",
+      "n_images": 21,
+      "segment_index": 4,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 400.0,
+      "expected_state": "drain_clear",
+      "n_images": 21,
+      "segment_index": 4,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 500.0,
+      "expected_state": "drain_blocked",
+      "n_images": 20,
+      "segment_index": 5,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 500.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 5,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 600.0,
+      "expected_state": "drain_clear",
+      "n_images": 19,
+      "segment_index": 6,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 600.0,
+      "expected_state": "drain_clear",
+      "n_images": 19,
+      "segment_index": 6,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 700.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 7,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 700.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 7,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 800.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 8,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 800.0,
+      "expected_state": "drain_blocked",
+      "n_images": 20,
+      "segment_index": 8,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 900.0,
+      "expected_state": "drain_clear",
+      "n_images": 21,
+      "segment_index": 9,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 900.0,
+      "expected_state": "drain_clear",
+      "n_images": 21,
+      "segment_index": 9,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1000.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 10,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1000.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 10,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1100.0,
+      "expected_state": "not_visible",
+      "n_images": 1,
+      "segment_index": 11,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1100.0,
+      "expected_state": "not_visible",
+      "n_images": 1,
+      "segment_index": 11,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1200.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 12,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1200.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 12,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1300.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 13,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1300.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 13,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1400.0,
+      "expected_state": "no_drain_visible",
+      "n_images": 20,
+      "segment_index": 14,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1400.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 14,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1500.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 15,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1500.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 15,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1600.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 16,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1600.0,
+      "expected_state": "drain_blocked",
+      "n_images": 20,
+      "segment_index": 16,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1700.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 17,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1700.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 17,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1800.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 18,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1800.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 18,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 1900.0,
+      "expected_state": "drain_clear",
+      "n_images": 19,
+      "segment_index": 19,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 1900.0,
+      "expected_state": "drain_clear",
+      "n_images": 19,
+      "segment_index": 19,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 2000.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 20,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 2000.0,
+      "expected_state": "drain_clear",
+      "n_images": 20,
+      "segment_index": 20,
+      "side": "R"
+    },
+    {
+      "ch_start_m": 2100.0,
+      "expected_state": "drain_clear",
+      "n_images": 21,
+      "segment_index": 21,
+      "side": "L"
+    },
+    {
+      "ch_start_m": 2100.0,
+      "expected_state": "drain_clear",
+      "n_images": 21,
+      "segment_index": 21,
+      "side": "R"
+    }
+  ],
+  "expected_findings": [
+    {
+      "finding_type": "missing",
+      "note": "no curve-left sign anywhere near curve 2",
+      "rule_id": "CURVE_WARNING_SIGN",
+      "sign_type": "curve_left",
+      "target": "curve_2",
+      "window_m": [
+        385.0,
+        450.0
+      ]
+    },
+    {
+      "finding_type": "present_ok",
+      "matched_object": "sign_curve_right_190",
+      "rule_id": "CURVE_WARNING_SIGN",
+      "target": "curve_1",
+      "window_m": [
+        155.0,
+        220.0
+      ]
+    },
+    {
+      "finding_type": "missing",
+      "note": "tangent 110 m < 120 m; the fixture has only a curve_right sign there",
+      "rule_id": "REVERSE_BEND_SIGN",
+      "sign_type": "reverse_bend",
+      "target": "curve_1+curve_2"
+    },
+    {
+      "finding_type": "faded",
+      "matched_object": "sign_school_1290",
+      "rule_id": "SCHOOL_AHEAD",
+      "target": "school_1500",
+      "window_m": [
+        1255.0,
+        1320.0
+      ]
+    },
+    {
+      "finding_type": "damaged",
+      "rule_id": "BARRIER_BRIDGE_APPROACH",
+      "side": "L",
+      "target": "bridge_1700",
+      "window_m": [
+        1675,
+        1700
+      ]
+    },
+    {
+      "finding_type": "present_ok",
+      "rule_id": "BARRIER_BRIDGE_APPROACH",
+      "side": "R",
+      "target": "bridge_1700",
+      "window_m": [
+        1675,
+        1700
+      ]
+    }
+  ],
+  "expected_segments": [
+    {
+      "area_m2": 700.0,
+      "band": "Good",
+      "ch_end_m": 100.0,
+      "ch_start_m": 0.0,
+      "param_ratings": {
+        "cracking": 3.0,
+        "patching": 3.0,
+        "potholes": 3.0,
+        "ravelling": 3.0
+      },
+      "quantities_pct": {
+        "cracking": 0.0,
+        "patching": 0.0,
+        "potholes": 0.0,
+        "ravelling": 0.0
+      },
+      "rating_irc_norm": 3.0
+    },
+    {
+      "area_m2": 700.0,
+      "band": "Good",
+      "ch_end_m": 300.0,
+      "ch_start_m": 200.0,
+      "param_ratings": {
+        "cracking": 3.0,
+        "patching": 3.0,
+        "potholes": 1.9,
+        "ravelling": 3.0
+      },
+      "quantities_pct": {
+        "cracking": 0.0,
+        "patching": 0.0,
+        "potholes": 0.1683,
+        "ravelling": 0.0
+      },
+      "rating_irc_norm": 2.8
+    },
+    {
+      "area_m2": 700.0,
+      "band": "Good",
+      "ch_end_m": 900.0,
+      "ch_start_m": 800.0,
+      "param_ratings": {
+        "cracking": 1.8,
+        "patching": 3.0,
+        "potholes": 3.0,
+        "ravelling": 3.0
+      },
+      "quantities_pct": {
+        "cracking": 5.714286,
+        "patching": 0.0,
+        "potholes": 0.0,
+        "ravelling": 0.0
+      },
+      "rating_irc_norm": 2.6
+    }
+  ],
+  "extent_inversion": "see raasta.fixture module docstring and docs/decisions.md ADR-003",
+  "fixture_id": "synthetic",
+  "gap_m": [
+    1100.0,
+    1200.0
+  ],
+  "junctions": [
+    {
+      "ch_m": 1300.0,
+      "side": "L",
+      "type": "t_junction"
+    }
+  ],
+  "n_images": 422,
+  "no_requirement": [
+    {
+      "rule_id": "CURVE_WARNING_SIGN",
+      "target": "curve_3",
+      "why": "V_safe not below V_app - 15"
+    },
+    {
+      "rule_id": "CURVE_WARNING_SIGN",
+      "target": "curve_4",
+      "why": "V_safe not below V_app - 15"
+    },
+    {
+      "rule_id": "CURVE_WARNING_SIGN",
+      "target": "curve_5",
+      "why": "V_safe not below V_app - 15"
+    },
+    {
+      "rule_id": "REVERSE_BEND_SIGN",
+      "target": "curve_2+curve_3",
+      "why": "tangent >= 120 m"
+    },
+    {
+      "rule_id": "REVERSE_BEND_SIGN",
+      "target": "curve_4+curve_5",
+      "why": "tangent >= 120 m"
+    }
+  ],
+  "nominal_length_m": 2200,
+  "notes": "Chainage is metres along the polyline; offsets are signed (+ right). The survey is forward-direction only, so requirements for the opposite approach are not_assessable. Only the findings in expected_findings and no_requirement are asserted; other rules (chevrons, delineators, junction sign, markings) produce unasserted findings.",
+  "objects": [
+    {
+      "across_m": 0.5,
+      "along_m": 0.6,
+      "chainage_m": 230,
+      "class_name": "pothole",
+      "extent_m2": 0.23561944901923448,
+      "id": "pothole_1",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -1.5,
+      "side": "L"
+    },
+    {
+      "across_m": 0.5,
+      "along_m": 0.6,
+      "chainage_m": 233,
+      "class_name": "pothole",
+      "extent_m2": 0.23561944901923448,
+      "id": "pothole_2",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.0,
+      "side": "R"
+    },
+    {
+      "across_m": 0.5,
+      "along_m": 0.6,
+      "chainage_m": 236,
+      "class_name": "pothole",
+      "extent_m2": 0.23561944901923448,
+      "id": "pothole_3",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -0.5,
+      "side": "L"
+    },
+    {
+      "across_m": 0.5,
+      "along_m": 0.6,
+      "chainage_m": 260,
+      "class_name": "pothole",
+      "extent_m2": 0.23561944901923448,
+      "id": "pothole_4",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.5,
+      "side": "R"
+    },
+    {
+      "across_m": 0.5,
+      "along_m": 0.6,
+      "chainage_m": 264,
+      "class_name": "pothole",
+      "extent_m2": 0.23561944901923448,
+      "id": "pothole_5",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 6,
+      "offset_m": -1.5,
+      "side": "L"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 805,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_1",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -1.0,
+      "side": "L"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 815,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_2",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.0,
+      "side": "R"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 825,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_3",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -1.0,
+      "side": "L"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 835,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_4",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.0,
+      "side": "R"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 845,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_5",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -1.0,
+      "side": "L"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 855,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_6",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.0,
+      "side": "R"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 865,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_7",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -1.0,
+      "side": "L"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 875,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_8",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.0,
+      "side": "R"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 885,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_9",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -1.0,
+      "side": "L"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 895,
+      "class_name": "alligator_crack",
+      "extent_m2": 4.0,
+      "id": "alligator_10",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.0,
+      "side": "R"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 1405,
+      "class_name": "ravelling",
+      "extent_m2": 4.0,
+      "id": "ravelling_1",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 0.5,
+      "side": "R"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 1420,
+      "class_name": "ravelling",
+      "extent_m2": 4.0,
+      "id": "ravelling_2",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 0.5,
+      "side": "R"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 1435,
+      "class_name": "ravelling",
+      "extent_m2": 4.0,
+      "id": "ravelling_3",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 0.5,
+      "side": "R"
+    },
+    {
+      "across_m": 2.0,
+      "along_m": 2.0,
+      "chainage_m": 1450,
+      "class_name": "ravelling",
+      "extent_m2": 4.0,
+      "id": "ravelling_4",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 0.5,
+      "side": "R"
+    },
+    {
+      "across_m": 3.0,
+      "along_m": 0.3,
+      "chainage_m": 120,
+      "class_name": "transverse_crack",
+      "extent_m2": 0.8999999999999999,
+      "id": "transverse_1",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -0.5,
+      "side": "L"
+    },
+    {
+      "across_m": 3.0,
+      "along_m": 0.3,
+      "chainage_m": 600,
+      "class_name": "transverse_crack",
+      "extent_m2": 0.8999999999999999,
+      "id": "transverse_2",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 0.0,
+      "side": "C"
+    },
+    {
+      "across_m": 0.2,
+      "along_m": 3.0,
+      "chainage_m": 340,
+      "class_name": "longitudinal_crack",
+      "extent_m2": 0.6000000000000001,
+      "id": "longitudinal_1",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.2,
+      "side": "R"
+    },
+    {
+      "across_m": 0.2,
+      "along_m": 3.0,
+      "chainage_m": 1600,
+      "class_name": "longitudinal_crack",
+      "extent_m2": 0.6000000000000001,
+      "id": "longitudinal_2",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -1.2,
+      "side": "L"
+    },
+    {
+      "across_m": 1.5,
+      "along_m": 2.0,
+      "chainage_m": 560,
+      "class_name": "patch",
+      "extent_m2": 3.0,
+      "id": "patch_1",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": 1.0,
+      "side": "R"
+    },
+    {
+      "across_m": 1.5,
+      "along_m": 2.0,
+      "chainage_m": 1650,
+      "class_name": "patch",
+      "extent_m2": 3.0,
+      "id": "patch_2",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -1.0,
+      "side": "L"
+    },
+    {
+      "across_m": 0.5,
+      "along_m": 4.0,
+      "chainage_m": 960,
+      "class_name": "edge_break",
+      "extent_m2": 2.0,
+      "id": "edge_break_1",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 4,
+      "offset_m": 3.2,
+      "side": "R"
+    },
+    {
+      "across_m": 0.5,
+      "along_m": 4.0,
+      "chainage_m": 1800,
+      "class_name": "edge_break",
+      "extent_m2": 2.0,
+      "id": "edge_break_2",
+      "kind": "ground",
+      "model": "A",
+      "n_views": 5,
+      "offset_m": -3.2,
+      "side": "L"
+    },
+    {
+      "across_m": 0.15,
+      "along_m": 2.0,
+      "chainage_m": 30,
+      "class_name": "marking_faded",
+      "extent_m2": 0.3,
+      "id": "marking_faded_1",
+      "kind": "ground",
+      "model": "B",
+      "n_views": 5,
+      "offset_m": 0.0,
+      "side": "C"
+    },
+    {
+      "across_m": 0.15,
+      "along_m": 2.0,
+      "chainage_m": 90,
+      "class_name": "marking_faded",
+      "extent_m2": 0.3,
+      "id": "marking_faded_2",
+      "kind": "ground",
+      "model": "B",
+      "n_views": 5,
+      "offset_m": 0.0,
+      "side": "C"
+    },
+    {
+      "across_m": 0.15,
+      "along_m": 2.0,
+      "chainage_m": 150,
+      "class_name": "marking_faded",
+      "extent_m2": 0.3,
+      "id": "marking_faded_3",
+      "kind": "ground",
+      "model": "B",
+      "n_views": 5,
+      "offset_m": 0.0,
+      "side": "C"
+    },
+    {
+      "chainage_m": 60,
+      "class_name": "traffic_sign",
+      "condition": "ok",
+      "height_m": 2.5,
+      "id": "sign_speed_60",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 12,
+      "offset_m": -4.5,
+      "side": "L",
+      "sign_type": "speed_limit",
+      "width_m": 0.9
+    },
+    {
+      "chainage_m": 190,
+      "class_name": "traffic_sign",
+      "condition": "ok",
+      "height_m": 2.5,
+      "id": "sign_curve_right_190",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 12,
+      "offset_m": -4.5,
+      "side": "L",
+      "sign_type": "curve_right",
+      "width_m": 0.9
+    },
+    {
+      "chainage_m": 1290,
+      "class_name": "traffic_sign",
+      "condition": "faded",
+      "height_m": 2.5,
+      "id": "sign_school_1290",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 12,
+      "offset_m": -4.5,
+      "side": "L",
+      "sign_type": "school_ahead",
+      "width_m": 0.9
+    },
+    {
+      "chainage_m": 1600,
+      "class_name": "traffic_sign",
+      "condition": "ok",
+      "height_m": 2.5,
+      "id": "sign_speed_1600",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.5,
+      "side": "L",
+      "sign_type": "speed_limit",
+      "width_m": 0.9
+    },
+    {
+      "chainage_m": 1676,
+      "class_name": "crash_barrier",
+      "condition": "damaged",
+      "height_m": 0.75,
+      "id": "barrier_L_1676",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.2,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 2.0
+    },
+    {
+      "chainage_m": 1676,
+      "class_name": "crash_barrier",
+      "condition": "ok",
+      "height_m": 0.75,
+      "id": "barrier_R_1676",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 10,
+      "offset_m": 4.2,
+      "side": "R",
+      "sign_type": null,
+      "width_m": 2.0
+    },
+    {
+      "chainage_m": 1686,
+      "class_name": "crash_barrier",
+      "condition": "damaged",
+      "height_m": 0.75,
+      "id": "barrier_L_1686",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.2,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 2.0
+    },
+    {
+      "chainage_m": 1686,
+      "class_name": "crash_barrier",
+      "condition": "ok",
+      "height_m": 0.75,
+      "id": "barrier_R_1686",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 10,
+      "offset_m": 4.2,
+      "side": "R",
+      "sign_type": null,
+      "width_m": 2.0
+    },
+    {
+      "chainage_m": 1696,
+      "class_name": "crash_barrier",
+      "condition": "damaged",
+      "height_m": 0.75,
+      "id": "barrier_L_1696",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.2,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 2.0
+    },
+    {
+      "chainage_m": 1696,
+      "class_name": "crash_barrier",
+      "condition": "ok",
+      "height_m": 0.75,
+      "id": "barrier_R_1696",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 10,
+      "offset_m": 4.2,
+      "side": "R",
+      "sign_type": null,
+      "width_m": 2.0
+    },
+    {
+      "chainage_m": 1000,
+      "class_name": "delineator",
+      "condition": null,
+      "height_m": 0.8,
+      "id": "delineator_1000",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.0,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 0.15
+    },
+    {
+      "chainage_m": 1025,
+      "class_name": "delineator",
+      "condition": null,
+      "height_m": 0.8,
+      "id": "delineator_1025",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.0,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 0.15
+    },
+    {
+      "chainage_m": 1050,
+      "class_name": "delineator",
+      "condition": null,
+      "height_m": 0.8,
+      "id": "delineator_1050",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.0,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 0.15
+    },
+    {
+      "chainage_m": 1075,
+      "class_name": "delineator",
+      "condition": null,
+      "height_m": 0.8,
+      "id": "delineator_1075",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.0,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 0.15
+    },
+    {
+      "chainage_m": 1100,
+      "class_name": "delineator",
+      "condition": null,
+      "height_m": 0.8,
+      "id": "delineator_1100",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 11,
+      "offset_m": -4.0,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 0.15
+    },
+    {
+      "chainage_m": 1125,
+      "class_name": "delineator",
+      "condition": null,
+      "height_m": 0.8,
+      "id": "delineator_1125",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 7,
+      "offset_m": -4.0,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 0.15
+    },
+    {
+      "chainage_m": 1150,
+      "class_name": "delineator",
+      "condition": null,
+      "height_m": 0.8,
+      "id": "delineator_1150",
+      "kind": "upright",
+      "model": "B",
+      "n_views": 2,
+      "offset_m": -4.0,
+      "side": "L",
+      "sign_type": null,
+      "width_m": 0.15
+    }
+  ],
+  "reverse_bends": [
+    {
+      "curves": [
+        "curve_1",
+        "curve_2"
+      ],
+      "tangent_m": 110.0,
+      "warrants_reverse_bend_sign": true
+    },
+    {
+      "curves": [
+        "curve_2",
+        "curve_3"
+      ],
+      "tangent_m": 260.0,
+      "warrants_reverse_bend_sign": false
+    },
+    {
+      "curves": [
+        "curve_4",
+        "curve_5"
+      ],
+      "tangent_m": 130.0,
+      "warrants_reverse_bend_sign": false
+    }
+  ],
+  "schools": [
+    {
+      "ch_m": 1500.0,
+      "offset_m": -50.0
+    }
+  ],
+  "total_length_m": 2199.988542588638
+}

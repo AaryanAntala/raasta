@@ -1,0 +1,116 @@
+# Initial compliance rule set (PLAN §8.8). Expressions are strings evaluated by the rule engine
+# (task D8) in a sandbox with these names: V_app, V_safe, R (curve radius), siting_distance,
+# chevron_spacing, warrants, curve_radius_max_m. Window offsets are metres relative to the reference
+# (negative = before the feature in the direction of travel).
+rules:
+  - id: CURVE_WARNING_SIGN
+    trigger: {feature: curve, where: "V_app - V_safe > warrants.curve_speed_diff_kmh"}
+    require:
+      - asset: traffic_sign
+        sign_type: "curve_{direction}"
+        side: left
+        both_approaches: true
+        window: {reference: feature_start, from_m: "-siting_distance.max", to_m: "-siting_distance.min"}
+    criticality: critical
+    citation: "IRC:67-2012 §15.4 (warrant: approach speed minus safe speed > 15 km/h) and Table 15.1 (siting distance)"
+    status: verified
+  - id: REVERSE_BEND_SIGN
+    trigger: {feature: reverse_bend}
+    require:
+      - asset: traffic_sign
+        sign_type: reverse_bend
+        side: left
+        both_approaches: true
+        window: {reference: feature_start, from_m: "-siting_distance.max", to_m: "-siting_distance.min"}
+    criticality: major
+    citation: "IRC:67-2012 §15.6 (tangent between opposite curves < 120 m in plains) and Table 15.1"
+    status: verified
+  - id: CHEVRONS
+    trigger: {feature: curve, where: "V_app - V_safe > warrants.curve_speed_diff_kmh"}
+    require:
+      - asset: traffic_sign
+        sign_type: chevron
+        side: outside_of_curve
+        window: {reference: feature_extent, from_m: "-chevron_spacing.before_curve", to_m: "0"}
+        spacing: "chevron_spacing.on_curve"
+    criticality: major
+    citation: "IRC:67-2012 §15.63 and Table 15.3 (chevron spacing by curve radius)"
+    status: provisional   # spacing verified; linking chevrons to the curve-warning trigger is our assumption
+  - id: CURVE_DELINEATORS
+    trigger: {feature: curve, where: "R < curve_radius_max_m"}
+    require:
+      - asset: delineator
+        side: outside_of_curve
+        window: {reference: feature_extent, from_m: "0", to_m: "0"}
+        spacing: "irc79_curve_spacing(R)"
+    criticality: major
+    citation: "IRC:79-2019 (roadway indicators on horizontal curves: approach spacing 1.8S, 3S, 6S, max 50 m)"
+    status: provisional   # secondary source only; Appendix B item 1
+  - id: SCHOOL_AHEAD
+    trigger: {feature: school}
+    require:
+      - asset: traffic_sign
+        sign_type: school_ahead
+        side: left
+        window: {reference: feature_centre, from_m: "-siting_distance.max", to_m: "-siting_distance.min"}
+    criticality: major
+    citation: "IRC:67-2012 §15.28 (school ahead) and Table 15.1"
+    status: verified
+  - id: JUNCTION_SIGN
+    trigger: {feature: junction}
+    require:
+      - asset: traffic_sign
+        sign_type: "{junction_type}"
+        side: left
+        both_approaches: true
+        window: {reference: feature_centre, from_m: "-siting_distance.max", to_m: "-siting_distance.min"}
+    criticality: advisory
+    citation: "IRC:67-2012 §15 (junction signs where, in the opinion of the controlling authority, the junction is not otherwise indicated)"
+    status: provisional
+  - id: LEVEL_CROSSING_SIGN
+    trigger: {feature: level_crossing}
+    require:
+      - asset: traffic_sign
+        sign_type: level_crossing
+        side: left
+        window: {reference: feature_centre, from_m: "-100", to_m: "-50"}
+    criticality: critical
+    citation: "IRC:67-2012 (level crossing signs; second sign 50-100 m from the crossing in plain and rolling terrain)"
+    status: verified
+  - id: BARRIER_WATER
+    trigger: {feature: water}
+    require:
+      - asset: crash_barrier
+        side: any
+        window: {reference: feature_extent, from_m: "0", to_m: "0"}
+    criticality: advisory
+    citation: "IRC:119-2015 Table 1 (permanent water more than 0.6 m deep within the clear zone warrants a barrier)"
+    status: provisional   # water depth cannot be observed from imagery
+  - id: BARRIER_BRIDGE_APPROACH
+    trigger: {feature: bridge}
+    require:
+      - asset: crash_barrier
+        side: both
+        window: {reference: feature_start, from_m: "-25", to_m: "0"}
+    criticality: advisory
+    citation: "IRC:119-2015 §4.3.3 and Fig. 7 (approach barrier and transition at bridges)"
+    status: provisional
+  - id: BARRIER_EMBANKMENT
+    enabled: false
+    trigger: {feature: embankment}
+    require:
+      - asset: crash_barrier
+        side: any
+        window: {reference: feature_extent, from_m: "0", to_m: "0"}
+    criticality: advisory
+    citation: "IRC:119-2015 §4.3.1 and Fig. 4 (embankment height and slope warrant; values not yet extracted)"
+    status: provisional
+  - id: EDGE_CENTRE_MARKINGS
+    trigger: {feature: segment}
+    require:
+      - asset: marking
+        side: any
+        window: {reference: feature_extent, from_m: "0", to_m: "0"}
+    criticality: advisory
+    citation: "IRC:35 (road markings; to be verified, Appendix B item 3)"
+    status: provisional

@@ -1,0 +1,41 @@
+# Safety benefit model (PLAN §8.9). Crash modification factors come from the FHWA CMF Clearinghouse
+# (US studies, applied with wide bounds). Verify each entry on its Clearinghouse page (Appendix B item 9).
+fatal_share_of_fsi: {value: 0.3, source: "PLACEHOLDER share of fatal + serious-injury events that are fatal (Appendix B item 8)", status: provisional}
+degraded_effect_loss: {value: 0.5, source: "PLACEHOLDER share of an asset's crash-reduction effect lost when it is faded or damaged (Appendix B item 9)", status: provisional}
+# Which crash modification factor applies to a finding: by rule id, else by asset type (condition-only findings).
+cmf_key:
+  CURVE_WARNING_SIGN: curve_sign
+  REVERSE_BEND_SIGN: curve_sign
+  CHEVRONS: chevron
+  CURVE_DELINEATORS: delineator
+  SCHOOL_AHEAD: other_sign
+  JUNCTION_SIGN: other_sign
+  LEVEL_CROSSING_SIGN: other_sign
+  BARRIER_WATER: barrier
+  BARRIER_BRIDGE_APPROACH: barrier
+  BARRIER_EMBANKMENT: barrier
+  EDGE_CENTRE_MARKINGS: edge_line
+  asset:traffic_sign: other_sign
+  asset:crash_barrier: barrier
+  asset:delineator: delineator
+  asset:marking: edge_line
+vsl_multiplier: {value: 70, source: "iRAP crash costing rule of thumb: VSL = 70 x GDP per capita (toolkit.irap.org)", status: verified}
+vsl_multiplier_range: [60, 80]
+gdp_per_capita_inr: {value: 200000, source: "PLACEHOLDER rounded figure; replace from MoSPI (Appendix B item 8)", status: provisional}
+serious_injury_fraction: {value: 0.25, source: "PLACEHOLDER serious-injury cost as a fraction of VSL (Appendix B item 8)", status: provisional}
+baseline_fsi_per_km_year: {value: 0.5, source: "PLACEHOLDER fatal+serious injuries per km-year; replace from MoRTH Road Accidents in India (Appendix B item 8)", status: provisional}
+horizon_months: 12
+risk_multipliers:
+  sharp_curve:     {value: 2.0, source: "PLACEHOLDER iRAP-style geometry multiplier (PLAN §8.9)", status: provisional}
+  junction:        {value: 1.5, source: "PLACEHOLDER (PLAN §8.9)", status: provisional}
+  bridge_approach: {value: 1.5, source: "PLACEHOLDER (PLAN §8.9)", status: provisional}
+  school:          {value: 1.3, source: "PLACEHOLDER (PLAN §8.9)", status: provisional}
+  baseline:        {value: 1.0, source: "No special geometry", status: provisional}
+cmf:
+  edge_line:   {central: {value: 0.76, source: "FHWA CMF Clearinghouse: edge line markings, rural", status: provisional}, lo: 0.76, hi: 1.0}
+  edge_centre_pmd: {central: {value: 0.55, source: "FHWA CMF Clearinghouse: edge + centre lines + post-mounted delineators", status: provisional}, lo: 0.55, hi: 0.76}
+  delineator:  {central: {value: 0.85, source: "FHWA CMF Clearinghouse: post-mounted delineators, run-off-road crashes (range 0.85-1.19)", status: provisional}, lo: 0.85, hi: 1.19}
+  curve_sign:  {central: {value: 0.78, source: "FHWA CMF Clearinghouse: new or upgraded curve warning signs (0.75-0.82)", status: provisional}, lo: 0.75, hi: 0.82}
+  chevron:     {central: {value: 0.9, source: "FHWA CMF Clearinghouse range 0.41-1.92; central is a PLACEHOLDER", status: provisional}, lo: 0.41, hi: 1.92}
+  other_sign:  {central: {value: 0.95, source: "PLACEHOLDER (Appendix B item 9)", status: provisional}, lo: 0.9, hi: 1.0}
+  barrier:     {central: {value: 0.7, source: "PLACEHOLDER (Appendix B item 9)", status: provisional}, lo: 0.5, hi: 0.9}

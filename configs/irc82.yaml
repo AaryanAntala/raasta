@@ -1,0 +1,52 @@
+# IRC:82-2015 "Code of Practice for Maintenance of Bituminous Road Surfaces".
+# Verified against the primary PDF (law.resource.org copy): Table 5.1, Appendix 4, §5.3.
+# Only the Highways table is configured; rural/urban tables are not needed for the PoC
+# (urban potholes "Good = NIL" would need special handling).
+highway:
+  cracking:
+    poor_above: {value: 10, source: "IRC:82-2015 Table 5.1 (Highways), cracking >10% = Poor", status: verified}
+    good_below: {value: 5, source: "IRC:82-2015 Table 5.1 (Highways), cracking <5% = Good", status: verified}
+    weight: {value: 1.00, source: "IRC:82-2015 Appendix 4 weightage", status: verified}
+    unit: "%"
+    observable_from_imagery: true
+  ravelling:
+    poor_above: {value: 10, source: "IRC:82-2015 Table 5.1, ravelling >10% = Poor", status: verified}
+    good_below: {value: 1, source: "IRC:82-2015 Table 5.1, ravelling <1% = Good", status: verified}
+    weight: {value: 0.75, source: "IRC:82-2015 Appendix 4 weightage", status: verified}
+    unit: "%"
+    observable_from_imagery: true
+  potholes:
+    poor_above: {value: 1, source: "IRC:82-2015 Table 5.1, potholes >1% = Poor", status: verified}
+    good_below: {value: 0.1, source: "IRC:82-2015 Table 5.1, potholes <0.1% = Good", status: verified}
+    weight: {value: 0.50, source: "IRC:82-2015 Appendix 4 weightage", status: verified}
+    unit: "%"
+    observable_from_imagery: true
+  shoving:
+    poor_above: {value: 1, source: "IRC:82-2015 Table 5.1, shoving >1% = Poor", status: verified}
+    good_below: {value: 0.1, source: "IRC:82-2015 Table 5.1, shoving <0.1% = Good", status: verified}
+    weight: {value: 1.00, source: "IRC:82-2015 Appendix 4 weightage", status: verified}
+    unit: "%"
+    observable_from_imagery: false
+  patching:
+    poor_above: {value: 10, source: "IRC:82-2015 Table 5.1, patching >10% = Poor", status: verified}
+    good_below: {value: 1, source: "IRC:82-2015 Table 5.1, patching <1% = Good", status: verified}
+    weight: {value: 0.75, source: "IRC:82-2015 Appendix 4 weightage", status: verified}
+    unit: "%"
+    observable_from_imagery: true
+  settlement:
+    poor_above: {value: 5, source: "IRC:82-2015 Table 5.1, settlement and depression >5% = Poor", status: verified}
+    good_below: {value: 1, source: "IRC:82-2015 Table 5.1, settlement and depression <1% = Good", status: verified}
+    weight: {value: 0.75, source: "IRC:82-2015 Appendix 4 weightage", status: verified}
+    unit: "%"
+    observable_from_imagery: false
+  rut_depth:
+    poor_above: {value: 10, source: "IRC:82-2015 Table 5.1, rut depth >10 mm (3 m straight edge) = Poor", status: verified}
+    good_below: {value: 5, source: "IRC:82-2015 Table 5.1, rut depth <5 mm = Good", status: verified}
+    weight: {value: 1.00, source: "IRC:82-2015 Appendix 4 weightage", status: verified}
+    unit: "mm"
+    observable_from_imagery: false
+bands:
+  poor_max: {value: 1.0, source: "IRC:82-2015 Table 5.1: rating 1 = Poor", status: verified}
+  fair_max: {value: 2.0, source: "IRC:82-2015 Table 5.1: rating 1.1-2 = Fair", status: verified}
+  good_max: {value: 3.0, source: "IRC:82-2015 Table 5.1: rating 2.1-3 = Good", status: verified}
+preventive_before_rating: {value: 2.0, source: "IRC:82-2015 §5.3: preventive maintenance before rating drops to 2; Table 9.1 periodic renewal at 2", status: verified}

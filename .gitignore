@@ -1,0 +1,35 @@
+# data, weights, secrets: never commit
+data/cache/*
+data/raw/*
+data/labels/*
+data/runs/*
+data/weights/*
+data/datasets/
+data/gpu/
+!data/**/.gitkeep
+.env
+*.pt
+*.onnx
+*.pth
+*.ckpt
+# python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+# web
+web/node_modules/
+web/dist/
+# editor/OS
+.DS_Store
+.idea/
+.vscode/
+# generated
+reports/
+serve/

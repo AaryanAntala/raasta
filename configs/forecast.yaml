@@ -1,0 +1,66 @@
+# Deterioration forecast (PLAN §8.6). HDM-4 relationships in the simplified AMGB/AMAP forms from
+# WSDOT Research Report T2695 Task 26 (2004), chapter 3 (which reproduces Odoki & Kerali 2000).
+draws: 500
+horizons_months: [0, 3, 6, 12]
+at_risk_p: 0.5
+hotspot_p: 0.3
+hdm4:
+  ica_a0: {value: 4.21,   source: "WSDOT T2695 eq. 3.7: ICA = Kcia*4.21*exp(0.14*SNP - 17.1*YE4/SNP^2)", status: verified}
+  ica_a1: {value: 0.14,   source: "WSDOT T2695 eq. 3.7", status: verified}
+  ica_a2: {value: 17.1,   source: "WSDOT T2695 eq. 3.7 (applied as minus 17.1*YE4/SNP^2)", status: verified}
+  aca_c0: {value: 0.2996, source: "WSDOT T2695 eq. 3.11/3.12 (cracking progression)", status: verified}
+  aca_exp: {value: 0.28,  source: "WSDOT T2695 eq. 3.11/3.12 (cracking progression exponent)", status: verified}
+  irv_a:  {value: 100,    source: "WSDOT T2695 eq. 3.30: IRV = Kvi*100*exp(-0.156*YAX)", status: verified}
+  irv_b:  {value: 0.156,  source: "WSDOT T2695 eq. 3.30", status: verified}
+  arv_c0: {value: 0.36,   source: "WSDOT T2695 eq. 3.31 (ravelling progression)", status: verified}
+  arv_c1: {value: 1.8,    source: "WSDOT T2695 eq. 3.31", status: verified}
+  arv_exp: {value: 0.352, source: "WSDOT T2695 eq. 3.31", status: verified}
+  wet_dry_a: {value: 0.075, source: "WSDOT T2695 eq. 3.6: f = Kf*[1 - 0.075*(1 - exp(-0.01*MMP))*(1 + 0.02*ACRA)]", status: verified}
+  wet_dry_b: {value: 0.01,  source: "WSDOT T2695 eq. 3.6", status: verified}
+  wet_dry_c: {value: 0.02,  source: "WSDOT T2695 eq. 3.6", status: verified}
+  drainage_beta: {value: 0.25, source: "PLACEHOLDER Raasta extension: scales the moisture term by (1 + beta*(DF-1)); not HDM-4 text (PLAN §8.6; Appendix B item 5)", status: provisional}
+# Calibration factors are LogNormal(mu = ln(median), sigma). Evidence is thin and country-specific, so the
+# priors are wide and PROVISIONAL (Appendix B item 5): WSDOT validated ACP factors (T2695 Table 33):
+# Kcia 0.76-1.00, Kcpa 0.71-0.82, Kvi 1.00, Kvp 0.04. An Indian urban-road study (Chopra et al. 2017,
+# IJEAS 9(1), four Patiala sections): Kcia 0.43, Kcpa 1.25, Kvi 0.37, Kvp 0.52. A Moroccan study:
+# Kcia 1.27, Kcpa 0.79. Ravelling progression differs by more than 10x between sources, so Kvp is very wide.
+calibration_factors:
+  kcia: {mu: {value: -0.5108, source: "ln(0.6): between the Indian (0.43) and WSDOT/Moroccan (0.76-1.27) values; PROVISIONAL", status: provisional}, sigma: {value: 0.5, source: "wide prior: spans 0.22-1.6 at 2 sigma; PROVISIONAL", status: provisional}}
+  kcpa: {mu: {value: 0.0, source: "ln(1.0): WSDOT 0.71-0.82, Indian 1.25, Moroccan 0.79; PROVISIONAL", status: provisional}, sigma: {value: 0.4, source: "wide prior; PROVISIONAL", status: provisional}}
+  kvi:  {mu: {value: -0.9163, source: "ln(0.4): Indian 0.37 vs WSDOT 1.0; PROVISIONAL", status: provisional}, sigma: {value: 0.6, source: "wide prior; PROVISIONAL", status: provisional}}
+  kvp:  {mu: {value: -2.3026, source: "ln(0.1): between WSDOT 0.04 and Indian 0.52; PROVISIONAL", status: provisional}, sigma: {value: 1.0, source: "very wide: sources differ by more than 10x; PROVISIONAL", status: provisional}}
+# PLACEHOLDER priors by OSM highway class until reviewed against IRC:37 (Appendix B item 6).
+# SNP: Indian national highways SNP 3.0-5.3 (Aggarwal et al., cited by Chopra et al. 2017); measured 4.91-5.46.
+snp_prior:
+  primary:   {lo: {value: 3.0, source: "Indian NH SNP range 3.0-5.3 (Aggarwal et al. via Chopra et al. 2017); PROVISIONAL", status: provisional}, hi: {value: 5.5, source: "measured 4.91-5.46 on Patiala sections (Chopra et al. 2017); PROVISIONAL", status: provisional}}
+  trunk:     {lo: {value: 3.0, source: "as primary; PROVISIONAL", status: provisional}, hi: {value: 5.5, source: "as primary; PROVISIONAL", status: provisional}}
+  secondary: {lo: {value: 2.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 4.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+  tertiary:  {lo: {value: 2.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 4.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+ye4_prior:   # million equivalent standard axles per lane per year
+  primary:   {lo: {value: 0.5, source: "PLACEHOLDER traffic loading prior (Appendix B item 6)", status: provisional}, hi: {value: 3.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+  trunk:     {lo: {value: 0.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 3.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+  secondary: {lo: {value: 0.2, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 1.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+  tertiary:  {lo: {value: 0.05, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 0.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+yax_prior:   # million axles (all motorised vehicles) per lane per year, HDM-4 YAX (WSDOT T2695 eq. 3.5)
+  primary:   {lo: {value: 1.5, source: "PLACEHOLDER from a rough count: ~20,000 axles/day over 2 lanes = ~3.6 M/lane/yr (Appendix B item 6)", status: provisional}, hi: {value: 6.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+  trunk:     {lo: {value: 1.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 6.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+  secondary: {lo: {value: 0.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 3.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+  tertiary:  {lo: {value: 0.1, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 1.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
+mmp_fallback_mm_per_month: {value: 100, source: "PLACEHOLDER used only if IMD data is unavailable (task B6)", status: provisional}
+# Drainage factor DF (1 excellent .. 5 very poor) per drainage label (PLAN §8.5 S09).
+drainage_df:
+  drain_clear:       {value: 1.5, source: "PLAN §8.5 provisional mapping", status: provisional}
+  drain_blocked:     {value: 3.5, source: "PLAN §8.5 provisional mapping", status: provisional}
+  no_drain_visible:  {value: 4.5, source: "PLAN §8.5 provisional mapping", status: provisional}
+  not_visible:       {value: 3.0, source: "PLAN §8.5: uninformative prior, midpoint of U(1,5)", status: provisional}
+pothole_model:
+  k_area_per_year: {value: 0.67, source: "PLACEHOLDER (not HDM-4): pothole area growth %/yr = k * (ACA+ARV)/100 * DF * MMP/100, scaled so ~15% cracking with average drainage gives ~0.2 %/yr; replace with HDM-4 Vol. 6 pothole equations (Appendix B item 5)", status: provisional}
+monsoon:
+  onset_month: 6
+  end_month: 9
+  works_lead_months: 1
+  blocked_drain_must_do: true   # pre-monsoon scenario: clearing blocked drains is must-do (PLAN §8.14 F15)
+  monthly_rainfall_weights:
+    value: [0.01, 0.01, 0.01, 0.01, 0.02, 0.10, 0.30, 0.30, 0.15, 0.06, 0.02, 0.01]
+    source: "PLACEHOLDER generic monsoon profile; replaced by IMD monthly rainfall for the corridor (task B6)"
+    status: provisional

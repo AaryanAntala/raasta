@@ -1,0 +1,32 @@
+# Lookup tables used by the compliance rules. Verified against the primary IRC:67-2012 text
+# (law.resource.org copy): §15.4, §15.6, Table 15.1, Table 15.3, level-crossing section.
+tables:
+  warrants:
+    curve_speed_diff_kmh: {value: 15, source: "IRC:67-2012 §15.4: curve warning sign when approach speed minus safe negotiating speed exceeds 15 km/h", status: verified}
+    reverse_bend_max_tangent_m_plain: {value: 120, source: "IRC:67-2012 §15.6: reverse bend sign when tangent between opposite curves is less than 120 m in plains", status: verified}
+    reverse_bend_max_tangent_m_hills: {value: 30, source: "IRC:67-2012 §15.6: 30 m in hills", status: verified}
+    level_crossing_second_sign_m:
+      - {value: 50, source: "IRC:67-2012 (level crossing): second sign 50-100 m from the crossing in plain and rolling terrain", status: verified}
+      - {value: 100, source: "IRC:67-2012 (level crossing): second sign 50-100 m from the crossing in plain and rolling terrain", status: verified}
+  # IRC:79-2019 spacing of roadway indicators on curves depends on radius; the table is not yet
+  # extracted (Appendix B item 1). Until then spacing = clamp(ratio * R, min, max): a PLACEHOLDER.
+  delineator_spacing:
+    ratio: {value: 0.1, source: "PLACEHOLDER pending IRC:79-2019 spacing table (Appendix B item 1)", status: provisional}
+    min_m: {value: 5, source: "PLACEHOLDER pending IRC:79-2019 spacing table (Appendix B item 1)", status: provisional}
+    max_m: {value: 50, source: "IRC:79-2019 (secondary source): spacing on approaches capped at 50 m", status: provisional}
+  # IRC:67-2012 Table 15.1: size and siting distance of cautionary signs by design speed.
+  siting_distance:
+    - {speed_max_kmh: 50,   distance_min_m: {value: 45,  source: "IRC:67-2012 Table 15.1 (up to 50 km/h)", status: verified}, distance_max_m: {value: 45,  source: "IRC:67-2012 Table 15.1", status: verified}, sign_size_mm: 600}
+    - {speed_max_kmh: 65,   distance_min_m: {value: 45,  source: "IRC:67-2012 Table 15.1 (51-65 km/h)", status: verified}, distance_max_m: {value: 110, source: "IRC:67-2012 Table 15.1", status: verified}, sign_size_mm: 750}
+    - {speed_max_kmh: 80,   distance_min_m: {value: 110, source: "IRC:67-2012 Table 15.1 (66-80 km/h)", status: verified}, distance_max_m: {value: 180, source: "IRC:67-2012 Table 15.1", status: verified}, sign_size_mm: 900}
+    - {speed_max_kmh: null, distance_min_m: {value: 180, source: "IRC:67-2012 Table 15.1 (above 80 km/h)", status: verified}, distance_max_m: {value: 245, source: "IRC:67-2012 Table 15.1", status: verified}, sign_size_mm: 1200}
+  # IRC:67-2012 Table 15.3: spacing of single chevron signs by curve radius. The ">500 m" row is
+  # stored with radius 501; rule code uses the last row for any radius above 500 m.
+  chevron_spacing:
+    - {radius_m: 50,  on_curve_m: {value: 15, source: "IRC:67-2012 Table 15.3", status: verified}, before_curve_m: {value: 30,  source: "IRC:67-2012 Table 15.3", status: verified}}
+    - {radius_m: 100, on_curve_m: {value: 20, source: "IRC:67-2012 Table 15.3", status: verified}, before_curve_m: {value: 40,  source: "IRC:67-2012 Table 15.3", status: verified}}
+    - {radius_m: 200, on_curve_m: {value: 30, source: "IRC:67-2012 Table 15.3", status: verified}, before_curve_m: {value: 60,  source: "IRC:67-2012 Table 15.3", status: verified}}
+    - {radius_m: 300, on_curve_m: {value: 45, source: "IRC:67-2012 Table 15.3", status: verified}, before_curve_m: {value: 90,  source: "IRC:67-2012 Table 15.3", status: verified}}
+    - {radius_m: 400, on_curve_m: {value: 60, source: "IRC:67-2012 Table 15.3", status: verified}, before_curve_m: {value: 120, source: "IRC:67-2012 Table 15.3", status: verified}}
+    - {radius_m: 500, on_curve_m: {value: 70, source: "IRC:67-2012 Table 15.3", status: verified}, before_curve_m: {value: 140, source: "IRC:67-2012 Table 15.3", status: verified}}
+    - {radius_m: 501, on_curve_m: {value: 80, source: "IRC:67-2012 Table 15.3 (radius above 500 m)", status: verified}, before_curve_m: {value: 150, source: "IRC:67-2012 Table 15.3 (radius above 500 m)", status: verified}}

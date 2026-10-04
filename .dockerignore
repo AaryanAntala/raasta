@@ -1,0 +1,15 @@
+# Only the packed serving data enters the image; never raw frames, caches, tokens or local runs.
+.env
+.env.*
+.git
+.venv
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+data
+notebooks
+reports
+docs
+web/node_modules
+!serve

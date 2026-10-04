@@ -1,0 +1,53 @@
+# Frozen detection taxonomy (PLAN §4.1). Changing it needs an ADR.
+# Class id = position in the list.
+model_a:
+  classes: [pothole, alligator_crack, longitudinal_crack, transverse_crack, ravelling, patch, edge_break]
+model_b:
+  classes: [traffic_sign, marking_faded, crash_barrier, delineator]
+# Which IRC:82 Table 5.1 parameter each pavement class feeds (null = reported as a finding only).
+irc82_parameter:
+  pothole: potholes
+  alligator_crack: cracking
+  longitudinal_crack: cracking
+  transverse_crack: cracking
+  ravelling: ravelling
+  patch: patching
+  edge_break: null
+# No public labels exist for these; they are self-labelled and reported as pilot-grade.
+pilot_grade: [ravelling, patch, edge_break]
+sign_types:
+  - curve_left
+  - curve_right
+  - hairpin
+  - reverse_bend
+  - series_of_bends
+  - chevron
+  - school_ahead
+  - side_road
+  - cross_road
+  - t_junction
+  - narrow_bridge
+  - speed_limit
+  - level_crossing
+  - other_warning
+  - other_regulatory
+  - informatory
+sign_condition: [ok, damaged, faded, obscured]
+barrier_condition: [ok, damaged]
+drainage_labels: [drain_clear, drain_blocked, no_drain_visible, not_visible]
+# RDD2022 class mapping (task C1). D43 crosswalk blur and D50 manhole are dropped.
+rdd2022:
+  D00: {model: A, cls: longitudinal_crack}
+  D10: {model: A, cls: transverse_crack}
+  D20: {model: A, cls: alligator_crack}
+  D40: {model: A, cls: pothole}
+  D44: {model: B, cls: marking_faded}
+  D43: {model: drop}
+  D50: {model: drop}
+  # Seen in the India data. D01 and D11 are construction-joint parts (RDD2018 naming), not distresses
+  # in IRC:82 terms, so they are dropped and counted in the manifest; D0w0 is a one-off typo. Provisional.
+  D01: {model: drop}
+  D11: {model: drop}
+  D0w0: {model: drop}
+# Other public datasets, added only once their class list has been read from the data itself.
+datasets: {}

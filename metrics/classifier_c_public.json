@@ -1,0 +1,405 @@
+{
+  "model": "C",
+  "note": "Sign type from a sign crop. Public benchmark only: test = MTSD validation images (never used for training or checkpoint choice; MTSD test labels are not public). MTSD signs follow world conventions close to, but not identical to, Indian signs; field numbers come later.",
+  "dataset": {
+    "counts": {
+      "test": {
+        "chevron": 271,
+        "cross_road": 37,
+        "curve_left": 81,
+        "curve_right": 72,
+        "hairpin": 16,
+        "informatory": 614,
+        "level_crossing": 107,
+        "narrow_bridge": 27,
+        "other_regulatory": 2469,
+        "other_warning": 1031,
+        "reverse_bend": 59,
+        "school_ahead": 84,
+        "series_of_bends": 35,
+        "side_road": 88,
+        "speed_limit": 569,
+        "t_junction": 11
+      },
+      "train": {
+        "chevron": 1691,
+        "cross_road": 247,
+        "curve_left": 484,
+        "curve_right": 442,
+        "hairpin": 86,
+        "informatory": 2500,
+        "level_crossing": 617,
+        "narrow_bridge": 161,
+        "other_regulatory": 2500,
+        "other_warning": 2500,
+        "reverse_bend": 345,
+        "school_ahead": 561,
+        "series_of_bends": 217,
+        "side_road": 566,
+        "speed_limit": 2500,
+        "t_junction": 76
+      },
+      "val": {
+        "chevron": 209,
+        "cross_road": 29,
+        "curve_left": 40,
+        "curve_right": 45,
+        "hairpin": 12,
+        "informatory": 300,
+        "level_crossing": 70,
+        "narrow_bridge": 18,
+        "other_regulatory": 300,
+        "other_warning": 300,
+        "reverse_bend": 42,
+        "school_ahead": 85,
+        "series_of_bends": 23,
+        "side_road": 49,
+        "speed_limit": 300,
+        "t_junction": 7
+      }
+    },
+    "oversampled": {
+      "cross_road": 153,
+      "hairpin": 314,
+      "narrow_bridge": 239,
+      "reverse_bend": 55,
+      "series_of_bends": 183,
+      "t_junction": 324
+    }
+  },
+  "runs": {
+    "classifier_c_v1": {
+      "weights_sha256": "5dc78a982aff7474e793eefeeccd8b79a848c5b94bb7cc3973e7f2aca34a22ff",
+      "imgsz": 128,
+      "environment": {
+        "python": "3.13.15",
+        "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+        "torch": "2.11.0+cu128",
+        "ultralytics": "8.4.172",
+        "gpu": "Tesla T4"
+      },
+      "val": {
+        "accuracy": 0.9792236194641881,
+        "macro_f1": 0.9669554768096862,
+        "n": 1829,
+        "per_class": {
+          "chevron": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 209
+          },
+          "cross_road": {
+            "precision": 0.9333333333333333,
+            "recall": 0.9655172413793104,
+            "f1": 0.9491525423728815,
+            "support": 29
+          },
+          "curve_left": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "curve_right": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 45
+          },
+          "hairpin": {
+            "precision": 1.0,
+            "recall": 0.9166666666666666,
+            "f1": 0.9565217391304348,
+            "support": 12
+          },
+          "informatory": {
+            "precision": 0.9833333333333333,
+            "recall": 0.9833333333333333,
+            "f1": 0.9833333333333333,
+            "support": 300
+          },
+          "level_crossing": {
+            "precision": 0.9577464788732394,
+            "recall": 0.9714285714285714,
+            "f1": 0.9645390070921985,
+            "support": 70
+          },
+          "narrow_bridge": {
+            "precision": 0.9473684210526315,
+            "recall": 1.0,
+            "f1": 0.972972972972973,
+            "support": 18
+          },
+          "other_regulatory": {
+            "precision": 0.9763513513513513,
+            "recall": 0.9633333333333334,
+            "f1": 0.9697986577181208,
+            "support": 300
+          },
+          "other_warning": {
+            "precision": 0.9732441471571907,
+            "recall": 0.97,
+            "f1": 0.9716193656093489,
+            "support": 300
+          },
+          "reverse_bend": {
+            "precision": 0.9318181818181818,
+            "recall": 0.9761904761904762,
+            "f1": 0.9534883720930233,
+            "support": 42
+          },
+          "school_ahead": {
+            "precision": 0.9767441860465116,
+            "recall": 0.9882352941176471,
+            "f1": 0.9824561403508771,
+            "support": 85
+          },
+          "series_of_bends": {
+            "precision": 0.9545454545454546,
+            "recall": 0.9130434782608695,
+            "f1": 0.9333333333333332,
+            "support": 23
+          },
+          "side_road": {
+            "precision": 0.9791666666666666,
+            "recall": 0.9591836734693877,
+            "f1": 0.9690721649484536,
+            "support": 49
+          },
+          "speed_limit": {
+            "precision": 0.99,
+            "recall": 0.99,
+            "f1": 0.99,
+            "support": 300
+          },
+          "t_junction": {
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.8750000000000001,
+            "support": 7
+          }
+        },
+        "confusions": {
+          "cross_road": {
+            "other_warning": 1
+          },
+          "hairpin": {
+            "reverse_bend": 1
+          },
+          "informatory": {
+            "other_regulatory": 3,
+            "speed_limit": 1,
+            "other_warning": 1
+          },
+          "level_crossing": {
+            "other_warning": 2
+          },
+          "other_regulatory": {
+            "informatory": 4,
+            "level_crossing": 2,
+            "reverse_bend": 1,
+            "other_warning": 2,
+            "speed_limit": 2
+          },
+          "other_warning": {
+            "narrow_bridge": 1,
+            "other_regulatory": 1,
+            "informatory": 1,
+            "school_ahead": 2,
+            "cross_road": 1,
+            "t_junction": 2,
+            "side_road": 1
+          },
+          "reverse_bend": {
+            "series_of_bends": 1
+          },
+          "school_ahead": {
+            "level_crossing": 1
+          },
+          "series_of_bends": {
+            "reverse_bend": 1,
+            "cross_road": 1
+          },
+          "side_road": {
+            "other_warning": 2
+          },
+          "speed_limit": {
+            "other_regulatory": 3
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9667923173577455,
+        "macro_f1": 0.9239162025484776,
+        "n": 5571,
+        "per_class": {
+          "chevron": {
+            "precision": 0.9640287769784173,
+            "recall": 0.988929889298893,
+            "f1": 0.9763205828779599,
+            "support": 271
+          },
+          "cross_road": {
+            "precision": 0.9090909090909091,
+            "recall": 0.8108108108108109,
+            "f1": 0.8571428571428571,
+            "support": 37
+          },
+          "curve_left": {
+            "precision": 0.8977272727272727,
+            "recall": 0.9753086419753086,
+            "f1": 0.9349112426035502,
+            "support": 81
+          },
+          "curve_right": {
+            "precision": 0.9459459459459459,
+            "recall": 0.9722222222222222,
+            "f1": 0.9589041095890412,
+            "support": 72
+          },
+          "hairpin": {
+            "precision": 0.8823529411764706,
+            "recall": 0.9375,
+            "f1": 0.9090909090909091,
+            "support": 16
+          },
+          "informatory": {
+            "precision": 0.9278033794162827,
+            "recall": 0.9837133550488599,
+            "f1": 0.9549407114624505,
+            "support": 614
+          },
+          "level_crossing": {
+            "precision": 0.8803418803418803,
+            "recall": 0.9626168224299065,
+            "f1": 0.9196428571428572,
+            "support": 107
+          },
+          "narrow_bridge": {
+            "precision": 0.9310344827586207,
+            "recall": 1.0,
+            "f1": 0.9642857142857143,
+            "support": 27
+          },
+          "other_regulatory": {
+            "precision": 0.9945652173913043,
+            "recall": 0.9635479951397327,
+            "f1": 0.9788109442501544,
+            "support": 2469
+          },
+          "other_warning": {
+            "precision": 0.9838709677419355,
+            "recall": 0.9466537342386033,
+            "f1": 0.9649036085022246,
+            "support": 1031
+          },
+          "reverse_bend": {
+            "precision": 0.9661016949152542,
+            "recall": 0.9661016949152542,
+            "f1": 0.9661016949152542,
+            "support": 59
+          },
+          "school_ahead": {
+            "precision": 0.9333333333333333,
+            "recall": 1.0,
+            "f1": 0.9655172413793104,
+            "support": 84
+          },
+          "series_of_bends": {
+            "precision": 0.9210526315789473,
+            "recall": 1.0,
+            "f1": 0.958904109589041,
+            "support": 35
+          },
+          "side_road": {
+            "precision": 0.9139784946236559,
+            "recall": 0.9659090909090909,
+            "f1": 0.9392265193370166,
+            "support": 88
+          },
+          "speed_limit": {
+            "precision": 0.9510135135135135,
+            "recall": 0.9894551845342706,
+            "f1": 0.9698535745047372,
+            "support": 569
+          },
+          "t_junction": {
+            "precision": 0.39285714285714285,
+            "recall": 1.0,
+            "f1": 0.5641025641025641,
+            "support": 11
+          }
+        },
+        "confusions": {
+          "chevron": {
+            "level_crossing": 1,
+            "side_road": 1,
+            "other_warning": 1
+          },
+          "cross_road": {
+            "other_warning": 1,
+            "side_road": 1,
+            "school_ahead": 1,
+            "level_crossing": 4
+          },
+          "curve_left": {
+            "t_junction": 2
+          },
+          "curve_right": {
+            "other_warning": 1,
+            "t_junction": 1
+          },
+          "hairpin": {
+            "curve_right": 1
+          },
+          "informatory": {
+            "other_regulatory": 7,
+            "speed_limit": 3
+          },
+          "level_crossing": {
+            "other_warning": 4
+          },
+          "other_regulatory": {
+            "informatory": 46,
+            "hairpin": 1,
+            "speed_limit": 24,
+            "level_crossing": 3,
+            "other_warning": 6,
+            "chevron": 9,
+            "t_junction": 1
+          },
+          "other_warning": {
+            "other_regulatory": 1,
+            "level_crossing": 6,
+            "t_junction": 12,
+            "series_of_bends": 2,
+            "side_road": 6,
+            "school_ahead": 4,
+            "curve_right": 3,
+            "curve_left": 9,
+            "reverse_bend": 2,
+            "cross_road": 3,
+            "speed_limit": 2,
+            "hairpin": 1,
+            "narrow_bridge": 2,
+            "chevron": 1,
+            "informatory": 1
+          },
+          "reverse_bend": {
+            "series_of_bends": 1,
+            "school_ahead": 1
+          },
+          "side_road": {
+            "other_warning": 2,
+            "t_junction": 1
+          },
+          "speed_limit": {
+            "other_regulatory": 5,
+            "other_warning": 1
+          }
+        }
+      }
+    }
+  }
+}

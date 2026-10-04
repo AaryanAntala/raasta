@@ -1,0 +1,180 @@
+# Treatment catalogue (PLAN §8.9). Treatment types from IRC:82-2015 §8.2.6 and Table 9.1.
+# Effects are PLACEHOLDERS until reviewed (Appendix B item 5):
+#   reset_*                    1 = the distress is removed by the treatment
+#   crack_progression_factor   multiplies the cracking progression rate (sealing slows progression)
+#   life_factor                share of a new surface's time to cracking/ravelling initiation that the
+#                              treated surface achieves (1.0 = as good as new)
+#   adds_patching_fraction     patched area added to the patching quantity (share of the treated area)
+#   drainage_df_after          drainage factor after the treatment
+policy:
+  must_do_potholes_pct:
+    value: 1.0
+    source: 'IRC:82-2015 Table 5.1: potholes above 1 % of area rate the segment Poor; policy choice to repair them regardless of budget'
+    status: provisional
+  must_do_critical_findings:
+    value: true
+    source: 'Policy choice (PLAN §8.9): critical missing or degraded safety assets are always included'
+    status: provisional
+quantities:
+  barrier_unit_length_m:
+    value: 4.0
+    source: PLACEHOLDER length of one barrier unit (Appendix B item 7)
+    status: provisional
+  default_pothole_box_m2:
+    value: 0.36
+    source: PLACEHOLDER patch area when a pothole's extent was not measurable
+    status: provisional
+  min_exposure_length_m:
+    value: 100.0
+    source: Minimum road length over which a safety asset's crash effect is assumed (one segment)
+    status: provisional
+treatments:
+- code: CRACK_SEAL
+  description: Crack sealing of the cracked area
+  scope: pavement
+  unit: m2
+  cost_item: crack_seal
+  group: pavement
+  effects:
+    crack_progression_factor:
+      value: 0.6
+      source: PLACEHOLDER retardation factor; HDM-4 CRT/CRP-style (Appendix B item 5)
+      status: provisional
+  citation: IRC:82-2015 §8.2.6, Table 8.1
+- code: MICRO_SURF
+  description: Microsurfacing / slurry seal
+  scope: pavement
+  unit: m2
+  cost_item: micro_surf
+  group: pavement
+  effects:
+    reset_cracking:
+      value: 1.0
+      source: Seals fine cracking (IRC:82 Tables 8.3-8.4); PLACEHOLDER (Appendix B item 5)
+      status: provisional
+    reset_ravelling:
+      value: 1.0
+      source: Corrects ravelling (IRC:82 Tables 8.3-8.4); PLACEHOLDER (Appendix B item 5)
+      status: provisional
+    life_factor:
+      value: 0.5
+      source: 'PLACEHOLDER: thin surfacing initiates distress sooner than a full renewal (Appendix B item 5)'
+      status: provisional
+  citation: IRC:82-2015 §8.2.6, Tables 8.3-8.4
+- code: POTHOLE_PATCH
+  description: Pothole patching
+  scope: pavement
+  unit: m2
+  cost_item: pothole_patch
+  group: pavement
+  effects:
+    reset_potholes:
+      value: 1.0
+      source: Patching removes the potholes
+      status: provisional
+    adds_patching_fraction:
+      value: 1.0
+      source: The patched box becomes patching area (IRC:82 rates patching)
+      status: provisional
+  citation: IRC:82-2015 (patching; pothole treatment)
+- code: EDGE_REPAIR
+  description: Edge break repair
+  scope: pavement
+  unit: m
+  cost_item: edge_repair
+  group: pavement
+  citation: 'IRC:82-2015 (edge breaking recorded in Proforma 2). Not generated: edge break is not a rated parameter, so no benefit is modelled'
+- code: RENEWAL_BC_30_40
+  description: Renewal with 30-40 mm bituminous concrete (NH, rating 2)
+  scope: pavement
+  unit: m2
+  cost_item: renewal_bc_30_40
+  group: pavement
+  effects:
+    reset_cracking: &id001
+      value: 1.0
+      source: Renewal removes surface distress
+      status: provisional
+    reset_ravelling: &id002
+      value: 1.0
+      source: Renewal removes surface distress
+      status: provisional
+    reset_potholes: &id003
+      value: 1.0
+      source: Renewal removes surface distress
+      status: provisional
+    reset_patching: &id004
+      value: 1.0
+      source: Renewal covers patches
+      status: provisional
+    life_factor: &id005
+      value: 1.0
+      source: New surface (PLAN §8.9)
+      status: provisional
+  citation: 'IRC:82-2015 Table 9.1 (NH, rating 2: 30-40 mm BC)'
+- code: INVESTIGATE_STRENGTHEN
+  description: Detailed investigation and strengthening (rating 1)
+  scope: pavement
+  unit: m2
+  cost_item: investigate_strengthen
+  group: pavement
+  effects:
+    reset_cracking: *id001
+    reset_ravelling: *id002
+    reset_potholes: *id003
+    reset_patching: *id004
+    life_factor: *id005
+  citation: 'IRC:82-2015 Table 9.1 footnote (rating 1: detailed investigation)'
+- code: SIGN_INSTALL
+  description: Install missing sign
+  scope: asset
+  unit: each
+  cost_item: sign_install
+  citation: IRC:67-2012 §15
+- code: SIGN_REPLACE
+  description: Replace damaged or faded sign
+  scope: asset
+  unit: each
+  cost_item: sign_replace
+  citation: IRC:67-2012 §15
+- code: CHEVRON_SET
+  description: Install chevron sign
+  scope: asset
+  unit: each
+  cost_item: chevron_set
+  citation: IRC:67-2012 §15.63, Table 15.3
+- code: DELINEATOR_SET
+  description: Install roadway indicator (delineator)
+  scope: asset
+  unit: each
+  cost_item: delineator_set
+  citation: IRC:79-2019
+- code: MARKING_REPAINT
+  description: Repaint faded markings (thermoplastic)
+  scope: asset
+  unit: m
+  cost_item: marking_repaint
+  citation: IRC:35
+- code: BARRIER_INSTALL
+  description: Install W-beam crash barrier
+  scope: asset
+  unit: m
+  cost_item: barrier_install
+  citation: IRC:119-2015 §4.3
+- code: BARRIER_REPAIR
+  description: Repair damaged crash barrier
+  scope: asset
+  unit: m
+  cost_item: barrier_repair
+  citation: IRC:119-2015
+- code: DRAIN_CLEAR
+  description: Clear blocked side drain
+  scope: drain
+  unit: m
+  cost_item: drain_clear
+  effects:
+    drainage_df_after:
+      value: 1.5
+      source: A cleared drain is 'clear' in the drainage factor mapping (forecast.yaml drainage_df)
+      status: provisional
+  citation: IRC:82-2015 §7 (drainage); PLAN §8.14 F15

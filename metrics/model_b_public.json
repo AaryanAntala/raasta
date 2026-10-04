@@ -1,0 +1,86 @@
+{
+  "model": "B",
+  "note": "Public-benchmark numbers only. MTSD's test split has no public annotations, so the test split holds only RDD2022 faded-line boxes (104) plus 600 unlabelled MTSD images; sign performance is therefore measured on MTSD's official validation split, which was also used to pick the best checkpoint, so it is optimistic. No labels exist for crash_barrier and delineator. Field numbers on the held-out NH-48 stretch are reported separately once labels exist.",
+  "dataset_sha256": "877729b3ed77a548acb40f8d72fb11241ccf6e2238b2ce330e46368684533a87",
+  "dataset_counts": {
+    "images": {
+      "test": 683,
+      "train": 6691,
+      "val": 695
+    },
+    "boxes": {
+      "test": {
+        "marking_faded": 104
+      },
+      "train": {
+        "marking_faded": 838,
+        "traffic_sign": 29341
+      },
+      "val": {
+        "marking_faded": 120,
+        "traffic_sign": 2771
+      }
+    },
+    "background": {
+      "test": 600,
+      "train": 16,
+      "val": 2
+    }
+  },
+  "run": {
+    "start": "generic COCO yolov8s weights",
+    "weights_sha256": "967687d00abec45f9352acac10f555d1a06bc04e439ede735ca5828f211b346e",
+    "minutes_training": 46,
+    "imgsz": 960,
+    "environment": {
+      "python": "3.13.15",
+      "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.172",
+      "gpu": "Tesla T4"
+    },
+    "val": {
+      "overall": {
+        "precision": 0.6586634034189496,
+        "recall": 0.594997281015168,
+        "ap50": 0.6272491359186514,
+        "ap50_95": 0.36842637821531693
+      },
+      "per_class": {
+        "traffic_sign": {
+          "precision": 0.6779756449221439,
+          "recall": 0.5990617105738001,
+          "ap50": 0.6160744045971389,
+          "ap50_95": 0.4058987674172877
+        },
+        "marking_faded": {
+          "precision": 0.6393511619157553,
+          "recall": 0.5909328514565358,
+          "ap50": 0.6384238672401639,
+          "ap50_95": 0.3309539890133463
+        },
+        "crash_barrier": null,
+        "delineator": null
+      }
+    },
+    "test": {
+      "overall": {
+        "precision": 0.5960328125049923,
+        "recall": 0.5192307692307693,
+        "ap50": 0.5840071311813162,
+        "ap50_95": 0.2772929097381095
+      },
+      "per_class": {
+        "traffic_sign": null,
+        "marking_faded": {
+          "precision": 0.5960328125049923,
+          "recall": 0.5192307692307693,
+          "ap50": 0.5840071311813162,
+          "ap50_95": 0.2772929097381095
+        },
+        "crash_barrier": null,
+        "delineator": null
+      }
+    }
+  }
+}

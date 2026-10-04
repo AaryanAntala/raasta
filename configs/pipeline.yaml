@@ -1,0 +1,114 @@
+# Pipeline settings (PLAN §7, §8). Plain values are algorithm parameters; physical/engineering
+# assumptions are Sourced so they show up in `raasta config audit`.
+seed: 20261002
+segment_length_m: 100
+frame_bin_m: 5
+coverage_min_frac: 0.6
+max_image_age_years: 3
+as_of_date: null          # default = run date; set to pin a run
+qc:
+  min_blur_laplacian_var: 50.0
+  max_snap_distance_m: 15.0
+  max_heading_delta_deg: 30.0
+  min_capture_year: 2022
+  reject_camera_types: [fisheye, equirectangular, spherical]
+  night_luminance_max: {value: 60.0, source: "PLACEHOLDER mean 8-bit luminance below which a frame counts as night or very dark; tune on the corridor", status: provisional}
+  utc_offset_hours: 5.5          # IST, for the day/night flag from the capture time
+  day_hours_local: [6.0, 19.0]
+  max_tries_per_bin: 3           # if the preferred frame of a 5 m bin is blurred or fails to download, try the next
+projection:
+  z_min_m: 3.0
+  z_max_m: 20.0
+  z_max_asset_m: 40.0   # upright assets are positioned reliably further out than ground extents
+  camera_height:
+    lo_m:      {value: 1.2, source: "PLAN §8.4 prior for a car dashcam/phone mount; PLACEHOLDER pending review", status: provisional}
+    nominal_m: {value: 1.4, source: "PLAN §8.4 prior midpoint; PLACEHOLDER pending review", status: provisional}
+    hi_m:      {value: 1.6, source: "PLAN §8.4 prior for a car dashcam/phone mount; PLACEHOLDER pending review", status: provisional}
+  lane_width_nominal_m: {value: 3.5, source: "Nominal lane width used for the calibration check (PLAN §8.4); confirm against IRC:73", status: provisional}
+  lane_width_ratio_ok: [0.8, 1.25]
+  default_hfov_deg: {value: 65.0, source: "PLACEHOLDER horizontal field of view when camera_parameters are missing (PLAN §8.2)", status: provisional}
+  sign_panel_width_m: {value: 0.9, source: "PLACEHOLDER typical warning/regulatory sign size on highways (IRC:67 sizes run 600-1200 mm); used to place signs whose box does not reach the ground", status: provisional}
+  sign_panel_width_range_m: [0.6, 1.2]
+  pothole_ellipse_factor: 0.7853981633974483   # pi/4: ellipse inscribed in the box (PLAN §8.4)
+dedup:
+  distress_eps_m: 2.0
+  asset_eps_m: 8.0
+  min_samples: 1
+matching:
+  tolerance_m: 15.0
+  min_window_coverage: 0.6
+geometry:
+  curve_radius_max_m: {value: 1000, source: "PLAN §8.7 PLACEHOLDER: curves flatter than this are ignored", status: provisional}
+  curvature_window_m: [25.0, 50.0]
+  resample_step_m: 5.0
+  superelevation_e: {value: 0.07, source: "PLAN §8.7 provisional; verify against IRC:73 / IRC:38 (Appendix B item 2)", status: provisional}
+  side_friction_f: {value: 0.15, source: "PLAN §8.7 provisional; verify against IRC:73 / IRC:38 (Appendix B item 2)", status: provisional}
+  design_speed_kmh:
+    primary:   {value: 100, source: "PLAN §8.7 PLACEHOLDER NH plain-terrain design speed (Appendix B item 2)", status: provisional}
+    secondary: {value: 80,  source: "PLAN §8.7 PLACEHOLDER (Appendix B item 2)", status: provisional}
+    tertiary:  {value: 60,  source: "PLAN §8.7 PLACEHOLDER (Appendix B item 2)", status: provisional}
+    trunk:     {value: 100, source: "PLAN §8.7 PLACEHOLDER (Appendix B item 2)", status: provisional}
+  school_buffer_m: {value: 50, source: "PLAN §8.7: schools within 50 m of the road", status: provisional}
+  water_clear_zone_m: {value: 10, source: "PLAN §8.7 PLACEHOLDER pending IRC:119 Fig. 6 clear-zone distances (Appendix B item 4)", status: provisional}
+osm:
+  endpoints: ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+  timeout_s: 180
+  bbox_margin_deg: 0.03
+  snap_max_m: 300            # start and end points must be within this distance of the road
+  school_search_m: 100       # candidate schools; the rule buffer (geometry.school_buffer_m) is applied later
+  water_search_m: 30         # candidate water bodies; geometry.water_clear_zone_m is applied later
+  level_crossing_snap_m: 15
+  junction_merge_m: 15       # arms within this distance of each other are one junction
+  skip_junction_highways: [footway, path, cycleway, steps, pedestrian, track, bridleway, corridor, proposed, construction]
+  skip_service_types: [driveway, parking_aisle, drive-through]
+  highway_class_map: {motorway: trunk, motorway_link: trunk, trunk: trunk, trunk_link: trunk, primary: primary, primary_link: primary, secondary: secondary, secondary_link: secondary, tertiary: tertiary, tertiary_link: tertiary}
+  lane_width_m: {value: 3.5, source: "Standard Indian lane width 3.5 m (two-lane carriageway 7.0 m); used only when OSM has no width tag. To confirm against IRC:73 / IRC:SP:84", status: provisional}
+  default_lanes: {value: 2, source: "Assumed when OSM has no lanes tag", status: provisional}
+scoring:                     # PLAN §4.2 selection criteria
+  bin_m: 10
+  image_distance_m: 15       # a bin is covered if a usable image was taken within this distance of it
+  min_covered_frac: 0.8      # share of bins that must be covered
+  target_lengths_km: [15, 25]
+  curve_radius_m: 500        # curves sharper than this count towards the "at least 5 curves" criterion
+  min_curves: 5
+  min_junctions: 3
+  min_water_or_bridges: 1
+  buffer_deg: 0.0005         # about 50 m, the corridor area asked of Mapillary
+  tile_deg: 0.02             # request tiles of about 2 km, so a long road does not pull in whole regions
+resurvey:
+  merge_gap_m: 50.0
+# Wall-time budgets from PLAN §7 (25 km corridor, about 5,000 kept images).
+perf_budgets:
+  stage_s: {S10: 60, S15: 30, S16: 30}
+  groups:
+    analytics: {stages: [S04, S05, S06, S07, S08, S09, S10, S11, S12, S13], budget_s: 120}
+    gpu: {stages: [S02, S03], budget_s: 2700}
+# Budget optimiser (PLAN §8.10). Budgets are fractions of the cost of the best plan with no budget limit.
+planning:
+  frontier_points: 25
+  stored_budget_fractions: [0.1, 0.25, 0.5, 1.0]
+  sensitivity_fraction: 0.25
+  lam_safety: 1.0        # weight of safety benefit against pavement benefit in the objective
+  min_benefit_cost_ratio: 1.0   # items that return less than they cost are not eligible unless must-do
+  time_limit_s: 5.0
+# Strip chart colours (PLAN §8.14 F14). Every state also has a shape or hatch, so colour is never the only cue.
+strip_colours:
+  good: "#2e7d32"
+  fair: "#f9a825"
+  poor: "#c62828"
+  not_assessable: "#9e9e9e"
+  road: "#424242"
+  cracking: "#6d4c41"
+  potholes: "#c62828"
+  asset_ok: "#1565c0"
+  asset_bad: "#c62828"
+  finding_critical: "#b71c1c"
+  finding: "#ef6c00"
+  drain_clear: "#0277bd"
+  drain_blocked: "#c62828"
+  drain_absent: "#ff8f00"
+  risk_low: "#e8f5e9"
+  risk_high: "#b71c1c"
+  imaged: "#90caf9"
+  plan_selected: "#2e7d32"
+  plan_deferred: "#757575"

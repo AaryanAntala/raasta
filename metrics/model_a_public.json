@@ -1,0 +1,181 @@
+{
+  "model": "A",
+  "note": "Public-benchmark numbers only (RDD2022 India, our hash split, 640 px). Field numbers on the held-out NH-48 stretch are reported separately once labels exist. Test set: 352 images, 696 boxes; differences of a few points between runs are within noise.",
+  "dataset": "1c209b24ab2949f4a525d4f6e8e5e4b521bfc82cc51a8b27e31a5620311e3d25",
+  "runs": {
+    "model_a_coco_init": {
+      "start": "clean start (generic COCO weights)",
+      "weights_sha256": "e433989826ac96abbea4fd62bc53b4b1d5284d6b2a7d2b57fe5597e756e60483",
+      "init_weights_sha256": "1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a",
+      "minutes": 31,
+      "environment": {
+        "python": "3.13.15",
+        "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+        "torch": "2.11.0+cu128",
+        "ultralytics": "8.4.172",
+        "gpu": "Tesla T4"
+      },
+      "val": {
+        "overall": {
+          "precision": 0.7150529418105058,
+          "recall": 0.3675430662154125,
+          "ap50": 0.39468235618003134,
+          "ap50_95": 0.1647082619953065
+        },
+        "per_class": {
+          "pothole": {
+            "precision": 0.6430835725202713,
+            "recall": 0.4742647058823529,
+            "ap50": 0.49142225207515966,
+            "ap50_95": 0.19867068191493326
+          },
+          "alligator_crack": {
+            "precision": 0.7190894589048524,
+            "recall": 0.6451612903225806,
+            "ap50": 0.7231355721997036,
+            "ap50_95": 0.31241145462216424
+          },
+          "longitudinal_crack": {
+            "precision": 0.49803873581689967,
+            "recall": 0.35074626865671643,
+            "ap50": 0.35719243377859544,
+            "ap50_95": 0.1463550781107951
+          },
+          "transverse_crack": {
+            "precision": 1.0,
+            "recall": 0.0,
+            "ap50": 0.0069791666666666665,
+            "ap50_95": 0.0013958333333333333
+          },
+          "ravelling": null,
+          "patch": null,
+          "edge_break": null
+        }
+      },
+      "test": {
+        "overall": {
+          "precision": 0.4766906047349036,
+          "recall": 0.4291718384079523,
+          "ap50": 0.3847888898961209,
+          "ap50_95": 0.16271086525889708
+        },
+        "per_class": {
+          "pothole": {
+            "precision": 0.48301946324727735,
+            "recall": 0.4712661082105639,
+            "ap50": 0.44225906337236476,
+            "ap50_95": 0.15935622196227076
+          },
+          "alligator_crack": {
+            "precision": 0.5986665878070463,
+            "recall": 0.6666666666666666,
+            "ap50": 0.6362488189306399,
+            "ap50_95": 0.29173306729386583
+          },
+          "longitudinal_crack": {
+            "precision": 0.45364346546028655,
+            "recall": 0.4358974358974359,
+            "ap50": 0.38700013629787267,
+            "ap50_95": 0.1706394176810911
+          },
+          "transverse_crack": {
+            "precision": 0.3714329024250043,
+            "recall": 0.14285714285714285,
+            "ap50": 0.07364754098360657,
+            "ap50_95": 0.029114754098360663
+          },
+          "ravelling": null,
+          "patch": null,
+          "edge_break": null
+        }
+      }
+    },
+    "model_a_rdd_init": {
+      "start": "start from public RDD2022 weights (saw India images in its own training; optimistic)",
+      "weights_sha256": "48208de623cfc0ae1fe5b128cdd24109d801949cc95b8d021fdde6a3ff5493b8",
+      "init_weights_sha256": "94945fc2d4fe22f6c846109030e90411d342fafd86e63c7ac0aa396e364dfc55",
+      "minutes": 27,
+      "environment": {
+        "python": "3.13.15",
+        "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+        "torch": "2.11.0+cu128",
+        "ultralytics": "8.4.172",
+        "gpu": "Tesla T4"
+      },
+      "val": {
+        "overall": {
+          "precision": 0.40233033989271716,
+          "recall": 0.4023003636138255,
+          "ap50": 0.3928933216485216,
+          "ap50_95": 0.16203333664582079
+        },
+        "per_class": {
+          "pothole": {
+            "precision": 0.5292184381562409,
+            "recall": 0.4670091899712707,
+            "ap50": 0.4646202554040302,
+            "ap50_95": 0.1703108876881076
+          },
+          "alligator_crack": {
+            "precision": 0.6627667998709361,
+            "recall": 0.6720430107526881,
+            "ap50": 0.7039157549526717,
+            "ap50_95": 0.3034750367938767
+          },
+          "longitudinal_crack": {
+            "precision": 0.4173361215436917,
+            "recall": 0.4701492537313433,
+            "ap50": 0.40303727623738456,
+            "ap50_95": 0.17434742210129878
+          },
+          "transverse_crack": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "ravelling": null,
+          "patch": null,
+          "edge_break": null
+        }
+      },
+      "test": {
+        "overall": {
+          "precision": 0.43823149863828637,
+          "recall": 0.4822321915315867,
+          "ap50": 0.4218640607209554,
+          "ap50_95": 0.17753096966595558
+        },
+        "per_class": {
+          "pothole": {
+            "precision": 0.5278667341126053,
+            "recall": 0.47214076246334313,
+            "ap50": 0.46039921136527295,
+            "ap50_95": 0.15968700784883885
+          },
+          "alligator_crack": {
+            "precision": 0.5881726130832625,
+            "recall": 0.6197916666666666,
+            "ap50": 0.6412553825928229,
+            "ap50_95": 0.2957110072496475
+          },
+          "longitudinal_crack": {
+            "precision": 0.45840785045167926,
+            "recall": 0.5512820512820513,
+            "ap50": 0.47074215568826616,
+            "ap50_95": 0.19765526777694367
+          },
+          "transverse_crack": {
+            "precision": 0.17847879690559834,
+            "recall": 0.2857142857142857,
+            "ap50": 0.11505949323745931,
+            "ap50_95": 0.057070595788392395
+          },
+          "ravelling": null,
+          "patch": null,
+          "edge_break": null
+        }
+      }
+    }
+  }
+}

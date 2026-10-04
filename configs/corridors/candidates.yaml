@@ -1,0 +1,28 @@
+# Corridor candidates for `raasta corridor score` (task B3). Not runnable corridors: the chosen one becomes
+# its own file in this folder and an ADR. Start and end points must lie on the carriageway of the travel
+# direction (they are snapped to the nearest connected OSM nodes within 300 m).
+candidates:
+  - id: nh48_delhi_to_manesar
+    name: NH-48 Delhi (Kapashera) to Manesar, southbound
+    ref: "NH 48"
+    start_lonlat: [77.09909, 28.52277]
+    end_lonlat: [76.84341, 28.27535]
+    note: Dense 2025 Mapillary imagery in the 2026-10-03 probe; same region as RDD2022's India data.
+  - id: nh48_manesar_to_delhi
+    name: NH-48 Manesar to Delhi (Kapashera), northbound
+    ref: "NH 48"
+    start_lonlat: [76.84330, 28.27551]
+    end_lonlat: [77.09892, 28.52285]
+    note: The opposite carriageway of the same road.
+  - id: nh44_delhi_north
+    name: NH-44 Singhu border to Delhi (Azadpur), towards Delhi
+    ref: "NH 44"
+    start_lonlat: [77.1194, 28.8800]
+    end_lonlat: [77.1562, 28.7343]
+    note: Plan candidate 3 (Delhi-Haryana). Probe found 569 images near Delhi and almost none further north. Points taken from where OSM puts the NH 44 ways (an earlier guess was 3 km off).
+  - id: nh48_palghar
+    name: NH-48 Charoti to Talasari, Palghar (original plan candidate 1)
+    ref: "NH 48"
+    start_lonlat: [72.94, 19.76]
+    end_lonlat: [72.93, 19.96]
+    note: Kept as a control. The 2026-10-03 probe found no Mapillary images here at any date.

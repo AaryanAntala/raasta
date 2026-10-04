@@ -1,0 +1,97 @@
+[project]
+name = "raasta"
+version = "0.1.0"
+description = "Raasta: pavement health, road-safety compliance and budget-constrained remediation planning from street-level imagery"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyarrow>=16",
+    "shapely>=2.0",
+    "pyproj>=3.6",
+    "geopandas>=1.0",
+    "pyogrio>=0.9",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+    "python-dotenv>=1.2.4",
+]
+
+[project.optional-dependencies]
+# Serving only. Never add detector libraries here (see tests/unit/test_no_detector_imports.py).
+api = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "orjson>=3.10",
+    "sqlalchemy>=2.0",
+    "geoalchemy2>=0.15",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
+    "slowapi>=0.1.9",
+    "httpx>=0.27",
+    "ortools>=9.10",
+]
+# Batch/GPU side only.
+ml = [
+    "torch>=2.3",
+    "ultralytics>=8.3",
+    "onnx>=1.16",
+    "onnxruntime>=1.18",
+    "opencv-python-headless>=4.9",
+]
+
+[project.scripts]
+raasta = "raasta.cli:app"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "pre-commit>=3.7",
+    "types-PyYAML>=6.0",
+    "pandas-stubs>=2.2",
+    "onnx>=1.23.1",
+    "onnxruntime>=1.30.0",
+    "opencv-python-headless>=5.0.0.93",
+    "kaggle>=1.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/raasta"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_configs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "raasta.core.*"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: slow tests (deselect with -m 'not slow')",
+    "gpu: needs a GPU",
+    "network: needs network access",
+]

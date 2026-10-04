@@ -1,0 +1,30 @@
+# Chosen corridor (ADR-013): NH-48, a 25 km southbound stretch between Gurugram and Manesar.
+# Picked from reports/corridor_scores.md: best 25 km window of the 35 km stretch with at least 80 % coverage
+# (87 % of 10 m bins covered), 12 curves under 500 m radius, 55 junctions, 8 bridges or water bodies inside it.
+# The first 4 km (100 % covered, 3 junctions, 2 bridges or water bodies, 2 curves) is the held-out evaluation
+# stretch: never used for training or for choosing thresholds.
+id: nh48_delhi_manesar
+name: NH-48 southbound, Gurugram to Manesar (25 km)
+imagery: mapillary
+road_category: highway
+highway_class: trunk
+direction: forward
+buffer_m: 30
+osm:
+  ref: "NH 48"
+  start_lonlat: [77.02502, 28.44776]
+  end_lonlat: [76.86444, 28.29304]
+holdout:
+  ch_start_m: 0
+  ch_end_m: 4000
+as_of_date: "2026-10-03"
+# Multi-view confirmation is switched off here: views of one crack 10 m apart are placed more than the 2 m merge
+# distance apart (distance uncertainty from the +/-30 px horizon), so requiring two views deleted almost every
+# distress observation, real ones included (ADR-016 addendum 2). It needs a looser association, tested on labels.
+min_views_distress: 1
+camera:   # GoPro HERO13 behind the windscreen, 1920 x 1080 (all four sequences: same car, 2025-08-08)
+  frame_size: [1920, 1080]
+  horizon_row: 655          # vanishing row read from the mean of 80 frames per sequence (640-665); flyover grades move it to about 690
+  horizon_sd_px: 30
+  bonnet: [[0, 975], [240, 905], [560, 860], [820, 858], [1000, 870], [1240, 880], [1520, 900], [1800, 935], [1920, 955]]
+  source: "Measured on mean frames and checked on single frames (ADR-015). The automatic estimate (camera.py) reads 20-50 px lower, so it is used only where no measurement exists."

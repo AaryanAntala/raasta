@@ -1,0 +1,54 @@
+# Model registry (PLAN §0 rule 8, §5.2.5). Weights are never committed; paths point into data/weights/.
+# licence_tier: poc = fine for the challenge demo, needs replacement before commercial use (Appendix C).
+registry:
+  A:
+    task: detect
+    backend: ultralytics
+    weights: model_a/out/model_a_rdd_init.pt   # under data/weights/; never committed
+    sha256: 48208de623cfc0ae1fe5b128cdd24109d801949cc95b8d021fdde6a3ff5493b8
+    default_conf: 0.25
+    class_conf: {}
+    recall_target: {pothole: 0.85}
+    licence_tier: poc
+    untrained_classes: [ravelling, patch, edge_break]   # no labels yet: their IRC:82 parameters are not assessed
+    imgsz: 640   # trained at 640 on RDD2022 India; field fine-tuning will move this (PLAN §9.3)
+  B:
+    task: detect
+    backend: ultralytics
+    weights: model_b/out/model_b_v1.pt   # under data/weights/; never committed
+    sha256: 967687d00abec45f9352acac10f555d1a06bc04e439ede735ca5828f211b346e
+    default_conf: 0.25
+    class_conf: {}
+    recall_target: {traffic_sign: 0.85, crash_barrier: 0.85, delineator: 0.85}
+    licence_tier: poc
+    untrained_classes: [crash_barrier, delineator]   # no labels yet: their requirements are not assessable
+    imgsz: 960   # trained at 960 (signs from MTSD downscaled to 1280, faded lines from RDD)
+  C:
+    task: classify
+    backend: ultralytics
+    weights: classifier_c/out/classifier_c_v1.pt   # under data/weights/; never committed
+    sha256: 5dc78a982aff7474e793eefeeccd8b79a848c5b94bb7cc3973e7f2aca34a22ff
+    labels: null   # sign_types from taxonomy.yaml
+    default_conf: 0.0
+    licence_tier: poc
+    imgsz: 128   # square sign crops (models/crops.py)
+  D:
+    task: classify
+    backend: ultralytics
+    weights: null
+    sha256: null
+    labels: null   # sign_condition / barrier_condition from taxonomy.yaml
+    default_conf: 0.0
+    licence_tier: poc
+  E:
+    task: classify
+    backend: ultralytics
+    weights: null
+    sha256: null
+    labels: null   # drainage_labels from taxonomy.yaml
+    default_conf: 0.0
+    licence_tier: poc
+blur:
+  engine: egoblur_gen2
+  face_conf: 0.2    # low = recall-biased (PLAN §8.3)
+  plate_conf: 0.2

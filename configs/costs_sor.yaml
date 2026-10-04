@@ -1,0 +1,18 @@
+# Unit rates (PLAN §8.9). ALL VALUES ARE PLACEHOLDERS of plausible magnitude, to be replaced by
+# transcribing the Bihar RCD Schedule of Rates 2024/2025 with item numbers (Appendix B item 7).
+edition: "PLACEHOLDER rates; Bihar RCD SoR 2024/2025 to be transcribed"
+items:
+  crack_seal:            {description: "Crack sealing, per m2 of cracked area", unit: m2, rate_inr: {value: 350, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  micro_surf:            {description: "Microsurfacing", unit: m2, rate_inr: {value: 220, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  pothole_patch:         {description: "Pothole patching", unit: m2, rate_inr: {value: 1500, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  edge_repair:           {description: "Edge break repair", unit: m, rate_inr: {value: 800, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  renewal_bc_30_40:      {description: "30-40 mm bituminous concrete renewal", unit: m2, rate_inr: {value: 700, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  investigate_strengthen: {description: "Investigation and strengthening allowance", unit: m2, rate_inr: {value: 1200, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  sign_install:          {description: "Install sign with post", unit: each, rate_inr: {value: 12000, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  sign_replace:          {description: "Replace sign face", unit: each, rate_inr: {value: 8000, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  chevron_set:           {description: "Chevron sign with post", unit: each, rate_inr: {value: 3500, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  delineator_set:        {description: "Roadway indicator", unit: each, rate_inr: {value: 600, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  marking_repaint:       {description: "Thermoplastic road marking", unit: m, rate_inr: {value: 90, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  barrier_install:       {description: "W-beam crash barrier", unit: m, rate_inr: {value: 3200, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  barrier_repair:        {description: "Crash barrier repair", unit: m, rate_inr: {value: 1500, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}
+  drain_clear:           {description: "Clear and desilt side drain", unit: m, rate_inr: {value: 250, source: "PLACEHOLDER pending SoR transcription (Appendix B item 7)", status: provisional}}

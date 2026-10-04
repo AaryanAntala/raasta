@@ -1,0 +1,42 @@
+{
+  "features": [
+    {
+      "ch_m": 1300.0,
+      "junction_type": "t_junction",
+      "lonlat": [
+        77.0121411174045,
+        27.9965776751006
+      ],
+      "side": "L",
+      "type": "junction"
+    },
+    {
+      "ch_m": 1500.0,
+      "lonlat": [
+        77.01411997825586,
+        27.995965404910525
+      ],
+      "offset_m": -50.0,
+      "side": "L",
+      "type": "school"
+    },
+    {
+      "ch_end_m": 1750.0,
+      "ch_start_m": 1700.0,
+      "lonlat": [
+        77.01575390268842,
+        27.994474879176458
+      ],
+      "type": "bridge"
+    }
+  ],
+  "way": {
+    "highway": "primary",
+    "id": 1001,
+    "lanes": 2,
+    "maxspeed": 100,
+    "ref": "SYN-1",
+    "surface": "asphalt",
+    "width": 7.0
+  }
+}
