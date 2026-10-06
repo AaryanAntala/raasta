@@ -62,10 +62,11 @@ registry:
 supplements:
   surface:   # Attain (CC BY 4.0), Tehran dashcam; test AP50 patch 0.52, ravelling 0.07
     adds_to: A
-    classes: [ravelling, patch]
-    # Both switched off: ravelling is too weak on its own test set; on NH-48 frames every sampled "patch" was a skid
-    # mark, a lane line, a footbridge or sky (ADR-017 addendum). The model still runs so its boxes stay inspectable.
-    untrained_classes: [ravelling, patch]
+    classes: [patch]   # ravelling moved to the wear model (ADR-021); this model's ravelling output is dropped
+    model_classes: [ravelling, patch]
+    # Switched off: on NH-48 frames every sampled "patch" was a skid mark, a lane line, a footbridge or sky
+    # (ADR-017 addendum). The model still runs so its boxes stay inspectable.
+    untrained_classes: [patch]
     task: detect
     backend: ultralytics
     weights: supplements/supp_surface_v1.pt
@@ -75,6 +76,34 @@ supplements:
     default_conf: 0.25
     licence_tier: production
     imgsz: 640
+  wear:   # Attain (CC BY 4.0): raveling + weathering as ravelling, lane/shoulder drop-off as edge_break (ADR-021)
+    adds_to: A
+    classes: [ravelling, edge_break]
+    # Both switched off after the NH-352 field audit: ravelling 0 right of 11 clear verdicts (trees, grass, sand; 5
+    # doubtful texture boxes), edge break 0 of 3. Test AP50 was 0.30 and 0.58 on Attain's own images.
+    untrained_classes: [ravelling, edge_break]
+    task: detect
+    backend: ultralytics
+    weights: supplements/supp_wear_v1.pt
+    sha256: fc3d512c227fc0c6d1ec6eaa9bb6d3c0db5f24e4fb5665ad9e53cb23aa72190a
+    onnx_weights: supplements/supp_wear_v1.onnx
+    onnx_sha256: bf77af5625a4b09b90b07e92e2adb55251dd45f787f5804f5d8f7768a2f567a0
+    default_conf: 0.25
+    licence_tier: production
+    imgsz: 640
+  barrier:   # crash barriers, trained on Mapillary's own segmentation of Indian highway images (ADR-021, distilled labels)
+    adds_to: B
+    classes: [crash_barrier]
+    model_classes: [crash_barrier, drain]   # "drain" (75 training boxes) is too weak to use and is dropped
+    task: detect
+    backend: ultralytics
+    weights: supplements/supp_barrier_v1.pt
+    sha256: 7cdd532f654409ce5f2738be4a4769b235a2af128b84cc1a8d6f40c4a736f05e
+    onnx_weights: supplements/supp_barrier_v1.onnx
+    onnx_sha256: 6e1d7795a822a553bf57009a2ead42e9c1196b079274e5840f17d192231498ba
+    default_conf: 0.25
+    licence_tier: poc   # Mapillary imagery and detections are CC BY-SA 4.0
+    imgsz: 960
   delineator:   # AHRV (CC BY 4.0), Austrian motorway roadworks; test AP50 0.85
     adds_to: B
     classes: [delineator]

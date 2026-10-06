@@ -78,6 +78,33 @@ datasets:
       "Pothole - Low": {model: drop}
       "Weathering - High": {model: drop}
       "Weathering - Low": {model: drop}
+  attain_wear:
+    source: "Attain Lab, Amirkabir University: Attain pavement distress dataset v1, Mendeley Data doi:10.17632/nykrzdm74f.1 (subsets SMP_WS_V1.0 and SMP_WS_V2.0)"
+    licence: CC-BY-4.0
+    licence_tier: production
+    note: "Same images as the attain entry, mapped for the wear model: raveling and weathering (loss of surface binder and fine aggregate, the early stage of ravelling) are both ravelling, and lane/shoulder drop-off is edge_break. Patches are taken from SVRDD instead. A judgement call that the field audit has to confirm."
+    class_map:
+      "Raveling - High": {model: A, cls: ravelling}
+      "Raveling - Low": {model: A, cls: ravelling}
+      "Patch - Low": {model: drop}
+      "Patch and utility cut- High": {model: drop}
+      "Patch and utility cut- Low": {model: drop}
+      "Alligator crack - High": {model: drop}
+      "Alligator crack - Low": {model: drop}
+      "Alligator crack - low": {model: drop}
+      "Block crack - High": {model: drop}
+      "Block crack - Low": {model: drop}
+      "Faded marking - High": {model: drop}
+      "Faded marking - Low": {model: drop}
+      "Lane shoulder drop-off - High": {model: A, cls: edge_break}
+      "Linear crack - High": {model: drop}
+      "Linear crack - Low": {model: drop}
+      "Manhole - High": {model: drop}
+      "Manhole - Low": {model: drop}
+      "Pothole - High": {model: drop}
+      "Pothole - Low": {model: drop}
+      "Weathering - High": {model: A, cls: ravelling}
+      "Weathering - Low": {model: A, cls: ravelling}
   ahrv:
     source: "Austrian Highway Roadwork Views (AHRV) v1.0.0, Zenodo record 22914618"
     licence: CC-BY-4.0

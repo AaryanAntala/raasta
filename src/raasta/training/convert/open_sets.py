@@ -34,6 +34,7 @@ from raasta.training.convert.generic import _mapped, read_coco, read_yolo_datase
 #: classes of each supplementary detector (all are Model A or Model B taxonomy classes)
 SUPPLEMENT_CLASSES: dict[str, tuple[str, list[str]]] = {
     "surface": ("A", ["ravelling", "patch"]),
+    "wear": ("A", ["ravelling", "edge_break"]),
     "delineator": ("B", ["delineator"]),
     "barrier": ("B", ["crash_barrier"]),
 }
@@ -220,6 +221,16 @@ def convert_surface(root: Path, out_dir: Path, cfg: Config, seed: int = 0) -> Ma
     recs, n_dup = dedupe(recs)
     recs = assign_splits(background_subset(recs, 0.15, seed), seed)
     return _write("surface", recs, cfg, "attain", out_dir, seed, dropped,
+                  [f"{n_dup} duplicate frames across the v1 and v2 subsets removed (v2 kept); splits grouped by image hash. "
+                   "15% background images."])  # fmt: skip
+
+
+def convert_wear(root: Path, out_dir: Path, cfg: Config, seed: int = 0) -> Manifest:
+    """Ravelling (raveling plus weathering) and edge break (lane/shoulder drop-off) from the same Attain images."""
+    recs, dropped = read_attain(root, _class_map(cfg, "attain_wear"))
+    recs, n_dup = dedupe(recs)
+    recs = assign_splits(background_subset(recs, 0.15, seed), seed)
+    return _write("wear", recs, cfg, "attain_wear", out_dir, seed, dropped,
                   [f"{n_dup} duplicate frames across the v1 and v2 subsets removed (v2 kept); splits grouped by image hash. "
                    "15% background images."])  # fmt: skip
 

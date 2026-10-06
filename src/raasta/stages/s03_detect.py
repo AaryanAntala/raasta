@@ -92,6 +92,9 @@ def merge_supplements(det: pd.DataFrame, cfg: Config, imagery: str | None = None
     for name, s in sups.items():
         good = [c for c in s.classes if c not in s.untrained_classes]
         drop |= ((det["model"] == s.adds_to) & det["class_name"].isin(good)).to_numpy()
+        drop |= (
+            (det["model"] == name) & ~det["class_name"].isin(s.classes)
+        ).to_numpy()  # outputs it was not made for
         off = s.off_classes(imagery)  # too weak to report, or switched off for this camera
         drop |= ((det["model"] == name) & det["class_name"].isin(off)).to_numpy()
     out = det[~drop].copy()

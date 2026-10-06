@@ -37,6 +37,7 @@ api = [
 ]
 # Batch/GPU side only.
 ml = [
+    "mapbox-vector-tile>=2.0",
     "torch>=2.3",
     "ultralytics>=8.3",
     "onnx>=1.16",

@@ -113,7 +113,8 @@ def parent_role(role: str, cfg: Config) -> str:
 
 def expected_classes(role: str, cfg: Config) -> list[str]:
     if role in cfg.models.supplements:
-        return list(cfg.models.supplements[role].classes)
+        s = cfg.models.supplements[role]
+        return list(s.model_classes or s.classes)
     t = cfg.taxonomy
     return {
         "A": t.model_a.classes,
@@ -233,12 +234,18 @@ def class_thresholds(role: str, cfg: Config) -> dict[str, float]:
     return {c: e.class_conf.get(c, e.default_conf) for c in expected_classes(role, cfg)}
 
 
-def blind_classes(cfg: Config, imagery: str) -> frozenset[str]:
+def blind_classes(cfg: Config, imagery: str, lighting: str = "day") -> frozenset[str]:
     """Detector classes the models cannot see yet (never in their training data). None for the synthetic fixture,
     whose detections are made up with every class present. A class a supplementary detector with weights covers
     is not blind (ADR-017)."""
     if imagery == "fixture":
         return frozenset()
+    if (
+        lighting == "night"
+    ):  # headlights show lit signs, not cracks, barriers or faded lines: only signs are assessed
+        return frozenset(cfg.taxonomy.model_a.classes) | (
+            set(cfg.taxonomy.model_b.classes) - {"traffic_sign"}
+        )
     untrained = {c for role in ("A", "B") for c in cfg.models.registry[role].untrained_classes}
     covered = {
         c

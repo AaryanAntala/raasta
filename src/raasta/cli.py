@@ -653,5 +653,47 @@ def eval_recall(
     typer.echo(f"wrote {write_frame_summary(summary, metrics_dir)}")
 
 
+@data_app.command("mapillary-distill")
+def data_mapillary_distill(
+    out: Annotated[Path, typer.Option(help="YOLO dataset folder to write.")] = Path(
+        "data/datasets/mapdistill"
+    ),
+    per_area: Annotated[int, typer.Option(help="Positive images per area.")] = 400,
+    data_dir: _DataDirOpt = None,
+) -> None:
+    """Crash-barrier and drain labels from Mapillary's own detections on Indian highways (needs MAPILLARY_TOKEN)."""
+    import logging
+
+    from raasta.training.convert.mapillary_distill import build
+
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines carry the access token
+    data = _data_dir(data_dir)
+    stats = build(
+        out, data / "cache" / "mapillary_distill", os.environ.get("MAPILLARY_TOKEN", ""), per_area
+    )
+    (out / "stats.json").write_text(json.dumps(stats, indent=2, default=str))
+    typer.echo(json.dumps({k: v for k, v in stats.items() if k != "areas"}, indent=2, default=str))
+
+
+@gpu_app.command("add-supplement")
+def gpu_add_supplement(
+    corridor: _CorridorOpt,
+    role: Annotated[
+        str, typer.Option(help="Supplementary detector role from models.yaml, e.g. barrier.")
+    ],
+    data_dir: _DataDirOpt = None,
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Run one supplementary detector over the corridor's frames and add its boxes to the imported GPU result."""
+    from raasta.models.add_supplement import add_supplement
+
+    data = _data_dir(data_dir)
+    cfg = load_config(config_dir, data / "corridors")
+    run = _latest_run_dir(data, corridor)
+    n = add_supplement(run, data / "gpu" / corridor, cfg, data / "weights", role)
+    typer.echo(f"{role}: {n} raw boxes added for {corridor}")
+
+
 if __name__ == "__main__":
     app()

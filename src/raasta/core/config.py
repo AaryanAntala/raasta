@@ -293,6 +293,8 @@ class SupplementEntry(ModelEntry):
     # imagery kinds this detector is not used on (its boxes dropped, its classes not assessable there), set where
     # a field audit showed it failing on that kind of camera
     skip_imagery: list[str] = Field(default_factory=list)
+    #: all outputs of the weights, in order, when they exceed ``classes`` (outputs not in ``classes`` are dropped)
+    model_classes: list[str] | None = None
 
     def off_classes(self, imagery: str | None) -> set[str]:
         """Classes this supplement does not report for the imagery kind."""
@@ -690,6 +692,9 @@ class Corridor(_Strict):
     min_views_distress: int = Field(default=1, ge=1)
     #: credit line for imagery that is not Mapillary's (licences such as CC BY require it), shown with the corridor
     imagery_credit: str | None = None
+    #: "night" for a corridor surveyed in the dark: pavement distress cannot be judged from such frames, so those
+    #: parameters are not assessed (never counted as 0 %), and only assets lit by headlights are checked
+    lighting: Literal["day", "night"] = "day"
 
 
 # --------------------------------------------------------------------------------------------
