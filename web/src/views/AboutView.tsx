@@ -2,12 +2,21 @@ import { api, type Corridor } from "../api";
 import { useLoad } from "../components/Status";
 
 interface ClassMetric { precision: number; recall: number; ap50: number }
+/** Metrics are missing for some classes in some runs; show a dash rather than crash. */
+const fmt = (x: number | null | undefined) => (typeof x === "number" ? x.toFixed(2) : "–");
 interface Split { overall: ClassMetric; per_class: Record<string, ClassMetric | null> }
 
 export default function AboutView({ corridor }: { corridor: Corridor }) {
   const [ev] = useLoad(api.evalSummary, []);
   return (
-    <div className="about">
+    <div className="page">
+      <header className="page-head">
+        <div>
+          <h1>About & method</h1>
+          <p className="muted">How Raasta reaches its results, what it cannot do yet, and how well its detectors perform.</p>
+        </div>
+      </header>
+      <div className="about">
       <section>
         <h2>{corridor.name}</h2>
         <p>
@@ -34,11 +43,34 @@ export default function AboutView({ corridor }: { corridor: Corridor }) {
         <ul>
           <li>Ravelling, patching, edge breaks, crash barriers, delineators and drains are not detected yet (no training labels);
             they are shown as not assessed, never as fine or missing.</li>
-          <li>Detector accuracy on this corridor has not been measured: the numbers below are from public datasets taken with other cameras.</li>
+          <li>Detector precision on our corridors was checked on a random sample of boxes, judged by eye with AI assistance, which is not an independent check. Recall (what the detectors miss) has not been measured on our corridors.</li>
           <li>The imagery covers one direction of travel, so the opposite approach cannot be checked.</li>
-          <li>Costs and several engineering thresholds are placeholders awaiting confirmation against the Schedule of Rates and IRC codes.</li>
+          <li>Unit costs come from published Schedules of Rates of other states (Tamil Nadu Highways 2024-25, Mumbai MCGM 2023) until the Bihar RCD schedule is available; a few rates and several engineering thresholds still await confirmation.</li>
         </ul>
       </section>
+      {ev?.field && (
+        <section>
+          <h2>Detector precision on our corridors</h2>
+          <p className="muted small">
+            Up to 16 random boxes per class from each corridor's latest run, each judged right, wrong or unclear. Precision
+            counts right ÷ (right + wrong); the range is the 95% interval, wide because the samples are small. NH-352 was
+            not used to set any threshold, so it is the fair test.
+          </p>
+          {Object.entries(ev.field).map(([cid, a]) => (
+            <div key={cid} className="table-scroll"><table className="data">
+              <caption>{cid.replace(/_/g, " ")}</caption>
+              <thead><tr><th>Class</th><th>Judged</th><th>Right</th><th>Wrong</th><th>Unclear</th><th>Precision</th><th>95% range</th></tr></thead>
+              <tbody>
+                {Object.entries(a.per_class).map(([cls, v]) => (
+                  <tr key={cls}><td>{cls.replace(/_/g, " ")}</td><td className="num">{v.n}</td><td className="num">{v.tp}</td>
+                    <td className="num">{v.fp}</td><td className="num">{v.unsure}</td><td className="num">{fmt(v.precision)}</td>
+                    <td className="num">{v.ci95 ? `${fmt(v.ci95[0])} to ${fmt(v.ci95[1])}` : "–"}</td></tr>
+                ))}
+              </tbody>
+            </table></div>
+          ))}
+        </section>
+      )}
       <section>
         <h2>Detector evaluation (public datasets)</h2>
         {!ev ? <p className="muted">No evaluation summary.</p> : (
@@ -52,15 +84,15 @@ export default function AboutView({ corridor }: { corridor: Corridor }) {
                   const test = (r as { test?: Split }).test;
                   if (!test) return null;
                   return (
-                    <table key={run} className="data">
+                    <div key={run} className="table-scroll"><table className="data">
                       <caption>{run.replace(/_/g, " ")}: test split</caption>
                       <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>AP50</th></tr></thead>
                       <tbody>
                         {Object.entries(test.per_class).filter(([, v]) => v).map(([cls, v]) => (
-                          <tr key={cls}><td>{cls.replace(/_/g, " ")}</td><td>{v!.precision.toFixed(2)}</td><td>{v!.recall.toFixed(2)}</td><td>{v!.ap50.toFixed(2)}</td></tr>
+                          <tr key={cls}><td>{cls.replace(/_/g, " ")}</td><td className="num">{fmt(v!.precision)}</td><td className="num">{fmt(v!.recall)}</td><td className="num">{fmt(v!.ap50)}</td></tr>
                         ))}
                       </tbody>
-                    </table>
+                    </table></div>
                   );
                 })}
               </div>
@@ -74,6 +106,7 @@ export default function AboutView({ corridor }: { corridor: Corridor }) {
           blurred copies are ever served. Road geometry © OpenStreetMap contributors (ODbL). No personal data is collected; the
           reviewer name you type is kept only in your browser session.</p>
       </section>
+      </div>
     </div>
   );
 }

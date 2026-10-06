@@ -4,6 +4,7 @@ import type { FeatureCollection, LineString } from "geojson";
 // The UI holds no business logic: every number shown comes from the API.
 
 export type Band = "Good" | "Fair" | "Poor";
+export type Decision = "accept" | "reject" | "correct";
 
 export interface Corridor {
   id: string;
@@ -17,7 +18,7 @@ export interface Corridor {
   geometry?: LineString;
   segments: { total: number; assessable: number; bands: Partial<Record<Band, number>> };
   findings: Record<string, number>;
-  imagery: { frames: number; sequences: number; first_capture: string | null; last_capture: string | null };
+  imagery: { frames: number; sequences: number; first_capture: string | null; last_capture: string | null; kind?: string };
   attribution: string[];
 }
 
@@ -171,6 +172,24 @@ export interface AuditEntry {
   seq: number; ts: string; actor: string; action: string; payload: Record<string, unknown>; prev_hash: string; hash: string;
 }
 
+export interface FieldAudit {
+  corridor: string; reviewer: string; note: string;
+  per_class: Record<string, { n: number; tp: number; fp: number; unsure: number; precision: number | null; ci95: [number, number] | null }>;
+}
+
+export interface PlanChoice { budget_inr: number; lambda_safety: number; scenario: "standard" | "pre_monsoon" }
+
+export interface UploadConfig { allowed: boolean; max_video_mb: number; video_types: string[]; track_types: string[] }
+export interface UploadStatus {
+  id: string; name: string; created: number;
+  state: "queued" | "running" | "done" | "failed";
+  steps: Record<string, { label: string; fraction: number }>;
+  current?: string; error?: string; corridor_id?: string; run_id?: string;
+}
+export interface UploadForm {
+  video: File; track: File; name: string; road_ref: string; hfov_deg: number; offset_s: number; bonnet_frac: number;
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -217,12 +236,51 @@ export const api = {
   imageUrl: (id: string, img: string) => `${c(id)}/images/${encodeURIComponent(img)}`,
   stripSvg: (id: string, from: number, to: number) => call<string>(`${c(id)}/strip?from_m=${from}&to_m=${to}`),
   exportUrl: (id: string, what: "findings" | "segments") => `${c(id)}/export/${what}.csv`,
-  review: (id: string, body: { item_type: string; item_id: string; decision: string; reviewer_name: string; note?: string }) =>
+  signoff: (id: string, body: PlanChoice & { must_do_policy: boolean; engineer_name: string; designation: string; note?: string }) =>
+    call<{ entry: AuditEntry; plan: Plan }>(`${c(id)}/signoff`, post(body)),
+  review: (id: string, body: { item_type: string; item_id: string; decision: Decision; reviewer_name: string; note?: string }) =>
     call<AuditEntry>(`${c(id)}/reviews`, post(body)),
   auditLog: () => call<{ entries: AuditEntry[]; verification?: { valid: boolean; first_bad_seq: number | null; n: number } }>(
     "/audit-log?verify=true"),
   resetDemo: () => call<{ reset: boolean }>("/reset-demo", { method: "POST" }),
-  evalSummary: () => call<{ note: string; models: Record<string, { note?: string; runs: Record<string, unknown> }> }>("/eval/summary"),
+  evalSummary: () => call<{ note: string; models: Record<string, { note?: string; runs: Record<string, unknown> }>; field?: Record<string, FieldAudit> }>("/eval/summary"),
+  uploadConfig: () => call<UploadConfig>("/uploads/config"),
+  uploads: () => call<UploadStatus[]>("/uploads"),
+  upload: (id: string) => call<UploadStatus>(`/uploads/${encodeURIComponent(id)}`),
+  /** Send a video and its track; ``onProgress`` gets the share uploaded (XMLHttpRequest, which reports it). */
+  startUpload: (f: UploadForm, onProgress: (share: number) => void) =>
+    new Promise<{ id: string; corridor_id: string }>((resolve, reject) => {
+      const body = new FormData();
+      body.append("video", f.video);
+      body.append("track", f.track);
+      body.append("name", f.name);
+      body.append("road_ref", f.road_ref);
+      body.append("hfov_deg", String(f.hfov_deg));
+      body.append("offset_s", String(f.offset_s));
+      body.append("bonnet_frac", String(f.bonnet_frac));
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/uploads");
+      xhr.withCredentials = true;
+      xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+      xhr.onerror = () => reject(new ApiError(0, "the upload was interrupted; check the connection and try again"));
+      xhr.onload = () => {
+        let doc: { detail?: unknown; id?: string; corridor_id?: string } = {};
+        try {
+          doc = JSON.parse(xhr.responseText);
+        } catch {
+          /* not JSON */
+        }
+        if (xhr.status >= 200 && xhr.status < 300 && doc.id) resolve({ id: doc.id, corridor_id: doc.corridor_id ?? "" });
+        else {
+          const d = doc.detail;
+          const msg = typeof d === "string" ? d
+            : Array.isArray(d) ? d.map((x: { loc?: unknown[]; msg?: string }) => `${String(x.loc?.at(-1) ?? "")}: ${x.msg ?? ""}`).join("; ")
+            : xhr.statusText || "upload failed";
+          reject(new ApiError(xhr.status, msg));
+        }
+      };
+      xhr.send(body);
+    }),
 };
 
 // ---- formatting (Indian English: lakh and crore) ----------------------------------------------
@@ -234,6 +292,7 @@ export function rupees(v: number | null | undefined): string {
   return `₹${inr.format(v)}`;
 }
 export const km = (m: number) => `${(m / 1000).toFixed(2)} km`;
+export const kmNum = (m: number) => (m / 1000).toFixed(2);
 export const pct = (v: number | null | undefined, digits = 0) =>
   v === null || v === undefined ? "–" : `${(v * 100).toFixed(digits)}%`;
 export const label = (code: string) => code.replace(/_/g, " ").replace(/^./, (s) => s.toUpperCase());

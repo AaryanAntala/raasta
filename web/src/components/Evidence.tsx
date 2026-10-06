@@ -34,7 +34,7 @@ export function EvidenceImage({ corridorId, imageId, highlight }: { corridorId: 
       </div>
       <figcaption>
         <label><input type="checkbox" checked={boxes} onChange={(e) => setBoxes(e.target.checked)} /> show detections</label>
-        {dets && <span className="muted small"> · captured {dets.captured_at.slice(0, 10)}</span>}
+        {dets && <span className="muted small">captured {dets.captured_at.slice(0, 10)}</span>}
       </figcaption>
     </figure>
   );

@@ -37,19 +37,27 @@ export default function StripView({ corridor, onSegment }: { corridor: Corridor;
   };
 
   return (
-    <section>
-      <h2>Strip chart</h2>
+    <section className="page">
+      <header className="page-head">
+        <div>
+          <h1>Strip chart</h1>
+          <p className="muted">One kilometre of road at a time, with every layer lined up on the same distance scale. Hover for details; click a stretch to open it.</p>
+        </div>
+      </header>
       <div className="filters">
-        <button onClick={() => setK(Math.max(0, k - 1))} disabled={k === 0}>← Previous km</button>
+        <button className="btn btn-secondary btn-sm" onClick={() => setK(Math.max(0, k - 1))} disabled={k === 0}>← Previous km</button>
         <label>Kilometre{" "}
           <select value={k} onChange={(e) => setK(Number(e.target.value))}>
             {Array.from({ length: kms }, (_, i) => <option key={i} value={i}>{i} to {Math.min(i + 1, corridor.length_km).toFixed(1)}</option>)}
           </select>
         </label>
-        <button onClick={() => setK(Math.min(kms - 1, k + 1))} disabled={k >= kms - 1}>Next km →</button>
-        <a className="button" href={api.exportUrl(corridor.id, "segments")}>Segments CSV</a>
-        <a className="button" href={api.exportUrl(corridor.id, "findings")}>Findings CSV</a>
+        <button className="btn btn-secondary btn-sm" onClick={() => setK(Math.min(kms - 1, k + 1))} disabled={k >= kms - 1}>Next km →</button>
+        <span className="filters-end">
+          <a className="btn btn-ghost btn-sm" href={api.exportUrl(corridor.id, "segments")}>Segments CSV</a>
+          <a className="btn btn-ghost btn-sm" href={api.exportUrl(corridor.id, "findings")}>Findings CSV</a>
+        </span>
       </div>
+      <p className="muted small only-sm">Swipe sideways to see the whole kilometre.</p>
       <p className="muted small">
         Tracks: road and features, rating (hatched: not assessable), cracking and potholes, assets left and right
         (triangle sign, square barrier, circle delineator; a cross marks a bad condition), findings (× missing, ! damaged,

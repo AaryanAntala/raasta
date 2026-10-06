@@ -11,145 +11,128 @@ import {
 } from "maplibre-gl";
 // MapLibre looks for its worker next to its own file, which a bundler does not copy: bundle it and point to it.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import type { Finding, SegmentCollection } from "../api";
+import { isNarrow, useTheme } from "../ui";
 
 setWorkerUrl(workerUrl);
-import { api, type Corridor, type Finding, type SegmentCollection } from "../api";
-import { ErrorNote, Loading, useLoad } from "../components/Status";
-import SegmentPanel from "./SegmentPanel";
 
-const STYLE = "https://tiles.openfreemap.org/styles/positron";
-type Layer = "rating" | "risk" | "drainage" | "coverage";
-const LAYERS: [Layer, string][] = [
-  ["rating", "IRC:82 rating"],
-  ["risk", "Risk within 12 months"],
+const STYLE = { light: "https://tiles.openfreemap.org/styles/positron", dark: "https://tiles.openfreemap.org/styles/dark" };
+export type Layer = "rating" | "risk" | "drainage" | "coverage";
+export const LAYERS: [Layer, string][] = [
+  ["rating", "Condition"],
+  ["risk", "Repair risk"],
   ["drainage", "Drainage"],
-  ["coverage", "Imaging coverage"],
+  ["coverage", "Photos"],
 ];
+
+const GOOD = "#2E9E6A", FAIR = "#E9A92E", POOR = "#B42318", NONE = "#A3A9B3";
 
 function colourExpression(layer: Layer): ExpressionSpecification {
   switch (layer) {
     case "rating":
-      return ["match", ["coalesce", ["get", "band"], "none"], "Good", "#2e7d32", "Fair", "#f9a825", "Poor", "#c62828", "#9e9e9e"];
+      return ["match", ["coalesce", ["get", "band"], "none"], "Good", GOOD, "Fair", FAIR, "Poor", POOR, NONE];
     case "risk":
-      return ["case", ["==", ["get", "p_below_2_12m"], null], "#9e9e9e",
-        ["interpolate", ["linear"], ["get", "p_below_2_12m"], 0, "#e8f5e9", 0.5, "#ef6c00", 1, "#b71c1c"]];
+      return ["case", ["==", ["get", "p_below_2_12m"], null], NONE,
+        ["interpolate", ["linear"], ["get", "p_below_2_12m"], 0, "#9CC9AE", 0.5, "#E9A92E", 1, "#B42318"]];
     case "drainage":
       return ["case",
-        ["any", ["==", ["get", "L", ["get", "drainage"]], "drain_blocked"], ["==", ["get", "R", ["get", "drainage"]], "drain_blocked"]], "#c62828",
-        ["any", ["==", ["get", "L", ["get", "drainage"]], "no_drain_visible"], ["==", ["get", "R", ["get", "drainage"]], "no_drain_visible"]], "#ff8f00",
-        ["any", ["==", ["get", "L", ["get", "drainage"]], "drain_clear"], ["==", ["get", "R", ["get", "drainage"]], "drain_clear"]], "#0277bd",
-        "#9e9e9e"];
+        ["any", ["==", ["get", "L", ["get", "drainage"]], "drain_blocked"], ["==", ["get", "R", ["get", "drainage"]], "drain_blocked"]], POOR,
+        ["any", ["==", ["get", "L", ["get", "drainage"]], "no_drain_visible"], ["==", ["get", "R", ["get", "drainage"]], "no_drain_visible"]], FAIR,
+        ["any", ["==", ["get", "L", ["get", "drainage"]], "drain_clear"], ["==", ["get", "R", ["get", "drainage"]], "drain_clear"]], GOOD,
+        NONE];
     case "coverage":
-      return ["interpolate", ["linear"], ["get", "coverage_frac"], 0, "#eeeeee", 0.6, "#90caf9", 1, "#0d47a1"];
+      return ["interpolate", ["linear"], ["get", "coverage_frac"], 0, "#E4E6EA", 0.6, "#9DB4EE", 1, "#2B4ACB"];
   }
 }
 
-const LEGEND: Record<Layer, [string, string][]> = {
-  rating: [["#2e7d32", "Good"], ["#f9a825", "Fair"], ["#c62828", "Poor"], ["#9e9e9e", "Not assessable (dashed)"]],
-  risk: [["#e8f5e9", "Unlikely"], ["#ef6c00", "Even chance"], ["#b71c1c", "Likely"], ["#9e9e9e", "Not assessable"]],
-  drainage: [["#0277bd", "Clear"], ["#c62828", "Blocked"], ["#ff8f00", "No drain seen"], ["#9e9e9e", "Not visible"]],
-  coverage: [["#eeeeee", "Not imaged"], ["#90caf9", "Partly"], ["#0d47a1", "Fully imaged"]],
-};
-
-export default function MapView({ corridor, segmentId, onSegment }: {
-  corridor: Corridor; segmentId: string | null; onSegment: (id: string) => void;
+/** The corridor map: road segments coloured by the chosen layer; findings to review as points. */
+export default function MapView({ segments, findings, layer, showFindings, segmentId, onSegment }: {
+  segments: SegmentCollection;
+  findings: Finding[] | null;
+  layer: Layer;
+  showFindings: boolean;
+  segmentId: string | null;
+  onSegment: (id: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
-  const [layer, setLayer] = useState<Layer>("rating");
-  const [showFindings, setShowFindings] = useState(true);
-  const [segments, segErr] = useLoad<SegmentCollection>(() => api.segments(corridor.id), [corridor.id]);
-  const [findings] = useLoad<Finding[]>(() => api.findings(corridor.id), [corridor.id]);
   const [mapError, setMapError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(0);
+  const [dark] = useTheme();
+  const onSegmentRef = useRef(onSegment);
+  onSegmentRef.current = onSegment;
 
   useEffect(() => {
-    if (!box.current || !segments) return;
-    const m = new MlMap({ container: box.current, style: STYLE, attributionControl: { compact: true } });
+    if (!box.current) return;
+    // On a phone, one finger scrolls the page and two fingers move the map, so the map never traps the scroll.
+    const m = new MlMap({ container: box.current, style: dark ? STYLE.dark : STYLE.light, attributionControl: { compact: true },
+      cooperativeGestures: isNarrow() });
     map.current = m;
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
     m.on("error", (e: ErrorEvent) => setMapError(e.error?.message ?? "map error"));
     m.on("load", () => {
       m.addSource("segments", { type: "geojson", data: segments });
       m.addLayer({ id: "seg-line", type: "line", source: "segments",
-        paint: { "line-width": 7, "line-color": colourExpression("rating") },
+        paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 10, 5, 15, 11], "line-color": colourExpression("rating") },
         layout: { "line-cap": "butt" } });
       m.addLayer({ id: "seg-blind", type: "line", source: "segments", filter: ["==", ["get", "assessable"], false],
-        paint: { "line-width": 7, "line-color": "#ffffff", "line-dasharray": [0.6, 0.6] } });
+        paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 10, 5, 15, 11], "line-color": dark ? "#171A1F" : "#FFFFFF", "line-dasharray": [0.6, 0.9] } });
       m.addLayer({ id: "seg-selected", type: "line", source: "segments", filter: ["==", ["get", "segment_id"], ""],
-        paint: { "line-width": 13, "line-color": "#212121", "line-opacity": 0.35 } }, "seg-line");
+        paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 10, 12, 15, 20], "line-color": dark ? "#FFFFFF" : "#0E1013", "line-opacity": 0.9 } }, "seg-line");
       m.addSource("findings", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "findings", type: "circle", source: "findings",
-        paint: { "circle-radius": ["case", ["==", ["get", "criticality"], "critical"], 6, 4],
-          "circle-color": ["match", ["get", "finding_type"], "missing", "#b71c1c", "not_assessable", "#9e9e9e", "#ef6c00"],
-          "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } });
+        paint: { "circle-radius": ["case", ["==", ["get", "criticality"], "critical"], 7, 5],
+          "circle-color": ["match", ["get", "criticality"], "critical", POOR, "major", "#B54708", "#475467"],
+          "circle-stroke-color": dark ? "#171A1F" : "#FFFFFF", "circle-stroke-width": 2 } });
       const b = new LngLatBounds();
       for (const f of segments.features) for (const c of f.geometry.coordinates) b.extend(c as [number, number]);
-      m.fitBounds(b, { padding: 40, duration: 0 });
+      m.fitBounds(b, { padding: 36, duration: 0 });
       m.on("click", "seg-line", (e: MapLayerMouseEvent) => {
         const id = e.features?.[0]?.properties?.segment_id;
-        if (typeof id === "string") onSegment(id);
+        if (typeof id === "string") onSegmentRef.current(id);
       });
       m.on("mouseenter", "seg-line", () => (m.getCanvas().style.cursor = "pointer"));
       m.on("mouseleave", "seg-line", () => (m.getCanvas().style.cursor = ""));
       setLoaded((n) => n + 1);
     });
+    // a theme switch rebuilds the map with the matching basemap; re-apply the current layer and selection
+    setLoaded(0);
     return () => {
       m.remove();
       map.current = null;
     };
+    // the map is built once per corridor and theme; layer and selection changes are applied below
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [segments]);
+  }, [segments, dark]);
 
   useEffect(() => {
     const m = map.current;
     if (!m || !loaded) return;
     m.setPaintProperty("seg-line", "line-color", colourExpression(layer));
   }, [layer, loaded]);
+
   useEffect(() => {
     const m = map.current;
     if (!m || !loaded) return;
     m.setFilter("seg-selected", ["==", ["get", "segment_id"], segmentId ?? ""]);
   }, [segmentId, loaded]);
+
   useEffect(() => {
     const m = map.current;
     if (!m || !loaded || !findings) return;
-    // the map shows what needs action; "present" and "cannot be checked" stay in the Findings tab and the strip chart
-    const shown = showFindings ? findings.filter((f) => !["present_ok", "not_assessable"].includes(f.finding_type)) : [];
+    // only findings that need a decision are drawn; the rest stay in the review and strip views
+    const shown = showFindings ? findings.filter((f) => ["missing", "damaged", "faded", "obscured"].includes(f.finding_type)) : [];
     (m.getSource("findings") as GeoJSONSource).setData({
       type: "FeatureCollection",
       features: shown.map((f) => ({ type: "Feature", geometry: { type: "Point", coordinates: [f.lon, f.lat] },
-        properties: { finding_id: f.finding_id, finding_type: f.finding_type, criticality: f.criticality ?? "" } })),
+        properties: { finding_id: f.finding_id, criticality: f.criticality ?? "" } })),
     });
   }, [findings, showFindings, loaded]);
 
-  if (segErr) return <ErrorNote error={segErr} />;
-  if (!segments) return <Loading what="road segments" />;
   return (
-    <div className="map-layout">
-      <div className="map-wrap">
-        <div ref={box} className="map" aria-label="Map of the corridor coloured by condition" />
-        <div className="map-controls">
-          <fieldset>
-            <legend>Colour the road by</legend>
-            {LAYERS.map(([k, name]) => (
-              <label key={k}>
-                <input type="radio" name="layer" checked={layer === k} onChange={() => setLayer(k)} /> {name}
-              </label>
-            ))}
-            <label>
-              <input type="checkbox" checked={showFindings} onChange={(e) => setShowFindings(e.target.checked)} /> Findings needing action
-            </label>
-          </fieldset>
-          <ul className="legend">
-            {LEGEND[layer].map(([c, t]) => (
-              <li key={t}><span className="swatch" style={{ background: c }} /> {t}</li>
-            ))}
-          </ul>
-          {mapError && <p className="muted small">Basemap unavailable ({mapError}); the road data is still shown.</p>}
-        </div>
-      </div>
-      <SegmentPanel corridor={corridor} segmentId={segmentId} />
+    <div className="map-wrap">
+      <div ref={box} className="map" role="region" aria-label="Map of the corridor coloured by the chosen layer" />
+      {mapError && <p className="map-note small">Basemap unavailable ({mapError}); the road data is still shown.</p>}
     </div>
   );
 }

@@ -1,0 +1,107 @@
+# Raasta PoC: testing report
+
+Status as of 5 October 2026. Every number below can be regenerated from the repository: `make check` for the software tests, `metrics/*_public.json` for the public benchmarks, and `raasta eval sample` / `raasta eval audit` for the field audit (`metrics/field_audit.json`). Public-benchmark numbers and field numbers are always kept apart.
+
+## 1. Software tests
+
+`make check` runs ruff, ruff-format, mypy (strict) and pytest: **715 tests pass**. They cover the following:
+
+- **Fixture corridor.** A synthetic 2 km corridor with known ground truth runs every stage end to end. Projected extents must match the truth within 2 %, and the ratings, findings and plans are compared with golden files.
+- **Hand-calculated checks.** The IRC:82 rating, the HDM-4 forecast, the safety benefit, costs and the optimiser (checked against brute force on small cases).
+- **API.**
+  - The API contract, and that no internal tag (`status`, `source`, `licence_tier`, `rule_status`) appears in any response.
+  - The tamper-evident review log and per-session isolation.
+  - Sign-off is refused until every critical finding has a decision.
+  - Upload limits, and that only blurred images are ever served.
+- **Video ingestion.** GPS-track parsing, frame planning and road identification from OpenStreetMap.
+- **Detector plumbing.**
+  - Supplementary detectors, including switching a detector off for a camera type.
+  - The vehicle mask.
+  - The near-limit trimming of ground boxes.
+  - The API and database packages never import a detector library.
+
+## 2. Detectors on public test sets (other cameras, other countries)
+
+| Model | Data (licence) | Per-class AP50 on the test split |
+|---|---|---|
+| A v2 (pavement) | RDD2022, all street-level countries (CC BY 4.0) | pothole 0.51, alligator 0.67, longitudinal 0.48, transverse 0.21 (India test split) |
+| B (signs, faded markings) | MTSD + RDD2022 (`poc` tier) | faded marking 0.58 |
+| Delineator supplement | AHRV, Austrian motorway roadworks (CC BY 4.0) | 0.85 |
+| Surface supplement | Attain (CC BY 4.0) | patch 0.52, ravelling 0.07: **both switched off** after the field check (patch 0 of 8 right on NH-48) |
+| Classifier C (sign type) | MTSD crops | macro F1 0.92; T-junction weakest at 0.56 |
+
+## 3. Field precision audit (our corridors)
+
+**Method.**
+- For each corridor's latest run, up to 16 random boxes per class are cut from the blurred frames onto contact sheets.
+- Each box is judged right (`tp`), wrong (`fp`) or unclear.
+- Precision = right ÷ (right + wrong), with a Wilson 95 % interval.
+
+**Who judged.** The AI assistant judged these sheets. That is **not an independent check**, so the numbers are indicative until a person repeats the audit. The same command records a person's verdicts.
+
+**Not measured: recall.** Recall (what the detectors miss) needs fully labelled frames and has **not** been measured.
+
+**Held-out design.**
+- The two NH-48 corridors were used to set the score thresholds: alligator and transverse 0.30, delineator 0.40.
+- NH-352 (Rohtak, a different 30 km drive) was not used for any setting, so it is the fair test.
+
+| Class | NH-48 Mapillary (tuning) | NH-48 dashcam (tuning) | **NH-352 dashcam (held out)** |
+|---|---|---|---|
+| Traffic sign | 13 / 14 | 11 / 12 | **7 / 11** (billboards, the dashcam's watermark) |
+| Faded marking | – | – | **11 / 11** |
+| Alligator crack | 5 / 9 | 6 / 10 | **12 / 13** |
+| Longitudinal crack | 3 / 8 (tyre skid marks) | 12 / 13 | **9 / 12** (windscreen reflections) |
+| Transverse crack | 0 / 2 | – | **5 / 6** |
+| Pothole | 10 / 12 | 0 / 0 (2 unclear) | **0 / 2** (too few to judge) |
+| Delineator | 7 / 12 | 0 / 13 | **0 / 12** |
+
+Counts are right / (right + wrong). Unclear boxes are left out, and their numbers are in `metrics/field_audit.json`.
+
+**Changes made because of the audit:**
+1. The delineator detector is switched off for dashcam video (`skip_imagery: [video_gpx]`), because on those cameras it finds poles, pylons and kerbs. On video corridors, delineator requirements are reported as *not assessable*.
+2. Thresholds were raised where wrong boxes scored lower than right ones.
+3. A filter for boxes that recur at a fixed position was tested and rejected. On NH-48 it would have removed 721 real distant signs.
+
+## 4. Geometry checks on the dashcam corridors
+
+The ThirdEye corridors (CP Plus camera, 1920×994 frames) were first set up with a guessed 118° field of view. Measured on three NH-352 frames:
+- Lane width (3.5 m) gives a camera height of about 1.32 m.
+- The IRC:35 3 m lane dashes give a focal length of about 950 px, which is a field of view near 90°.
+- The lane lines meet at row 495, against 468 from the automatic estimate.
+
+With the corrected values, crack boxes project 3–5 m ahead instead of 1.6 m.
+
+Boxes running off the bottom of the frame are now trimmed at the 3 m near limit instead of dropped. Before the fix, all but 17 of NH-352's 590 pavement boxes were discarded as "too near". Now all 590 are measured.
+
+A diagonal box could give a negative ground width; it is now floored at zero.
+
+## 5. Inputs checked against published sources
+
+| Input | Source |
+|---|---|
+| Rainfall | ERA5 1995–2024 via Open-Meteo, at the corridor midpoint. NH-48: 653 mm/yr, MMP 54 mm/month. |
+| Crash baseline | MoRTH *Road Accidents in India 2022* and Year End Review 2022: 0.42 NH deaths per km-year, about 1.41 fatal + serious per km-year (national average). |
+| GDP per capita | MoSPI provisional estimates 2024-25: ₹2,34,859. |
+| Unit rates | 9 of 14 transcribed with item numbers from the Tamil Nadu Highways SoR 2024-25 and the MCGM Road Works SoR 2023. The Bihar RCD SoR 2024 is not online. Five rates remain placeholders. |
+
+## 6. End-to-end results (latest runs)
+
+| Corridor | Length | Stretches rated | Bands | Findings to review |
+|---|---|---|---|---|
+| NH-48 Delhi–Manesar (Mapillary, Aug 2025) | 24.9 km | 147 of 249 | 146 Good, 1 Fair | 18 missing signs (4 critical) |
+| NH-48 dashcam (17 Mar 2026) | 4.7 km | 40 of 47 | 40 Good | 0 |
+| NH-352 Rohtak dashcam (11 Mar 2026) | 30.2 km | 303 of 303 | 301 Good, 2 Fair | 39 missing (6 critical), 11 faded markings |
+
+The sign-off flow was exercised in a browser on NH-352:
+1. The 6 critical findings were decided.
+2. A ₹10.3 lakh plan was signed.
+3. The signed works report printed to PDF with the plan's fingerprint and the review-log hash.
+
+## 7. Known limits
+
+- **Recall is not measured.** A whole-frame check judged 16 random frames on each of NH-352 and NH-48 (Mapillary) by eye (`metrics/field_recall.json`). No frame showed visible distress that had no box, but both roads are mostly in good condition and fine far-field cracks cannot be judged at that scale, so the sample cannot show whether cracking is missed. NH-352: 2 frames with distress, both boxed; 13 clean; 1 with a box on a lane line. NH-48: 0 frames with visible distress. Ratings of "Good" look plausible for these roads, but are not confirmed.
+- **Rating covers two of four parameters.** Only cracking and potholes are rated. Ravelling and patching are *not assessable*.
+- **Not built:** severity grading, asset condition (damaged or obscured), drainage state, crash barriers, road studs, the night retroreflectivity pass and change detection.
+- **Junction rule in towns.** On NH-352 the rule counts residential side roads, which produces "missing junction sign" findings every 50–100 m in Rohtak town. These need an engineer's judgement.
+- **One direction only.** The imagery covers one direction of travel.
+- **Privacy blur on dashcam corridors.** It uses whole-body COCO person and vehicle boxes; EgoBlur is not available.
