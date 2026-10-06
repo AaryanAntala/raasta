@@ -37,7 +37,12 @@ class Forecast(Stage):
             )
         as_of = as_of_date(ctx.corridor, ctx.cfg)
         inp, horizons_m = build_inputs(
-            distress, pd.DataFrame(ctx.read("segment_drainage")), centreline, as_of, ctx.cfg
+            distress,
+            pd.DataFrame(ctx.read("segment_drainage")),
+            centreline,
+            as_of,
+            ctx.cfg,
+            mmp=_rain_mmp(ctx),
         )
         if not inp.segment_ids:
             ctx.warn("no assessable segments: empty forecast")
@@ -48,3 +53,19 @@ class Forecast(Stage):
         ctx.write(
             "monsoon_readiness", build_monsoon_readiness(forecast, distress, drainage, ctx.cfg)
         )
+
+
+def _rain_mmp(ctx: RunContext) -> float | None:
+    """Mean monthly rainfall at the corridor (ERA5 climatology; ``sources/climate.py``), or the configured fallback.
+    The fixture corridor keeps the fallback, so its golden numbers do not depend on a web service."""
+    if ctx.corridor.imagery == "fixture":
+        return None
+    from raasta.sources.climate import corridor_mmp
+
+    mmp, source = corridor_mmp(
+        pd.DataFrame(ctx.read("centreline")),
+        ctx.run_dir.parent.parent,
+        ctx.cfg.forecast.mmp_fallback_mm_per_month.value,
+    )
+    ctx.log.info("rainfall MMP %.1f mm/month (%s)", mmp, source)
+    return mmp

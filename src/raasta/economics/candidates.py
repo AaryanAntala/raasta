@@ -126,6 +126,7 @@ def build_interventions(
     seed: int,
     horizon_months: int | None = None,
     scenario: str = "standard",
+    mmp: float | None = None,
 ) -> pd.DataFrame:
     segs = _segment_table(distress, segments)
     items: list[Item] = []
@@ -137,7 +138,7 @@ def build_interventions(
 
     # ---- pavement and drainage candidates -------------------------------------------------
     if len(segs):
-        inp, _ = build_inputs(distress, drainage, centreline, as_of, cfg)
+        inp, _ = build_inputs(distress, drainage, centreline, as_of, cfg, mmp=mmp)
         assert inp.segment_ids == segs[SEG_ID].tolist()
         n = len(segs)
         dr = drainage.set_index([SEG_ID, "side"])
@@ -240,9 +241,16 @@ def build_interventions(
                 it.delay[m] = pav._bounds(np.asarray(delay, dtype=float))
             it.trigger = None if it.code == "DRAIN_CLEAR" else pav.trigger_month(base, i, at_risk_p)
             p12 = float(np.mean(base.rating[horizon][:, i] <= 2.0 + 1e-9))
+            seen = [
+                f"{name} {row[f'{name}_pct']:.{d}f} %"
+                for name, d in (("cracking", 1), ("ravelling", 1), ("potholes", 2))
+                if pd.notna(
+                    row[f"{name}_pct"]
+                )  # a parameter the detectors cannot see is not quoted
+            ]
             it.rationale = (
-                f"Rating {it.rating_now:.1f}; cracking {row['cracking_pct']:.1f} %, ravelling {row['ravelling_pct']:.1f} %, "
-                f"potholes {row['potholes_pct']:.2f} %; chance of reaching 2.0 within {horizon} months {p12:.0%}"
+                f"Rating {it.rating_now:.1f}; {', '.join(seen)}; "
+                f"chance of reaching 2.0 within {horizon} months {p12:.0%}"
             )
             tcit = next(t.citation for t in cfg.treatments.treatments if t.code == it.code)
             it.citations = [tcit, "IRC:82-2015 §5.3, Table 9.1"]

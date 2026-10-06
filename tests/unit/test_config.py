@@ -319,7 +319,8 @@ def test_provisional_audit_lists_known_placeholders(cfg: Config) -> None:
     paths = {p for p, _ in items}
     assert items, "there must be provisional values until the verification backlog is done"
     assert any(p.startswith("costs.items.crack_seal") for p in paths)
-    assert any(p.startswith("safety.gdp_per_capita_inr") for p in paths)
+    assert any(p.startswith("safety.baseline_fsi_per_km_year") for p in paths)
+    assert not any(p.startswith("safety.gdp_per_capita_inr") for p in paths)  # verified from MoSPI
     # Verified IRC:82 values are not in the backlog.
     assert not any(p.startswith("irc82.highway.cracking.poor_above") for p in paths)
     # Provisional rules appear too.

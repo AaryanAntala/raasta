@@ -1,6 +1,60 @@
 {
   "components": {
     "schemas": {
+      "Body_post_upload_uploads_post": {
+        "properties": {
+          "bonnet_frac": {
+            "default": 0.0,
+            "maximum": 0.4,
+            "minimum": 0.0,
+            "title": "Bonnet Frac",
+            "type": "number"
+          },
+          "hfov_deg": {
+            "default": 90.0,
+            "maximum": 170.0,
+            "minimum": 30.0,
+            "title": "Hfov Deg",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Name",
+            "type": "string"
+          },
+          "offset_s": {
+            "default": 0.0,
+            "maximum": 86400.0,
+            "minimum": -86400.0,
+            "title": "Offset S",
+            "type": "number"
+          },
+          "road_ref": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Road Ref",
+            "type": "string"
+          },
+          "track": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Track",
+            "type": "string"
+          },
+          "video": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video",
+          "track",
+          "name"
+        ],
+        "title": "Body_post_upload_uploads_post",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -110,6 +164,63 @@
           "reviewer_name"
         ],
         "title": "ReviewRequest",
+        "type": "object"
+      },
+      "SignoffRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_inr": {
+            "maximum": 100000000000.0,
+            "minimum": 0.0,
+            "title": "Budget Inr",
+            "type": "integer"
+          },
+          "designation": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Designation",
+            "type": "string"
+          },
+          "engineer_name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Engineer Name",
+            "type": "string"
+          },
+          "lambda_safety": {
+            "default": 1.0,
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Lambda Safety",
+            "type": "number"
+          },
+          "must_do_policy": {
+            "default": true,
+            "title": "Must Do Policy",
+            "type": "boolean"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "scenario": {
+            "default": "standard",
+            "enum": [
+              "standard",
+              "pre_monsoon"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "budget_inr",
+          "engineer_name",
+          "designation"
+        ],
+        "title": "SignoffRequest",
         "type": "object"
       },
       "ValidationError": {
@@ -1134,6 +1245,58 @@
         "summary": "Get Sensitivity"
       }
     },
+    "/corridors/{corridor_id}/signoff": {
+      "post": {
+        "description": "The engineer signs a plan: refused until every critical finding has a decision in this session. The\nplan is solved again here, so what is signed is what the server computed, and its hash goes in the log.",
+        "operationId": "post_signoff_corridors__corridor_id__signoff_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "corridor_id",
+            "required": true,
+            "schema": {
+              "title": "Corridor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignoffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Signoff Corridors  Corridor Id  Signoff Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Signoff"
+      }
+    },
     "/corridors/{corridor_id}/strip": {
       "get": {
         "operationId": "get_strip_corridors__corridor_id__strip_get",
@@ -1321,6 +1484,128 @@
           }
         },
         "summary": "Reset Demo"
+      }
+    },
+    "/uploads": {
+      "get": {
+        "operationId": "list_uploads_uploads_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Uploads Uploads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Uploads"
+      },
+      "post": {
+        "operationId": "post_upload_uploads_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_post_upload_uploads_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Upload Uploads Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Upload"
+      }
+    },
+    "/uploads/config": {
+      "get": {
+        "operationId": "upload_config_uploads_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Upload Config Uploads Config Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Upload Config"
+      }
+    },
+    "/uploads/{job_id}": {
+      "get": {
+        "operationId": "get_upload_uploads__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Upload Uploads  Job Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Upload"
       }
     }
   }

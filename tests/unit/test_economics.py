@@ -32,19 +32,19 @@ def cfg() -> Config:
 
 # =============================== safety benefit ================================================
 def test_cost_per_fsi_by_hand(cfg: Config) -> None:
-    # VSL = 70 * 200,000 = 14,000,000; cost = VSL * (0.3 + 0.7 * 0.25) = 6,650,000
-    assert safety.cost_per_fsi(cfg) == pytest.approx(6_650_000)
-    assert safety.cost_per_fsi(cfg, 60) == pytest.approx(6_650_000 * 60 / 70)
+    # VSL = 70 * 234,859 = 16,440,130; cost = VSL * (0.3 + 0.7 * 0.25) = 7,809,061.75
+    assert safety.cost_per_fsi(cfg) == pytest.approx(7_809_061.75)
+    assert safety.cost_per_fsi(cfg, 60) == pytest.approx(7_809_061.75 * 60 / 70)
 
 
 def test_asset_benefit_by_hand(cfg: Config) -> None:
-    # curve sign (CMF 0.78) on a 110 m curve, multiplier 2.0: 0.5 * 0.11 * 2 * 0.22 * 6.65 M
+    # curve sign (CMF 0.78) on a 110 m curve, multiplier 2.0: 1.41 * 0.11 * 2 * 0.22 * 7.81 M
     mean, lo, hi = safety.asset_benefit("curve_sign", 110.0, 2.0, False, cfg)
-    assert mean == pytest.approx(0.5 * 0.11 * 2.0 * 0.22 * 6_650_000)
+    assert mean == pytest.approx(1.41 * 0.11 * 2.0 * 0.22 * 7_809_061.75)
     assert lo <= mean <= hi and lo > 0
     # lo uses the weakest effect (CMF 0.82) and VSL x60, hi the strongest (0.75) and VSL x80
-    assert lo == pytest.approx(0.5 * 0.11 * 2.0 * 0.18 * 6_650_000 * 60 / 70)
-    assert hi == pytest.approx(0.5 * 0.11 * 2.0 * 0.25 * 6_650_000 * 80 / 70)
+    assert lo == pytest.approx(1.41 * 0.11 * 2.0 * 0.18 * 7_809_061.75 * 60 / 70)
+    assert hi == pytest.approx(1.41 * 0.11 * 2.0 * 0.25 * 7_809_061.75 * 80 / 70)
 
 
 def test_degraded_replacement_recovers_only_the_lost_share(cfg: Config) -> None:
@@ -148,7 +148,7 @@ def test_zero_effect_treatment_has_exactly_zero_benefit(cfg: Config) -> None:
 def test_segment_costs_and_future_cost(cfg: Config) -> None:
     costs = pav.segment_costs(700.0, cfg)
     assert (
-        costs.renewal == 700 * 700 and costs.strengthen == 700 * 1200 and costs.patch_per_m2 == 1500
+        costs.renewal == 700 * 778 and costs.strengthen == 700 * 1200 and costs.patch_per_m2 == 802
     )
 
     def sim(rating: list[float], potholes: list[float]) -> SimResult:
@@ -161,7 +161,7 @@ def test_segment_costs_and_future_cost(cfg: Config) -> None:
     assert list(c) == [0.0, costs.renewal, costs.strengthen]  # 2.0 needs renewal, 1.0 strengthening
     # 1 % pothole area = 7 m2 of ellipse = 7 / (pi/4) m2 of patch
     c = pav.future_cost(sim([3.0], [1.0]), 0, "12", 700.0, costs, cfg)
-    assert c[0] == pytest.approx(7.0 / (np.pi / 4) * 1500)
+    assert c[0] == pytest.approx(7.0 / (np.pi / 4) * 802)
 
 
 def test_needed_cost_rules(cfg: Config) -> None:
@@ -319,7 +319,7 @@ def test_pavement_group_and_quantities(cfg: Config) -> None:
     assert set(iv[iv["target_id"] == "seg_00000"]["group_id"]) == {"pav_seg_00000"}
     assert iv["group_id"].dropna().nunique() == 2
     r = iv[iv["treatment_code"] == "RENEWAL_BC_30_40"].iloc[0]
-    assert r["qty"] == 700 and r["unit"] == "m2" and r["cost_inr"] == 700 * 700
+    assert r["qty"] == 700 and r["unit"] == "m2" and r["cost_inr"] == 700 * 778
     assert (
         iv["cost_inr"]
         .eq(
@@ -510,10 +510,12 @@ def test_asset_findings_become_works(cfg: Config) -> None:
     assert (iv["benefit_pav_inr"] == 0).all() and (iv["benefit_safety_inr"] > 0).all()
     assert iv["group_id"].isna().all() and iv["rating_now"].isna().all()
     # curve 1 warrants a sign: multiplier 2.0 over its 120 m extent
-    assert iv.loc["f1", "benefit_safety_inr"] == pytest.approx(0.5 * 0.120 * 2.0 * 0.22 * 6_650_000)
+    assert iv.loc["f1", "benefit_safety_inr"] == pytest.approx(
+        1.41 * 0.120 * 2.0 * 0.22 * 7_809_061.75
+    )
     # the replacement of a faded sign recovers half of the effect, on the baseline 100 m exposure
     assert iv.loc["f4", "benefit_safety_inr"] == pytest.approx(
-        0.5 * 0.1 * 1.0 * 0.05 * 6_650_000 * 0.5
+        1.41 * 0.1 * 1.0 * 0.05 * 7_809_061.75 * 0.5
     )
     assert iv.loc["f1", "delay_cost_12m"] == pytest.approx(iv.loc["f1", "benefit_safety_inr"])
     assert iv.loc["f1", "delay_cost_3m"] == pytest.approx(iv.loc["f1", "benefit_safety_inr"] / 4)

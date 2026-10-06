@@ -58,7 +58,9 @@ def test_health_and_corridors(client: TestClient) -> None:
     assert c["id"] == C and "geometry" not in c and c["length_km"] == pytest.approx(2.2, abs=0.01)
     detail = client.get(f"/corridors/{C}").json()
     assert detail["geometry"]["type"] == "LineString" and detail["segments"]["total"] == 22
-    assert "© Mapillary contributors, CC BY-SA 4.0" in detail["attribution"]
+    # the synthetic corridor's frames are not Mapillary's, so only OpenStreetMap is credited (Mapillary runs credit both)
+    assert not any("Mapillary" in a for a in detail["attribution"])
+    assert any("OpenStreetMap" in a for a in detail["attribution"])
     assert client.get("/corridors/nope").status_code == 404
 
 
@@ -270,6 +272,37 @@ def test_reviews_chain_isolation_reset_and_read_only(data_dir: Path, cfg: Config
     )
     a.post("/reset-demo")
     assert a.get("/audit-log").json()["entries"] == []
+
+
+def test_signoff_needs_every_critical_finding_decided(data_dir: Path, cfg: Config) -> None:
+    c = TestClient(create_app(data_dir, cfg, [C]))
+    body = {
+        "budget_inr": 5_000_000,
+        "engineer_name": "A. Engineer",
+        "designation": "EE, Road Division",
+    }
+    critical = [
+        f["finding_id"]
+        for f in c.get(f"/corridors/{C}/findings", params={"criticality": "critical"}).json()
+        if f["finding_type"] in ("missing", "damaged", "faded", "obscured")
+    ]
+    assert critical, "the fixture has critical findings"
+    r = c.post(f"/corridors/{C}/signoff", json=body)
+    assert r.status_code == 409 and str(len(critical)) in r.json()["detail"]
+    for fid in critical:
+        rv = {
+            "item_type": "finding",
+            "item_id": fid,
+            "decision": "accept",
+            "reviewer_name": "A. Engineer",
+        }
+        assert c.post(f"/corridors/{C}/reviews", json=rv).status_code == 200
+    r = c.post(f"/corridors/{C}/signoff", json=body)
+    assert r.status_code == 200, r.text
+    entry, plan = r.json()["entry"], r.json()["plan"]
+    assert entry["action"] == "plan.signoff" and len(entry["payload"]["plan_sha256"]) == 64
+    assert entry["payload"]["selected_iv_ids"] == plan["selected_iv_ids"]
+    assert c.get("/audit-log", params={"verify": True}).json()["verification"]["valid"]
 
 
 def test_audit_chain_detects_tampering() -> None:

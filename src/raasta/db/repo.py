@@ -289,8 +289,10 @@ class FileRepo:
                          "bands": {str(k): int(v) for k, v in rated["band"].value_counts().items()}},
             "findings": {str(k): int(v) for k, v in f["finding_type"].value_counts().items()},
             "imagery": {"frames": len(kept), "sequences": int(kept["sequence_id"].nunique()),
-                        "first_capture": captured.min() if len(kept) else None, "last_capture": captured.max() if len(kept) else None},
-            "attribution": [MAPILLARY_ATTRIBUTION, OSM_ATTRIBUTION],
+                        "first_capture": captured.min() if len(kept) else None, "last_capture": captured.max() if len(kept) else None,
+                        "kind": self.corridor_cfg.imagery},
+            "attribution": ([MAPILLARY_ATTRIBUTION] if self.corridor_cfg.imagery == "mapillary" else [])
+            + ([self.corridor_cfg.imagery_credit] if self.corridor_cfg.imagery_credit else []) + [OSM_ATTRIBUTION],
         })  # fmt: skip
 
     def segments_geojson(self) -> dict[str, Any]:

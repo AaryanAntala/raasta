@@ -21,9 +21,12 @@ cmf_key:
   asset:marking: edge_line
 vsl_multiplier: {value: 70, source: "iRAP crash costing rule of thumb: VSL = 70 x GDP per capita (toolkit.irap.org)", status: verified}
 vsl_multiplier_range: [60, 80]
-gdp_per_capita_inr: {value: 200000, source: "PLACEHOLDER rounded figure; replace from MoSPI (Appendix B item 8)", status: provisional}
+gdp_per_capita_inr: {value: 234859, source: "MoSPI Press Note on Provisional Estimates of GDP 2024-25 (30 May 2025), per capita GDP at current prices, 2024-25 PE", status: verified}
 serious_injury_fraction: {value: 0.25, source: "PLACEHOLDER serious-injury cost as a fraction of VSL (Appendix B item 8)", status: provisional}
-baseline_fsi_per_km_year: {value: 0.5, source: "PLACEHOLDER fatal+serious injuries per km-year; replace from MoRTH Road Accidents in India (Appendix B item 8)", status: provisional}
+# National-highway average: MoRTH "Road Accidents in India 2022": 36.2 % of 1,68,491 deaths on NHs = 60,994; NH length
+# 1,44,634 km (MoRTH Year End Review 2022, 30 Nov 2022) -> 0.42 deaths per km-year. Fatal + serious = deaths / fatal_share_of_fsi.
+# A national average: busy corridors such as NH-48 near Delhi are likely above it.
+baseline_fsi_per_km_year: {value: 1.41, source: "0.42 NH deaths/km-year (MoRTH RAI 2022 and Year End Review 2022) / fatal_share_of_fsi 0.3", status: provisional}
 horizon_months: 12
 risk_multipliers:
   sharp_curve:     {value: 2.0, source: "PLACEHOLDER iRAP-style geometry multiplier (PLAN §8.9)", status: provisional}

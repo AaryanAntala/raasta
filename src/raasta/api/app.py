@@ -8,6 +8,7 @@ status is served as ``outcome``. Only blurred images are served.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,6 +25,7 @@ from slowapi.util import get_remote_address
 
 from raasta import __version__
 from raasta.api.audit import SessionStore
+from raasta.api.uploads import add_upload_routes
 from raasta.core.config import Config
 from raasta.db.repo import INTERNAL_KEYS, FileRepo, NotFoundError, plain
 from raasta.optimise.mckp import solve
@@ -63,6 +65,15 @@ class PlanRequest(BaseModel):
     must_do_policy: bool = True
 
 
+class SignoffRequest(PlanRequest):
+    engineer_name: str = Field(min_length=1, max_length=80)
+    designation: str = Field(min_length=1, max_length=80)
+    note: str = Field(default="", max_length=2000)
+
+
+REVIEWABLE = ("missing", "damaged", "faded", "obscured")
+
+
 class ReviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -86,6 +97,9 @@ def create_app(
     cors_origins: list[str] | None = None,
     hosted: bool = False,
     static_dir: Path | None = None,
+    allow_uploads: bool = False,
+    max_upload_mb: int = 2048,
+    config_dir: Path | None = None,
 ) -> FastAPI:
     """``corridors``: ids to serve (default: every configured corridor with a run in ``data_dir``)."""
     wanted = corridors if corridors is not None else sorted(cfg.corridors)
@@ -231,6 +245,9 @@ def create_app(
                     if r
                 },
             }
+        field = (metrics_dir or Path("metrics")) / "field_audit.json"
+        if field.exists():  # field precision per corridor, kept apart from the public numbers
+            out["field"] = json.loads(field.read_text())
         return out
 
     # -- strip chart and exports ------------------------------------------------------------------
@@ -288,7 +305,9 @@ def create_app(
     @app.post("/corridors/{corridor_id}/plan")
     @limiter.limit(PLAN_RATE)
     def post_plan(request: Request, corridor_id: str, body: PlanRequest) -> dict[str, Any]:
-        r = repo(corridor_id)
+        return _plan(repo(corridor_id), body)
+
+    def _plan(r: FileRepo, body: PlanRequest) -> dict[str, Any]:
         items = r.interventions(body.scenario)
         pc = cfg.pipeline.planning
         plan = solve(
@@ -301,6 +320,17 @@ def create_app(
         doc["params"]["scenario"] = body.scenario
         doc["selected_iv_ids"] = plan.selected
         return doc
+
+    # -- video uploads (ADR-018) --------------------------------------------------------------------
+    def _register(corridor_id: str) -> None:
+        from raasta.core.config import load_config
+
+        repos[corridor_id] = FileRepo.latest(
+            data_dir, load_config(config_dir, data_dir / "corridors"), corridor_id
+        )
+
+    add_upload_routes(app, data_dir, allowed=allow_uploads, max_video_bytes=max_upload_mb << 20,
+                      on_done=_register, config_dir=config_dir)  # fmt: skip
 
     # -- reviews and the audit log -----------------------------------------------------------------
     def _check_item(r: FileRepo, item_type: str, item_id: str) -> None:
@@ -329,6 +359,45 @@ def create_app(
         except OverflowError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return entry
+
+    @app.post("/corridors/{corridor_id}/signoff")
+    @limiter.limit(PLAN_RATE)
+    def post_signoff(
+        request: Request, corridor_id: str, body: SignoffRequest, sid: str = Depends(session_id)
+    ) -> dict[str, Any]:
+        """The engineer signs a plan: refused until every critical finding has a decision in this session. The
+        plan is solved again here, so what is signed is what the server computed, and its hash goes in the log."""
+        r = repo(corridor_id)
+        log = sessions.get(sid)
+        decided = {
+            str(e["payload"].get("item_id"))
+            for e in log.entries
+            if e["action"].startswith("review.") and e["payload"].get("corridor") == corridor_id
+        }
+        open_ = [
+            f["finding_id"] for f in r.findings(None, "critical")
+            if f["finding_type"] in REVIEWABLE and f["finding_id"] not in decided
+        ]  # fmt: skip
+        if open_:
+            raise HTTPException(
+                status_code=409, detail=f"{len(open_)} critical findings have no decision yet"
+            )
+        doc = _plan(r, body)
+        signed = {
+            "corridor": corridor_id, "run": r.run_id, "scenario": body.scenario,
+            "budget_inr": body.budget_inr, "lambda_safety": body.lambda_safety,
+            "selected_iv_ids": doc["selected_iv_ids"], "cost_inr": doc["totals"]["cost_inr"],
+            "benefit_inr": doc["totals"]["benefit_inr"],
+        }  # fmt: skip
+        digest = hashlib.sha256(json.dumps(signed, sort_keys=True).encode()).hexdigest()
+        try:
+            entry = log.append(
+                actor=body.engineer_name, action="plan.signoff",
+                payload={**signed, "designation": body.designation, "note": body.note, "plan_sha256": digest},
+            )  # fmt: skip
+        except OverflowError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"entry": entry, "plan": doc}
 
     @app.get("/audit-log")
     def get_audit_log(verify: bool = False, sid: str = Depends(session_id)) -> dict[str, Any]:
@@ -367,13 +436,16 @@ def app_from_env() -> FastAPI:
 
     origins = [o for o in os.environ.get("RAASTA_CORS_ORIGINS", "").split(",") if o]
     corridors = [c for c in os.environ.get("RAASTA_CORRIDORS", "").split(",") if c] or None
+    data = Path(os.environ.get("RAASTA_DATA_DIR", "data"))
     return create_app(
-        Path(os.environ.get("RAASTA_DATA_DIR", "data")),
-        load_config(),
+        data,
+        load_config(None, data / "corridors"),
         corridors,
         metrics_dir=Path(os.environ.get("RAASTA_METRICS_DIR", "metrics")),
         cors_origins=origins or None,
         hosted=os.environ.get("RAASTA_ENV") == "hosted",
+        allow_uploads=os.environ.get("RAASTA_ALLOW_UPLOADS") == "1",
+        max_upload_mb=int(os.environ.get("RAASTA_MAX_UPLOAD_MB", "2048")),
         static_dir=Path(os.environ["RAASTA_STATIC_DIR"])
         if os.environ.get("RAASTA_STATIC_DIR")
         else None,

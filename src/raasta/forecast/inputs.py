@@ -27,6 +27,7 @@ def build_inputs(
     centreline: pd.DataFrame,
     as_of: date,
     cfg: Config,
+    mmp: float | None = None,
 ) -> tuple[ForecastInputs, dict[str, int]]:
     """Inputs for the assessable segments and the ``label -> months`` table of horizons."""
     d = distress[distress["rating_irc_norm"].notna()].reset_index(drop=True)
@@ -53,7 +54,7 @@ def build_inputs(
         drainage_df=df,
         drainage_unknown=unknown,
         highway_class=str(centreline["highway_class"].iloc[0]),
-        mmp=fo.mmp_fallback_mm_per_month.value,
+        mmp=fo.mmp_fallback_mm_per_month.value if mmp is None else mmp,
         horizons_years={label: m / MONTHS_PER_YEAR for label, m in table},
         rated=tuple(q for q in RATED if len(d) == 0 or d[f"{q}_pct"].notna().any()),
     )
