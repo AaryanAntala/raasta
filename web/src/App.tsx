@@ -10,6 +10,7 @@ import StripView from "./views/StripView";
 import ResurveyView from "./views/ResurveyView";
 import AboutView from "./views/AboutView";
 import AddCorridorView from "./views/AddCorridorView";
+import ChangesView from "./views/ChangesView";
 
 export default function App() {
   const [reload, setReload] = useState(0);
@@ -54,6 +55,7 @@ export default function App() {
               {tab === "reports" && <ReportsView corridor={corridor} />}
               {tab === "strip" && <StripView corridor={corridor} onSegment={(s) => go("corridor", s)} />}
               {tab === "survey" && <ResurveyView corridor={corridor} onSegment={(s) => go("corridor", s)} />}
+              {tab === "changes" && <ChangesView corridor={corridor} />}
               {tab === "about" && <AboutView corridor={corridor} />}
             </>
           )}

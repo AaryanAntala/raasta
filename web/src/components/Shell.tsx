@@ -4,7 +4,7 @@ import Icon, { type IconName } from "./Icon";
 import { useLoad } from "./Status";
 import { useTheme } from "../ui";
 
-export type Tab = "corridor" | "review" | "plan" | "reports" | "strip" | "survey" | "add" | "about";
+export type Tab = "corridor" | "review" | "plan" | "reports" | "strip" | "survey" | "changes" | "add" | "about";
 
 // `short` labels the phone tab bar, where four tabs share one row.
 export const TABS: { id: Tab; name: string; short?: string; icon: IconName; primary: boolean }[] = [
@@ -14,6 +14,7 @@ export const TABS: { id: Tab; name: string; short?: string; icon: IconName; prim
   { id: "reports", name: "Reports & sign-off", short: "Reports", icon: "file", primary: true },
   { id: "strip", name: "Strip chart", icon: "route", primary: false },
   { id: "survey", name: "Survey & monsoon", icon: "camera", primary: false },
+  { id: "changes", name: "Changes between surveys", icon: "history", primary: false },
   { id: "add", name: "Add a corridor", icon: "plus", primary: false },
   { id: "about", name: "About & method", icon: "info", primary: false },
 ];

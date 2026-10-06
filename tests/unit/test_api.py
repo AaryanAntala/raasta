@@ -418,3 +418,12 @@ def test_committed_openapi_schema_is_current(cfg: Config, tmp_path: Path) -> Non
         (Path(__file__).resolve().parents[2] / "docs" / "openapi.json").read_text()
     )
     assert create_app(tmp_path, cfg, []).openapi() == committed, "run: raasta api openapi"
+
+
+def test_changes_endpoint_compares_a_survey_with_itself(client: TestClient) -> None:
+    out = client.get(f"/corridors/{C}/changes", params={"against": C}).json()
+    s = out["summary"]
+    assert s["segments_compared"] > 0 and s["band_changes"] == 0
+    assert set(out["assets"]["counts"]) == {"persisting", "new", "not_seen_again", "not_resurveyed"}
+    assert out["assets"]["counts"]["new"] == 0 and out["assets"]["counts"]["not_seen_again"] == 0
+    assert client.get(f"/corridors/{C}/changes", params={"against": "nope"}).status_code == 404

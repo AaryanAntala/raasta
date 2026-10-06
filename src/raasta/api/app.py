@@ -250,6 +250,20 @@ def create_app(
             out["field"] = json.loads(field.read_text())
         return out
 
+    @app.get("/corridors/{corridor_id}/changes")
+    def get_changes(corridor_id: str, against: str = Query(max_length=64)) -> dict[str, Any]:
+        """Change between two surveys of the same road: the older survey is the earlier one."""
+        from raasta.reporting.change import compare
+
+        a, b = repo(corridor_id), repo(against)
+        when_a = a.corridor()["imagery"].get("first_capture") or ""
+        when_b = b.corridor()["imagery"].get("first_capture") or ""
+        older, newer = (a, b) if when_a <= when_b else (b, a)
+        out = compare(older, newer)
+        if out["summary"]["segments_compared"] == 0:
+            raise HTTPException(status_code=404, detail="the two surveys do not overlap")
+        return out
+
     # -- strip chart and exports ------------------------------------------------------------------
     @app.get("/corridors/{corridor_id}/strip", response_class=Response)
     def get_strip(

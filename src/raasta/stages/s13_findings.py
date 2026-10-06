@@ -25,7 +25,7 @@ class Findings(Stage):
             pd.DataFrame(ctx.read("observations")),
             ctx.read("images_qc"),
             ctx.cfg,
-            blind=blind_classes(ctx.cfg, ctx.corridor.imagery),
+            blind=blind_classes(ctx.cfg, ctx.corridor.imagery, ctx.corridor.lighting),
             sign_types_known=sign_types_known(pd.DataFrame(ctx.read("observations"))),
         )
         counts = out["finding_type"].value_counts().to_dict()

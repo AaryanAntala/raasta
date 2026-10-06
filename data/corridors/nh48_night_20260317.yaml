@@ -1,0 +1,29 @@
+# Created from night_frames.csv (5.2 km, 240 frames). Camera geometry is estimated, not measured.
+id: nh48_night_20260317
+name: NH-48 night drive, 17 Mar 2026
+imagery: video_gpx
+road_category: highway
+highway_class: trunk
+direction: forward
+buffer_m: 30
+osm:
+  ref: NH48
+  start_lonlat:
+  - 76.993101
+  - 28.411147
+  end_lonlat:
+  - 77.023368
+  - 28.44838
+as_of_date: '2026-03-17'
+camera:
+  frame_size:
+  - 1920
+  - 994
+  horizon_row: 497.0
+  horizon_sd_px: 40.0
+  bonnet: []
+  source: 'horizon not found in the frames: image centre assumed; bonnet as stated
+    at upload'
+min_views_distress: 1
+imagery_credit: "Imagery \xA9 ThirdEye Labs, Indian Road Driving Dataset (CC BY 4.0)"
+lighting: night

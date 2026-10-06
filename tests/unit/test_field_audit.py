@@ -53,3 +53,94 @@ def test_frame_recall(tmp_path: Path) -> None:
     assert s["found_some"]["share"] == 0.75 and s["found_all"]["share"] == 0.5
     none = frame_summary(_csv(tmp_path, ["clean", "clean"]), corridor="c", run_id="r", reviewer="x")
     assert none["found_some"]["share"] is None
+
+
+def test_mapillary_polygons_become_yolo_boxes() -> None:
+    import base64
+
+    import mapbox_vector_tile as mvt
+
+    from raasta.training.convert.mapillary_distill import (
+        keep_box,
+        polygon_boxes,
+        split_by_area,
+        yolo_lines,
+    )
+
+    ring = [[1024, 2048], [3072, 2048], [3072, 2560], [1024, 2560], [1024, 2048]]
+    tile = mvt.encode(
+        [
+            {
+                "name": "mpy-or",
+                "features": [
+                    {"geometry": {"type": "Polygon", "coordinates": [ring]}, "properties": {}}
+                ],
+            }
+        ],
+        default_options={"y_coord_down": True},
+    )
+    (box,) = polygon_boxes(base64.b64encode(tile).decode())
+    assert box == pytest.approx((0.25, 0.5, 0.75, 0.625), abs=1e-3)
+    assert keep_box(box) and not keep_box((0.1, 0.1, 0.105, 0.5))
+    line = yolo_lines([("drain", box)])[0].split()
+    assert line[0] == "1" and float(line[1]) == pytest.approx(0.5, abs=1e-3)
+    val = split_by_area(["a", "a", "b", "c", "d", "e"], 0.2)
+    assert len(val) == 1
+
+
+def test_change_between_surveys_needs_non_overlapping_ranges() -> None:
+    from raasta.reporting.change import _range_change, compare
+
+    assert _range_change(1.0, 2.0, 2.5, 4.0) == "worse"
+    assert _range_change(3.0, 4.0, 1.0, 2.0) == "better"
+    assert _range_change(1.0, 3.0, 2.0, 4.0) == "no_clear_change"
+    assert _range_change(1.0, 3.0, float("nan"), 4.0) == "not_comparable"
+
+    class Stub:
+        def __init__(self, cid: str, when: str, crack: float, x0: float) -> None:
+            self.cid, self.when, self.crack, self.x0 = cid, when, crack, x0
+
+        def corridor(self) -> dict:  # type: ignore[type-arg]
+            return {"id": self.cid, "imagery": {"first_capture": self.when}}
+
+        def segment_table(self) -> pd.DataFrame:
+            c = self.crack
+            return pd.DataFrame([{"segment_id": "s0", "ch_start_m": 0.0, "band": "Good", "rating_irc_norm": 3.0,
+                                  "rating_lo": 2.9, "rating_hi": 3.0, "cracking_pct": c, "cracking_lo": c - 0.5,
+                                  "cracking_hi": c + 0.5, "potholes_pct": 0.0, "potholes_lo": 0.0, "potholes_hi": 0.0}])  # fmt: skip
+
+        def segments_geojson(self) -> dict:  # type: ignore[type-arg]
+            line = [[self.x0, 28.0], [self.x0 + 0.001, 28.0]]
+            return {"features": [{"geometry": {"type": "LineString", "coordinates": line}}]}
+
+        def findings(self) -> list:  # type: ignore[type-arg]
+            return []
+
+    out = compare(Stub("a", "2025-01-01", 1.0, 77.0), Stub("b", "2026-01-01", 4.0, 77.0001))
+    assert (
+        out["summary"]["segments_compared"] == 1
+        and out["segments"][0]["cracking_change"] == "worse"
+    )
+    far = compare(Stub("a", "2025-01-01", 1.0, 77.0), Stub("b", "2026-01-01", 1.0, 77.5))
+    assert far["summary"]["segments_compared"] == 0
+
+
+def test_night_sign_brightness_and_lighting_mode() -> None:
+    import numpy as np
+
+    from raasta.core.config import default_config_dir, load_config
+    from raasta.models.registry import blind_classes
+    from raasta.night import sign_brightness
+
+    g = np.full((200, 300), 20, np.uint8)
+    g[80:120, 120:170] = 230  # a lit sign on a dark scene
+    m = sign_brightness(g, (120, 80, 170, 120))
+    assert m is not None and m["contrast_ratio"] > 8 and m["saturated_share"] == 0.0
+    assert sign_brightness(g, (0, 0, 10, 10)) is None  # too small to measure
+    cfg = load_config(default_config_dir())
+    night = blind_classes(cfg, "video_gpx", "night")
+    assert (
+        set(cfg.taxonomy.model_a.classes) <= night
+    )  # no pavement parameter is assessed in the dark
+    assert {"crash_barrier", "delineator", "marking_faded"} <= night and "traffic_sign" not in night
+    assert "pothole" not in blind_classes(cfg, "video_gpx", "day")

@@ -138,6 +138,15 @@ def write_summary(summary: dict[str, Any], metrics_dir: Path) -> Path:
     """``metrics/field_audit.json`` keyed by corridor (other corridors' entries kept)."""
     path = metrics_dir / "field_audit.json"
     doc = json.loads(path.read_text()) if path.exists() else {}
+    old = doc.get(summary["corridor"])
+    if old:  # classes audited earlier stay; the ones in this audit are replaced
+        merged = {**old["per_class"], **summary["per_class"]}
+        summary = {**summary, "per_class": merged}
+        tp = sum(v["tp"] for v in merged.values())
+        fp = sum(v["fp"] for v in merged.values())
+        lo, hi = wilson(tp, tp + fp)
+        summary["pooled"] = {"tp": tp, "fp": fp, "precision": round(tp / (tp + fp), 3) if tp + fp else None,
+                             "ci95": [round(lo, 3), round(hi, 3)]}  # fmt: skip
     doc[summary["corridor"]] = summary
     path.write_text(json.dumps(doc, indent=2) + "\n")
     return path

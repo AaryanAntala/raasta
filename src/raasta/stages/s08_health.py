@@ -176,7 +176,7 @@ class Health(Stage):
     def run(self, ctx: RunContext) -> None:
         obs = ctx.read("observations")
         seg = ctx.read("segments")
-        blind = blind_classes(ctx.cfg, ctx.corridor.imagery)
+        blind = blind_classes(ctx.cfg, ctx.corridor.imagery, ctx.corridor.lighting)
         if blind:
             ctx.log.info("not assessed (no trained detector yet): %s", sorted(blind))
         ctx.write(

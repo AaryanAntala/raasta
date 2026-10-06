@@ -231,4 +231,6 @@ def summarise(
                     "t_eff_years": float(t_med[i]),
                 }
             )
-    return pd.DataFrame(rows)[[c.name for c in columns("forecast")]]
+    return pd.DataFrame(
+        rows, columns=[c.name for c in columns("forecast")]
+    )  # no rows: an empty table with the columns

@@ -177,6 +177,23 @@ export interface FieldAudit {
   per_class: Record<string, { n: number; tp: number; fp: number; unsure: number; precision: number | null; ci95: [number, number] | null }>;
 }
 
+export type ChangeLabel = "worse" | "better" | "no_clear_change" | "not_comparable";
+export interface ChangeSegment {
+  later_segment: string; later_ch_start_m: number; gap_m: number; band_earlier: string | null; band_later: string | null;
+  rating_earlier: number | null; rating_later: number | null; rating_change: ChangeLabel;
+  cracking_earlier: number | null; cracking_later: number | null; cracking_change: ChangeLabel;
+  potholes_earlier: number | null; potholes_later: number | null; potholes_change: ChangeLabel;
+}
+export interface AssetChange { finding_id: string; finding_type: string; criticality: string | null; rule_id: string | null; asset_type: string | null; chainage_m: number }
+export interface Changes {
+  earlier: { id: string; captured: string | null }; later: { id: string; captured: string | null };
+  summary: { segments_compared: number; rating_change: Record<string, number>; cracking_change: Record<string, number>;
+    potholes_change: Record<string, number>; band_changes: number; warning?: string };
+  segments: ChangeSegment[];
+  assets: { counts: Record<"persisting" | "new" | "not_seen_again" | "not_resurveyed", number> } & Record<string, unknown>;
+  note: string;
+}
+
 export interface PlanChoice { budget_inr: number; lambda_safety: number; scenario: "standard" | "pre_monsoon" }
 
 export interface UploadConfig { allowed: boolean; max_video_mb: number; video_types: string[]; track_types: string[] }
@@ -238,6 +255,7 @@ export const api = {
   exportUrl: (id: string, what: "findings" | "segments") => `${c(id)}/export/${what}.csv`,
   signoff: (id: string, body: PlanChoice & { must_do_policy: boolean; engineer_name: string; designation: string; note?: string }) =>
     call<{ entry: AuditEntry; plan: Plan }>(`${c(id)}/signoff`, post(body)),
+  changes: (id: string, against: string) => call<Changes>(`${c(id)}/changes?against=${encodeURIComponent(against)}`),
   review: (id: string, body: { item_type: string; item_id: string; decision: Decision; reviewer_name: string; note?: string }) =>
     call<AuditEntry>(`${c(id)}/reviews`, post(body)),
   auditLog: () => call<{ entries: AuditEntry[]; verification?: { valid: boolean; first_bad_seq: number | null; n: number } }>(
