@@ -2,7 +2,7 @@
   "nh48_dashcam_20260317": {
     "corridor": "nh48_dashcam_20260317",
     "run_id": "20261005T072058Z-0a7169ed",
-    "reviewer": "AI-assisted (Claude Opus 5.5), not independent",
+    "reviewer": "AI-assisted (Claude), not independent",
     "kind": "field precision audit",
     "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
     "per_class": {
@@ -57,15 +57,26 @@
           0.646,
           0.985
         ]
+      },
+      "crash_barrier": {
+        "n": 16,
+        "tp": 15,
+        "fp": 0,
+        "unsure": 1,
+        "precision": 1.0,
+        "ci95": [
+          0.796,
+          1.0
+        ]
       }
     },
     "pooled": {
-      "tp": 29,
+      "tp": 44,
       "fp": 19,
-      "precision": 0.604,
+      "precision": 0.698,
       "ci95": [
-        0.463,
-        0.73
+        0.576,
+        0.798
       ]
     }
   },
@@ -156,7 +167,7 @@
   "nh352_rohtak_20260311": {
     "corridor": "nh352_rohtak_20260311",
     "run_id": "20261005T111102Z-a02766ba",
-    "reviewer": "AI-assisted (Claude Opus 5.5), not independent",
+    "reviewer": "AI-assisted (Claude), not independent",
     "kind": "field precision audit",
     "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
     "per_class": {
@@ -236,15 +247,93 @@
           0.436,
           0.97
         ]
+      },
+      "crash_barrier": {
+        "n": 16,
+        "tp": 16,
+        "fp": 0,
+        "unsure": 0,
+        "precision": 1.0,
+        "ci95": [
+          0.806,
+          1.0
+        ]
+      },
+      "edge_break": {
+        "n": 3,
+        "tp": 0,
+        "fp": 3,
+        "unsure": 0,
+        "precision": 0.0,
+        "ci95": [
+          0.0,
+          0.562
+        ]
+      },
+      "ravelling": {
+        "n": 16,
+        "tp": 0,
+        "fp": 11,
+        "unsure": 5,
+        "precision": 0.0,
+        "ci95": [
+          0.0,
+          0.259
+        ]
       }
     },
     "pooled": {
-      "tp": 44,
-      "fp": 23,
-      "precision": 0.657,
+      "tp": 60,
+      "fp": 37,
+      "precision": 0.619,
       "ci95": [
-        0.537,
-        0.759
+        0.519,
+        0.709
+      ]
+    }
+  },
+  "nh48_night_20260317": {
+    "corridor": "nh48_night_20260317",
+    "run_id": "20261006T201731Z-4372b950",
+    "reviewer": "AI-assisted (Claude), not independent",
+    "kind": "field precision audit",
+    "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
+    "per_class": {
+      "longitudinal_crack": {
+        "n": 4,
+        "tp": 0,
+        "fp": 0,
+        "unsure": 4,
+        "precision": null,
+        "ci95": null
+      },
+      "pothole": {
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "unsure": 2,
+        "precision": null,
+        "ci95": null
+      },
+      "traffic_sign": {
+        "n": 16,
+        "tp": 8,
+        "fp": 2,
+        "unsure": 6,
+        "precision": 0.8,
+        "ci95": [
+          0.49,
+          0.943
+        ]
+      }
+    },
+    "pooled": {
+      "tp": 8,
+      "fp": 2,
+      "precision": 0.8,
+      "ci95": [
+        0.49,
+        0.943
       ]
     }
   }

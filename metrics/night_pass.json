@@ -1,0 +1,16 @@
+{
+  "nh48_night_20260317": {
+    "night_frames": 239,
+    "sign_boxes": 175,
+    "measured": 95,
+    "contrast_ratio_p10_p25_p50_p75_p90": [
+      2.0,
+      2.57,
+      4.08,
+      4.86,
+      6.66
+    ],
+    "share_saturated_faces": 0.211,
+    "note": "Relative brightness from one camera; not a retroreflectivity measurement and no limit is applied."
+  }
+}

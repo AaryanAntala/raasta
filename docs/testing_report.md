@@ -57,6 +57,8 @@ Status as of 5 October 2026. Every number below can be regenerated from the repo
 
 Counts are right / (right + wrong). Unclear boxes are left out, and their numbers are in `metrics/field_audit.json`.
 
+**Crash barriers (added 7 October, ADR-021)**: a detector trained on Mapillary's own segmentation of other Indian highways. Field audit: **NH-352 16 of 16 right, NH-48 dashcam 15 of 16 right** (one doubtful); boxes are loose. The barrier rules now give findings (NH-352: 13 missing, 13 present at bridge approaches), still provisional and subject to review. **Ravelling and edge break** (Attain, second model) were 0 of 11 and 0 of 3 right on NH-352 and are switched off. **Night drive** (NH-48, 20:30): signs 8 of 10 clear verdicts right; everything else not assessable.
+
 **Changes made because of the audit:**
 1. The delineator detector is switched off for dashcam video (`skip_imagery: [video_gpx]`), because on those cameras it finds poles, pylons and kerbs. On video corridors, delineator requirements are reported as *not assessable*.
 2. Thresholds were raised where wrong boxes scored lower than right ones.
@@ -101,7 +103,7 @@ The sign-off flow was exercised in a browser on NH-352:
 
 - **Recall is not measured.** A whole-frame check judged 16 random frames on each of NH-352 and NH-48 (Mapillary) by eye (`metrics/field_recall.json`). No frame showed visible distress that had no box, but both roads are mostly in good condition and fine far-field cracks cannot be judged at that scale, so the sample cannot show whether cracking is missed. NH-352: 2 frames with distress, both boxed; 13 clean; 1 with a box on a lane line. NH-48: 0 frames with visible distress. Ratings of "Good" look plausible for these roads, but are not confirmed.
 - **Rating covers two of four parameters.** Only cracking and potholes are rated. Ravelling and patching are *not assessable*.
-- **Not built:** severity grading, asset condition (damaged or obscured), drainage state, crash barriers, road studs, the night retroreflectivity pass and change detection.
+- **Not built:** severity grading, asset condition (damaged or obscured), drainage state, patching, ravelling and edge break (trained, failed the field audit), road studs, and retroreflectivity (the night pass only measures relative sign brightness).
 - **Junction rule in towns.** On NH-352 the rule counts residential side roads, which produces "missing junction sign" findings every 50–100 m in Rohtak town. These need an engineer's judgement.
 - **One direction only.** The imagery covers one direction of travel.
 - **Privacy blur on dashcam corridors.** It uses whole-body COCO person and vehicle boxes; EgoBlur is not available.
