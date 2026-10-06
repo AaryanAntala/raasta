@@ -144,3 +144,22 @@ def test_night_sign_brightness_and_lighting_mode() -> None:
     )  # no pavement parameter is assessed in the dark
     assert {"crash_barrier", "delineator", "marking_faded"} <= night and "traffic_sign" not in night
     assert "pothole" not in blind_classes(cfg, "video_gpx", "day")
+
+
+def test_review_page_lists_every_box(tmp_path: Path) -> None:
+    from raasta.eval.audit import write_review_page
+
+    rows = [
+        {
+            "audit_id": f"a_{k}",
+            "sheet": "a.jpg",
+            "cell": k,
+            "class_name": "a",
+            "verdict": "",
+            "note": "",
+        }
+        for k in range(3)
+    ]
+    page = write_review_page(tmp_path, rows)
+    html = page.read_text()
+    assert '"audit_id": "a_2"' in html and "Download audit.csv" in html

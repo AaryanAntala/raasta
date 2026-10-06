@@ -10,17 +10,20 @@ works, and the best programme for a budget. An engineer accepts or rejects every
 model alone. Where the imagery cannot tell, the output says "not assessable" instead of guessing.
 
 **Status: proof of concept.** The pipeline runs end to end on a 25 km stretch of NH-48 (Gurugram to Manesar) from
-Mapillary imagery. Detector accuracy on that corridor has not been measured yet (it needs hand-labelled frames), and
-several engineering values are placeholders listed by `raasta config audit`. See `docs/decisions.md` for what was
-decided and why, and what is known not to work.
+Mapillary imagery and on three real dashcam drives (NH-352 Rohtak, 30 km; NH-48 by day and by night). A dashcam video
+and its GPS track can be added in the application, which finds the road, cuts and blurs the frames and runs the same
+analysis. Detector precision on our own corridors has been checked on random samples (`metrics/field_audit.json`,
+`docs/testing_report.md`); the checks made so far were by an AI assistant, and `raasta eval sample` writes a page
+where a person can repeat them. Recall is not measured. What works, what failed and what is not built is in
+`docs/testing_report.md` and `docs/decisions.md` (ADR-017 to ADR-022). Submission documents are in `docs/submission/`.
 
 ## Layout
 - `src/raasta/`: the pipeline (`stages/` S01-S18), sources (Mapillary, OpenStreetMap), models, forecast, rules,
   economics, optimiser, reporting, the API (`api/`) and its data access (`db/`).
 - `web/`: the web app (React, Vite, MapLibre).
 - `configs/`: every threshold and rate, each with its source.
-- `notebooks/kaggle/`: GPU jobs (training, detection).
-- `docs/`: decisions, progress, hosting runbook, OpenAPI schema.
+- `notebooks/kaggle/`, `notebooks/aws/`: GPU jobs (training, detection).
+- `docs/`: decisions, progress, testing report, licences, hosting runbook, OpenAPI schema, `submission/` (dataset note, privacy, video script, slides outline).
 
 ## Quick start
 ```bash

@@ -420,6 +420,10 @@ def api_pack(
         )  # raw-cache paths stay home
         size = sum(f.stat().st_size for f in dst.rglob("*") if f.is_file()) / 1e6
         typer.echo(f"{cid}: run {run_id}, {size:.0f} MB")
+        yml = data / "corridors" / f"{cid}.yaml"
+        if yml.exists():  # corridors made from videos live in the data folder, not in configs/
+            (out / "corridors").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(yml, out / "corridors" / yml.name)
 
 
 # ------------------------------------------------------------------ video corridors (ADR-018)
@@ -593,7 +597,9 @@ def eval_sample(
     from raasta.eval.audit import sample
 
     csv = sample(_latest_run_dir(_data_dir(data_dir), corridor), out, per_class, seed)
-    typer.echo(f"wrote {csv}; fill the verdict column with tp, fp or unsure")
+    typer.echo(
+        f"wrote {csv}; open {csv.parent / 'review.html'} in a browser to judge the boxes (or fill verdict with tp, fp, unsure)"
+    )
 
 
 @eval_app.command("audit")

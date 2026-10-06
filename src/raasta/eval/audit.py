@@ -79,7 +79,42 @@ def sample(run_dir: Path, out_dir: Path, per_class: int = 16, seed: int = 0) -> 
         cv2.imwrite(str(out_dir / f"{cls}.jpg"), grid, [cv2.IMWRITE_JPEG_QUALITY, 88])
     csv = out_dir / "audit.csv"
     pd.DataFrame(rows, columns=COLUMNS).to_csv(csv, index=False)
+    write_review_page(out_dir, rows)
     return csv
+
+
+REVIEW_HTML = """<!doctype html><meta charset="utf-8"><title>Raasta audit</title>
+<style>body{font:15px system-ui;margin:20px;max-width:1100px}img{max-width:100%;border:1px solid #ccc}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 28px}
+.c{border:1px solid #ccc;border-radius:6px;padding:6px}.c b{display:block;margin-bottom:4px}
+label{margin-right:8px;white-space:nowrap}button{font:inherit;padding:8px 14px}</style>
+<h1>Judge each numbered box</h1>
+<p>Open the picture, find the numbered square, look at the yellow box and choose: <b>right</b> (the right kind of thing,
+in the right place), <b>wrong</b>, or <b>unsure</b>. Then press Download and keep the file as <code>audit.csv</code>;
+run <code>raasta eval audit --corridor ... --csv audit.csv --reviewer "your name"</code>.</p>
+<div id="app"></div><p><button id="dl">Download audit.csv</button> <span id="n"></span></p>
+<script>
+const ROWS=__ROWS__;const app=document.getElementById('app');const bySheet={};
+ROWS.forEach((r,i)=>{(bySheet[r.sheet]=bySheet[r.sheet]||[]).push(i)});
+for(const [sheet,idx] of Object.entries(bySheet)){
+ const h=document.createElement('div');h.innerHTML=`<h2>${ROWS[idx[0]].class_name}</h2><img src="${sheet}"><div class="cells"></div>`;app.appendChild(h);
+ const box=h.querySelector('.cells');
+ idx.forEach(i=>{const r=ROWS[i];const d=document.createElement('div');d.className='c';
+  d.innerHTML=`<b>#${r.cell}</b>`+['tp:right','fp:wrong','unsure:unsure'].map(o=>{const [v,t]=o.split(':');return `<label><input type="radio" name="r${i}" value="${v}"> ${t}</label>`}).join('');
+  d.addEventListener('change',e=>{r.verdict=e.target.value;count()});box.appendChild(d)})}
+function count(){document.getElementById('n').textContent=ROWS.filter(r=>r.verdict).length+' of '+ROWS.length+' judged'}
+document.getElementById('dl').onclick=()=>{const cols=Object.keys(ROWS[0]);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const t=[cols.join(',')].concat(ROWS.map(r=>cols.map(c=>q(r[c])).join(','))).join('\\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='audit.csv';a.click()};
+count();
+</script>"""
+
+
+def write_review_page(out_dir: Path, rows: list[dict[str, Any]]) -> Path:
+    """``review.html`` beside the contact sheets: pick right, wrong or unsure per box and download the filled CSV."""
+    page = out_dir / "review.html"
+    page.write_text(REVIEW_HTML.replace("__ROWS__", json.dumps(rows)), encoding="utf-8")
+    return page
 
 
 def _crop(cv2: Any, path: Path, d: Any, cell: int) -> np.ndarray:
