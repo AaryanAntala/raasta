@@ -49,5 +49,77 @@ rdd2022:
   D01: {model: drop}
   D11: {model: drop}
   D0w0: {model: drop}
-# Other public datasets, added only once their class list has been read from the data itself.
-datasets: {}
+# Other public datasets, added only once their class list has been read from the data itself (ADR-017).
+datasets:
+  attain:
+    source: "Attain Lab, Amirkabir University: Attain pavement distress dataset v1, Mendeley Data doi:10.17632/nykrzdm74f.1 (subsets SMP_WS_V1.0 and SMP_WS_V2.0)"
+    licence: CC-BY-4.0
+    licence_tier: production
+    note: "Smartphone dashcam, forward-facing, Tehran. Severity suffixes are folded. Weathering is not ravelling in IRC:82 terms and is dropped; so are the classes other models cover."
+    class_map:
+      "Raveling - High": {model: A, cls: ravelling}
+      "Raveling - Low": {model: A, cls: ravelling}
+      "Patch - Low": {model: A, cls: patch}
+      "Patch and utility cut- High": {model: A, cls: patch}
+      "Patch and utility cut- Low": {model: A, cls: patch}
+      "Alligator crack - High": {model: drop}
+      "Alligator crack - Low": {model: drop}
+      "Alligator crack - low": {model: drop}
+      "Block crack - High": {model: drop}
+      "Block crack - Low": {model: drop}
+      "Faded marking - High": {model: drop}
+      "Faded marking - Low": {model: drop}
+      "Lane shoulder drop-off - High": {model: drop}
+      "Linear crack - High": {model: drop}
+      "Linear crack - Low": {model: drop}
+      "Manhole - High": {model: drop}
+      "Manhole - Low": {model: drop}
+      "Pothole - High": {model: drop}
+      "Pothole - Low": {model: drop}
+      "Weathering - High": {model: drop}
+      "Weathering - Low": {model: drop}
+  ahrv:
+    source: "Austrian Highway Roadwork Views (AHRV) v1.0.0, Zenodo record 22914618"
+    licence: CC-BY-4.0
+    licence_tier: production
+    note: "Vehicle-mounted cameras on Austrian motorway roadworks. Only road delineator posts are used; roadwork beacons are not IRC delineators."
+    class_map:
+      road_delineator: {model: B, cls: delineator}
+      chevron_sign: {model: drop}
+      construction_object: {model: drop}
+      traffic_beacon: {model: drop}
+      traffic_cone: {model: drop}
+      traffic_sign: {model: drop}
+      vehicle: {model: drop}
+  rod_obstacle:
+    source: "Real-Time Obstacle Detection (ROD) dataset, Amirkabir University, Hugging Face ty-li/Obstacle-Detection-Dataset-YOLO"
+    licence: MIT
+    licence_tier: poc   # MIT for the merged set, but part of it comes from Roboflow collections with their own terms
+    note: "Sidewalk-level views from Canadian and Iranian cities plus Roboflow collections; 'Guard rail' may include pedestrian railings. Only that class is used."
+    class_map:
+      "Guard rail": {model: B, cls: crash_barrier}
+      Bike: {model: drop}
+      Building: {model: drop}
+      Car: {model: drop}
+      Person: {model: drop}
+      Stairs: {model: drop}
+      "Traffic sign": {model: drop}
+      "Electrical Pole": {model: drop}
+      Road: {model: drop}
+      Motorcycle: {model: drop}
+      Dustbin: {model: drop}
+      Dog: {model: drop}
+      Manhole: {model: drop}
+      Tree: {model: drop}
+      "Pedestrian crosswalk": {model: drop}
+      Truck: {model: drop}
+      Bus: {model: drop}
+      Bench: {model: drop}
+      "Traffic Cone": {model: drop}
+      "Fire hydrant": {model: drop}
+      "Teraffic Barrel": {model: drop}
+      "Traffic Barrel": {model: drop}
+      "Plant Pot": {model: drop}
+      "Electrical Box": {model: drop}
+      Chair: {model: drop}
+      "Bicycle Rack": {model: drop}

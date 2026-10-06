@@ -2015,6 +2015,15 @@ wheels = [
 ]
 
 [[package]]
+name = "python-multipart"
+version = "0.0.32"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5b/42/55c32bb9b12693c092ad250a0e82edb5b31ddeda6eb772de5f308b3804ad/python_multipart-0.0.32.tar.gz", hash = "sha256:be54b7f3fa167bb83e4fcd936b887b708f4e57fe75911c02aebf53efaf8d938e", size = 46881, upload-time = "2026-06-04T16:18:58.647Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e1/04/e8135ebd1ad02c56ec633277529b2602ff99ff634be76cdba5744cf554fd/python_multipart-0.0.32-py3-none-any.whl", hash = "sha256:ff6d3f776f16878c894e52e107296ffc890e913c611b1a4ec6c44e2821fe2e23", size = 30042, upload-time = "2026-06-04T16:18:57.319Z" },
+]
+
+[[package]]
 name = "python-slugify"
 version = "9.1.2"
 source = { registry = "https://pypi.org/simple" }
@@ -2085,6 +2094,7 @@ api = [
     { name = "orjson" },
     { name = "ortools" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "python-multipart" },
     { name = "slowapi" },
     { name = "sqlalchemy" },
     { name = "uvicorn", extra = ["standard"] },
@@ -2095,6 +2105,10 @@ ml = [
     { name = "opencv-python-headless" },
     { name = "torch" },
     { name = "ultralytics" },
+]
+video = [
+    { name = "onnxruntime" },
+    { name = "opencv-python-headless" },
 ]
 
 [package.dev-dependencies]
@@ -2122,7 +2136,9 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "onnx", marker = "extra == 'ml'", specifier = ">=1.16" },
     { name = "onnxruntime", marker = "extra == 'ml'", specifier = ">=1.18" },
+    { name = "onnxruntime", marker = "extra == 'video'", specifier = ">=1.18" },
     { name = "opencv-python-headless", marker = "extra == 'ml'", specifier = ">=4.9" },
+    { name = "opencv-python-headless", marker = "extra == 'video'", specifier = ">=4.9" },
     { name = "orjson", marker = "extra == 'api'", specifier = ">=3.10" },
     { name = "ortools", marker = "extra == 'api'", specifier = ">=9.10" },
     { name = "pandas", specifier = ">=2.2" },
@@ -2132,6 +2148,7 @@ requires-dist = [
     { name = "pyogrio", specifier = ">=0.9" },
     { name = "pyproj", specifier = ">=3.6" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "python-multipart", marker = "extra == 'api'", specifier = ">=0.0.9" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scikit-learn", specifier = ">=1.4" },
     { name = "scipy", specifier = ">=1.11" },
@@ -2143,7 +2160,7 @@ requires-dist = [
     { name = "ultralytics", marker = "extra == 'ml'", specifier = ">=8.3" },
     { name = "uvicorn", extras = ["standard"], marker = "extra == 'api'", specifier = ">=0.30" },
 ]
-provides-extras = ["api", "ml"]
+provides-extras = ["api", "ml", "video"]
 
 [package.metadata.requires-dev]
 dev = [

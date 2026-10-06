@@ -367,9 +367,9 @@ def _junctions(
 ) -> list[dict[str, Any]]:
     c = cfg.pipeline.osm
     at = {n: i for i, n in enumerate(chain)}
-    arms: dict[int, list[tuple[np.ndarray, bool]]] = defaultdict(
+    arms: dict[int, list[tuple[np.ndarray, bool, str]]] = defaultdict(
         list
-    )  # chain index -> (vector, is_link)
+    )  # chain index -> (vector, is_link, highway class)
     for w in ways.values():
         if (
             w.tags["highway"] in c.skip_junction_highways
@@ -385,25 +385,33 @@ def _junctions(
                 if m in (chain[i - 1], chain[i + 1]) or m == n:
                     continue
                 mx = np.array(geo.lonlat_to_xy(crs, *w.coords[w.nodes.index(m)]))
-                arms[i].append((mx - xy[i], w.tags["highway"].endswith("_link")))
+                arms[i].append((mx - xy[i], w.tags["highway"].endswith("_link"), w.tags["highway"]))
     out: list[dict[str, Any]] = []
     for i in sorted(arms):
         t = xy[i + 1] - xy[i - 1]
         t = t / np.linalg.norm(t)
-        sides = {"L" if t[0] * v[1] - t[1] * v[0] > 0 else "R" for v, _ in arms[i]}
-        link_only = all(is_link for _, is_link in arms[i])
+        # an at-grade junction with a public road; slip roads and service-road access are not (ADR-017)
+        signed = [(v, h) for v, link, h in arms[i] if not link and h in c.signed_junction_highways]
+        sides = {"L" if t[0] * v[1] - t[1] * v[0] > 0 else "R" for v, _ in signed}
+        classes = {h for _, _, h in arms[i]}
         if out and cum[i] - out[-1]["ch_m"] <= c.junction_merge_m:
             prev = out[-1]
             prev["_sides"] |= sides
-            prev["_link"] = prev["_link"] and link_only
+            prev["_classes"] |= classes
             continue
-        out.append({"ch_m": float(cum[i]), "_i": i, "_sides": sides, "_link": link_only, "_t": t})
+        out.append({"ch_m": float(cum[i]), "_i": i, "_sides": sides, "_classes": classes, "_t": t})
     feats = []
     for j in out:
         sides = j.pop("_sides")
-        kind = (
-            "side_road" if j.pop("_link") else ("cross_road" if len(sides) == 2 else "t_junction")
-        )
+        classes = j.pop("_classes")
+        if (
+            not sides
+        ):  # only slip roads, service roads or classes outside the list: no junction warning sign
+            j.pop("_t"), j.pop("_i")
+            continue
+        # IRC:67 Fig. 15.x: a road joining from one side is a side-road junction for traffic on the corridor;
+        # the T-junction sign is for traffic whose own road ends, which never applies along the corridor.
+        kind = "cross_road" if len(sides) == 2 else "side_road"
         t, i = j.pop("_t"), j.pop("_i")
         side = None if len(sides) == 2 else next(iter(sides))
         nudge = (
@@ -419,6 +427,7 @@ def _junctions(
                 "ch_m": j["ch_m"],
                 "lonlat": [float(lon), float(lat)],
                 "side": side,
+                "arm_classes": sorted(classes),
             }
         )
     return feats
@@ -587,3 +596,102 @@ def load_corridor(
     return build_corridor(
         fetch_overpass(query, cache_dir, cfg, client=client, sleep=sleep), corridor, cfg
     )
+
+
+# --------------------------------------------------------------------------------------------
+# the road a GPS track follows (uploaded videos; ADR-018)
+# --------------------------------------------------------------------------------------------
+ROAD_CLASSES = ("motorway", "trunk", "primary", "secondary", "tertiary")
+
+
+def longest_run(flags: list[bool], max_gap: int) -> tuple[int, int] | None:
+    """``(first, last)`` index of the longest stretch of ``True`` that tolerates gaps of up to ``max_gap`` ``False``."""
+    best: tuple[int, int] | None = None
+    start = last = None
+    for i, f in enumerate(flags):
+        if not f:
+            continue
+        if start is None or i - last - 1 > max_gap:  # type: ignore[operator]
+            start = i
+        last = i
+        if best is None or last - start > best[1] - best[0]:
+            best = (start, last)
+    return best
+
+
+def infer_road(
+    points: list[LonLat],
+    cfg: Config,
+    cache_dir: Path,
+    *,
+    client: httpx.Client | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    near_m: float = 20.0,
+    min_share: float = 0.3,
+    min_run_m: float = 500.0,
+    ref: str | None = None,
+) -> tuple[OsmRef, str]:
+    """The road a GPS track follows: its OSM ``ref``, the part of the track on it, and its highway class.
+
+    Up to 40 points sampled along the track are matched to classified highway ways within ``near_m``; the road is
+    the ``ref`` found at the most sampled points (or ``ref`` when the caller names it). Real drives leave and join
+    highways, so start and end are the ends of the longest stretch of the track on that road (gaps of up to about
+    300 m tolerated, for flyovers and junctions); frames outside it are later dropped as off the corridor.
+    ``OsmError`` when no road is found, it covers under ``min_share`` of the samples, or the stretch is shorter
+    than ``min_run_m``: the caller then names the road."""
+    step = max(1, len(points) // 40)
+    pts = points[::step]
+    if len(pts) < 2:
+        raise OsmError("the track has fewer than two points")
+    classes = "|".join(ROAD_CLASSES)
+    parts = "".join(
+        f'way(around:{near_m:.0f},{lat:.6f},{lon:.6f})["highway"~"^({classes})(_link)?$"];'
+        for lon, lat in pts
+    )
+    query = f"[out:json][timeout:{cfg.pipeline.osm.timeout_s}];({parts});out body geom;"
+    doc = fetch_overpass(query, cache_dir, cfg, client=client, sleep=sleep)
+    ways = [w for w in _parse_ways(doc).values() if not w.tags["highway"].endswith("_link")]
+    if not ways:
+        raise OsmError(
+            "no classified road (motorway to tertiary) runs along the track; name the road instead"
+        )
+    crs = geo.metric_crs(*pts[0])
+    lines = [
+        (w, LineString([geo.lonlat_to_xy(crs, *c) for c in w.coords]))
+        for w in ways
+        if len(w.coords) >= 2
+    ]
+    pattern = (lambda r: bool(re.search(ref_pattern(ref), r))) if ref else None
+    hits: dict[str, int] = defaultdict(int)
+    for lon, lat in pts:
+        p = Point(geo.lonlat_to_xy(crs, lon, lat))
+        for r in {w.tags.get("ref", "") for w, ln in lines if ln.distance(p) <= near_m} - {""}:
+            hits[r] += 1
+    if pattern is not None:
+        hits = defaultdict(int, {r: n for r, n in hits.items() if pattern(r)})
+    if not hits:
+        raise OsmError(
+            f"no road tagged {ref!r} runs along the track"
+            if ref
+            else "the roads along the track carry no ref tag in OpenStreetMap; name the road instead"
+        )
+    best, n = max(hits.items(), key=lambda kv: (kv[1], kv[0]))
+    if not ref and n / len(pts) < min_share:
+        raise OsmError(
+            f"the track does not stay on one road (best: {best} at {n} of {len(pts)} points); name the road instead"
+        )
+    on_lines = [ln for w, ln in lines if w.tags.get("ref", "") == best]
+    xy = [geo.lonlat_to_xy(crs, lon, lat) for lon, lat in points]
+    flags = [min(ln.distance(Point(p)) for ln in on_lines) <= near_m for p in xy]
+    seg = [0.0, *(math.dist(xy[i - 1], xy[i]) for i in range(1, len(xy)))]
+    mean_step = max(sum(seg) / max(len(seg) - 1, 1), 1e-6)
+    run = longest_run(flags, max_gap=max(3, round(300.0 / mean_step)))
+    if run is None or sum(seg[run[0] + 1 : run[1] + 1]) < min_run_m:
+        raise OsmError(
+            f"the track stays on {best} for less than {min_run_m:.0f} m; name the road instead"
+        )
+    klass = next(w.tags["highway"] for w, _ in lines if w.tags.get("ref", "") == best)
+    hc = cfg.pipeline.osm.highway_class_map.get(klass, klass)
+    return OsmRef(
+        ref=best.split(";")[0].strip(), start_lonlat=points[run[0]], end_lonlat=points[run[1]]
+    ), hc

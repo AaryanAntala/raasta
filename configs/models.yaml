@@ -4,14 +4,19 @@ registry:
   A:
     task: detect
     backend: ultralytics
-    weights: model_a/out/model_a_rdd_init.pt   # under data/weights/; never committed
-    sha256: 48208de623cfc0ae1fe5b128cdd24109d801949cc95b8d021fdde6a3ff5493b8
+    # v2 (ADR-017): RDD2022 street-level countries (CC BY 4.0), India test AP50 0.47 against v1's 0.42 (same split)
+    weights: model_a_v2/model_a_v2.pt   # under data/weights/; never committed
+    sha256: 5a6762d498ae6b4bf31c7e0b9e45d9c2556178fe0603093dbddbb34670102fd3
     default_conf: 0.25
-    class_conf: {}
+    # Raised from 0.25 where the NH-48 field audits (metrics/field_audit.json, Mapillary and dashcam runs) showed
+    # wrong boxes scoring lower than right ones; NH-352 is kept out of tuning as the held-out check.
+    class_conf: {alligator_crack: 0.30, transverse_crack: 0.30}
     recall_target: {pothole: 0.85}
     licence_tier: poc
     untrained_classes: [ravelling, patch, edge_break]   # no labels yet: their IRC:82 parameters are not assessed
-    imgsz: 640   # trained at 640 on RDD2022 India; field fine-tuning will move this (PLAN §9.3)
+    imgsz: 640   # trained at 640; field fine-tuning will move this (PLAN §9.3)
+    onnx_weights: model_a_v2/model_a_v2.onnx
+    onnx_sha256: 055c1311ec2b9f7c4d34660e7c08a9663e8e5f87df19a5af50a298425b296d5c
   B:
     task: detect
     backend: ultralytics
@@ -23,6 +28,8 @@ registry:
     licence_tier: poc
     untrained_classes: [crash_barrier, delineator]   # no labels yet: their requirements are not assessable
     imgsz: 960   # trained at 960 (signs from MTSD downscaled to 1280, faded lines from RDD)
+    onnx_weights: model_b/out/model_b_v1.onnx
+    onnx_sha256: 158108d71c7acd913f13deb7821128aa5519573b0904ac45c36da3c5cbec9862
   C:
     task: classify
     backend: ultralytics
@@ -32,6 +39,8 @@ registry:
     default_conf: 0.0
     licence_tier: poc
     imgsz: 128   # square sign crops (models/crops.py)
+    onnx_weights: classifier_c/out/classifier_c_v1.onnx
+    onnx_sha256: ed3608f520b8126b23e257c69ef04bb5dee3eaaee0d4d7aafa812f850bdaa209
   D:
     task: classify
     backend: ultralytics
@@ -48,6 +57,51 @@ registry:
     labels: null   # drainage_labels from taxonomy.yaml
     default_conf: 0.0
     licence_tier: poc
+# Supplementary detectors (ADR-017): classes of Model A or B learned from an open dataset that labels exactly those.
+# Weights are filled in once the Kaggle job (notebooks/kaggle/run_supplements.py) has run and the result is checked.
+supplements:
+  surface:   # Attain (CC BY 4.0), Tehran dashcam; test AP50 patch 0.52, ravelling 0.07
+    adds_to: A
+    classes: [ravelling, patch]
+    # Both switched off: ravelling is too weak on its own test set; on NH-48 frames every sampled "patch" was a skid
+    # mark, a lane line, a footbridge or sky (ADR-017 addendum). The model still runs so its boxes stay inspectable.
+    untrained_classes: [ravelling, patch]
+    task: detect
+    backend: ultralytics
+    weights: supplements/supp_surface_v1.pt
+    sha256: dd25a0e97eca9d8c25c8d0572774b7a04def312aa7e57be0caede8c86ae4c2f2
+    onnx_weights: supplements/supp_surface_v1.onnx
+    onnx_sha256: 7f2f2d91a3207a041e4768fa265bad98db9db9bf1d89a9abdbb6b2d7e22afb8d
+    default_conf: 0.25
+    licence_tier: production
+    imgsz: 640
+  delineator:   # AHRV (CC BY 4.0), Austrian motorway roadworks; test AP50 0.85
+    adds_to: B
+    classes: [delineator]
+    task: detect
+    backend: ultralytics
+    weights: supplements/supp_delineator_v1.pt
+    sha256: bce653985a623d231f9025f3478554739c8e7291d1f2ced36e1cbde669714219
+    onnx_weights: supplements/supp_delineator_v1.onnx
+    onnx_sha256: 7e7350ef58b798387e9d07f2aa1984738be556823038dfc421523e05926b6ad9
+    default_conf: 0.40   # NH-48 field audits: right posts scored >= 0.36, most poles and pylons below 0.35
+    skip_imagery: [video_gpx]   # field audits: 0 right of 25 judged on two dashcam drives (poles, pylons, kerbs)
+    licence_tier: production
+    imgsz: 1280   # delineator posts are small; trained at 1280
+# COCO detector whose vehicle boxes remove damage and sign boxes lying on vehicles (ADR-017), and whose person and
+# vehicle boxes are the privacy blur of uploaded videos until EgoBlur is available (ADR-018).
+vehicle_mask:
+  backend: ultralytics
+  weights: coco/yolov8s.pt   # Ultralytics YOLOv8s COCO release
+  sha256: 1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a
+  onnx_weights: coco/yolov8s.onnx
+  onnx_sha256: 08f2a25335389a61339868e6400beb3a096c84fbc1a51983902589770a5caad7
+  licence_tier: poc
+  imgsz: 960
+  classes: [car, bus, truck, motorcycle, bicycle, train]
+  conf: 0.4
+  min_inside: 0.6
+  roles: [A, B]
 blur:
   engine: egoblur_gen2
   face_conf: 0.2    # low = recall-biased (PLAN §8.3)

@@ -114,6 +114,7 @@ def convert(
     only: Sequence[str] = (),
     link: bool = True,
     created_at: datetime | None = None,
+    resize_max_side: int | None = None,
 ) -> dict[str, Manifest]:
     """Write ``<out_dir>/model_a`` and ``<out_dir>/model_b``; returns their manifests."""
     a_recs, b_recs, dropped, skipped = read_records(src, cfg, only)
@@ -134,5 +135,6 @@ def convert(
             name=f"{NAME}{'_' + '_'.join(only).lower() if only else ''}_model_{role.lower()}", version="2022",
             source=SOURCE, licence=LICENCE, licence_tier="poc", role=role, seed=seed, ratios=ratios,
             dropped=dropped, skipped=skipped, link=link, notes=[entry_note], created_at=created_at,
+            resize_max_side=resize_max_side,
         )  # fmt: skip
     return out

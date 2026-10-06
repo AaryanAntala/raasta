@@ -1,0 +1,86 @@
+{
+  "model": "Supplementary detectors",
+  "note": "Public-benchmark numbers on each dataset's own test split (Attain, Tehran dashcam; AHRV, Austrian motorway roadworks). Ravelling scored too low to use and stays not assessed.",
+  "runs": {
+    "surface_attain": {
+      "test": {
+        "overall": {
+          "precision": 0.48951171182084174,
+          "recall": 0.2609334349263617,
+          "ap50": 0.29418048927895757,
+          "ap50_95": 0.10359577100089143
+        },
+        "per_class": {
+          "ravelling": {
+            "precision": 0.3999335371376525,
+            "recall": 0.0159973414855061,
+            "ap50": 0.07282566781376164,
+            "ap50_95": 0.022921120009339723
+          },
+          "patch": {
+            "precision": 0.5790898865040309,
+            "recall": 0.5058695283672172,
+            "ap50": 0.5155353107441535,
+            "ap50_95": 0.18427042199244315
+          }
+        }
+      },
+      "val": {
+        "overall": {
+          "precision": 0.44466934823569104,
+          "recall": 0.31567437056364733,
+          "ap50": 0.3303174588460088,
+          "ap50_95": 0.14929400244072352
+        },
+        "per_class": {
+          "ravelling": {
+            "precision": 0.4078992104650359,
+            "recall": 0.03773584905660377,
+            "ap50": 0.048018520343853816,
+            "ap50_95": 0.018189608667456936
+          },
+          "patch": {
+            "precision": 0.48143948600634623,
+            "recall": 0.5936128920706909,
+            "ap50": 0.6126163973481639,
+            "ap50_95": 0.2803983962139901
+          }
+        }
+      }
+    },
+    "delineator_ahrv": {
+      "test": {
+        "overall": {
+          "precision": 0.8782657014386109,
+          "recall": 0.7776276116095873,
+          "ap50": 0.8511305450265774,
+          "ap50_95": 0.5199789114040282
+        },
+        "per_class": {
+          "delineator": {
+            "precision": 0.8782657014386109,
+            "recall": 0.7776276116095873,
+            "ap50": 0.8511305450265774,
+            "ap50_95": 0.5199789114040282
+          }
+        }
+      },
+      "val": {
+        "overall": {
+          "precision": 0.869812613868039,
+          "recall": 0.7647058823529411,
+          "ap50": 0.7819469793421532,
+          "ap50_95": 0.4649324228962315
+        },
+        "per_class": {
+          "delineator": {
+            "precision": 0.869812613868039,
+            "recall": 0.7647058823529411,
+            "ap50": 0.7819469793421532,
+            "ap50_95": 0.4649324228962315
+          }
+        }
+      }
+    }
+  }
+}

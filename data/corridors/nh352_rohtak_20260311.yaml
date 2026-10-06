@@ -1,0 +1,28 @@
+# Created from big_frames.csv (30.36 km, 1574 frames). Camera geometry is estimated, not measured.
+id: nh352_rohtak_20260311
+name: NH-352 Rohtak dashcam drive, 11 Mar 2026
+imagery: video_gpx
+road_category: highway
+highway_class: trunk
+direction: forward
+buffer_m: 30
+osm:
+  ref: NH352
+  start_lonlat:
+  - 76.596227
+  - 28.852632
+  end_lonlat:
+  - 76.682295
+  - 28.608938
+as_of_date: '2026-03-11'
+camera:
+  frame_size:
+  - 1920
+  - 994
+  horizon_row: 495.0
+  horizon_sd_px: 40.0
+  bonnet: []
+  source: horizon 495 measured by eye where the lane lines meet on three frames (the automatic estimate read 468);
+    bonnet as stated at upload
+min_views_distress: 1
+imagery_credit: "Imagery \xA9 ThirdEye Labs, Indian Road Driving Dataset (CC BY 4.0)"

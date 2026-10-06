@@ -1,0 +1,251 @@
+{
+  "nh48_dashcam_20260317": {
+    "corridor": "nh48_dashcam_20260317",
+    "run_id": "20261005T072058Z-0a7169ed",
+    "reviewer": "AI-assisted (Claude Opus 5.5), not independent",
+    "kind": "field precision audit",
+    "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
+    "per_class": {
+      "alligator_crack": {
+        "n": 16,
+        "tp": 6,
+        "fp": 4,
+        "unsure": 6,
+        "precision": 0.6,
+        "ci95": [
+          0.313,
+          0.832
+        ]
+      },
+      "delineator": {
+        "n": 16,
+        "tp": 0,
+        "fp": 13,
+        "unsure": 3,
+        "precision": 0.0,
+        "ci95": [
+          0.0,
+          0.228
+        ]
+      },
+      "longitudinal_crack": {
+        "n": 16,
+        "tp": 12,
+        "fp": 1,
+        "unsure": 3,
+        "precision": 0.923,
+        "ci95": [
+          0.667,
+          0.986
+        ]
+      },
+      "pothole": {
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "unsure": 2,
+        "precision": null,
+        "ci95": null
+      },
+      "traffic_sign": {
+        "n": 16,
+        "tp": 11,
+        "fp": 1,
+        "unsure": 4,
+        "precision": 0.917,
+        "ci95": [
+          0.646,
+          0.985
+        ]
+      }
+    },
+    "pooled": {
+      "tp": 29,
+      "fp": 19,
+      "precision": 0.604,
+      "ci95": [
+        0.463,
+        0.73
+      ]
+    }
+  },
+  "nh48_delhi_manesar": {
+    "corridor": "nh48_delhi_manesar",
+    "run_id": "20261003T140805Z-dee56d67",
+    "reviewer": "AI-assisted (Claude Opus 5.5), not independent",
+    "kind": "field precision audit",
+    "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
+    "per_class": {
+      "alligator_crack": {
+        "n": 16,
+        "tp": 5,
+        "fp": 4,
+        "unsure": 7,
+        "precision": 0.556,
+        "ci95": [
+          0.267,
+          0.811
+        ]
+      },
+      "delineator": {
+        "n": 16,
+        "tp": 7,
+        "fp": 5,
+        "unsure": 4,
+        "precision": 0.583,
+        "ci95": [
+          0.32,
+          0.807
+        ]
+      },
+      "longitudinal_crack": {
+        "n": 16,
+        "tp": 3,
+        "fp": 5,
+        "unsure": 8,
+        "precision": 0.375,
+        "ci95": [
+          0.137,
+          0.694
+        ]
+      },
+      "pothole": {
+        "n": 16,
+        "tp": 10,
+        "fp": 2,
+        "unsure": 4,
+        "precision": 0.833,
+        "ci95": [
+          0.552,
+          0.953
+        ]
+      },
+      "traffic_sign": {
+        "n": 16,
+        "tp": 13,
+        "fp": 1,
+        "unsure": 2,
+        "precision": 0.929,
+        "ci95": [
+          0.685,
+          0.987
+        ]
+      },
+      "transverse_crack": {
+        "n": 4,
+        "tp": 0,
+        "fp": 2,
+        "unsure": 2,
+        "precision": 0.0,
+        "ci95": [
+          0.0,
+          0.658
+        ]
+      }
+    },
+    "pooled": {
+      "tp": 38,
+      "fp": 19,
+      "precision": 0.667,
+      "ci95": [
+        0.537,
+        0.775
+      ]
+    }
+  },
+  "nh352_rohtak_20260311": {
+    "corridor": "nh352_rohtak_20260311",
+    "run_id": "20261005T111102Z-a02766ba",
+    "reviewer": "AI-assisted (Claude Opus 5.5), not independent",
+    "kind": "field precision audit",
+    "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
+    "per_class": {
+      "alligator_crack": {
+        "n": 16,
+        "tp": 12,
+        "fp": 1,
+        "unsure": 3,
+        "precision": 0.923,
+        "ci95": [
+          0.667,
+          0.986
+        ]
+      },
+      "delineator": {
+        "n": 16,
+        "tp": 0,
+        "fp": 12,
+        "unsure": 4,
+        "precision": 0.0,
+        "ci95": [
+          0.0,
+          0.243
+        ]
+      },
+      "longitudinal_crack": {
+        "n": 16,
+        "tp": 9,
+        "fp": 3,
+        "unsure": 4,
+        "precision": 0.75,
+        "ci95": [
+          0.468,
+          0.911
+        ]
+      },
+      "marking_faded": {
+        "n": 16,
+        "tp": 11,
+        "fp": 0,
+        "unsure": 5,
+        "precision": 1.0,
+        "ci95": [
+          0.741,
+          1.0
+        ]
+      },
+      "pothole": {
+        "n": 3,
+        "tp": 0,
+        "fp": 2,
+        "unsure": 1,
+        "precision": 0.0,
+        "ci95": [
+          0.0,
+          0.658
+        ]
+      },
+      "traffic_sign": {
+        "n": 16,
+        "tp": 7,
+        "fp": 4,
+        "unsure": 5,
+        "precision": 0.636,
+        "ci95": [
+          0.354,
+          0.848
+        ]
+      },
+      "transverse_crack": {
+        "n": 9,
+        "tp": 5,
+        "fp": 1,
+        "unsure": 3,
+        "precision": 0.833,
+        "ci95": [
+          0.436,
+          0.97
+        ]
+      }
+    },
+    "pooled": {
+      "tp": 44,
+      "fp": 23,
+      "precision": 0.657,
+      "ci95": [
+        0.537,
+        0.759
+      ]
+    }
+  }
+}

@@ -17,10 +17,10 @@ import pandas as pd
 
 from raasta.core.artefacts import read_artefact
 from raasta.core.config import Config
-from raasta.models.registry import sha256_of
+from raasta.models.registry import detector_roles, sha256_of
 
 RESULT_FILES = ("detections_raw.parquet", "privacy_boxes.parquet", "job_manifest.json")
-OPTIONAL_RESULT_FILES = ("crop_labels_raw.parquet",)
+OPTIONAL_RESULT_FILES = ("crop_labels_raw.parquet", "vehicles_raw.parquet")
 BAND_ABOVE_HORIZON_PX = (
     10  # the road band starts just above the horizon and ends at the lowest bonnet point
 )
@@ -34,20 +34,34 @@ def listing_urls(data_dir: Path) -> dict[str, str]:
     return urls
 
 
+def _weights_entry(role: str, cfg: Config) -> Any:
+    if role == "V":
+        return cfg.models.vehicle_mask
+    return cfg.models.supplements.get(role) or cfg.models.registry[role]  # type: ignore[index]
+
+
 def model_version(role: str, cfg: Config) -> str:
-    sha = cfg.models.registry[role].sha256  # type: ignore[index]
+    sha = _weights_entry(role, cfg).sha256
     if not sha:
         raise ValueError(f"model {role} has no sha256 in configs/models.yaml")
     return f"{role}-{sha[:8]}"
 
 
 def build_bundle(
-    run_dir: Path, cfg: Config, data_dir: Path, out_dir: Path, kaggle_id: str | None = None
+    run_dir: Path,
+    cfg: Config,
+    data_dir: Path,
+    out_dir: Path,
+    kaggle_id: str | None = None,
+    urls: dict[str, str] | None = None,
 ) -> dict[str, Any]:
+    """``urls``: where the GPU box fetches each kept frame (default: the Mapillary links of the listing cache).
+    Frames of video or frame-folder corridors have no public link of their own, so the caller gives one, for
+    example ``hftar:<shard>/<member>`` for keyframes of a Hugging Face WebDataset."""
     images = read_artefact("images", run_dir / "S01_ingest")
     qc = read_artefact("images_qc", run_dir / "S01_ingest")
     kept = images[images["image_id"].isin(qc.loc[qc["keep"], "image_id"])]
-    urls = listing_urls(data_dir)
+    urls = urls if urls is not None else listing_urls(data_dir)
     missing = sorted(set(kept["image_id"]) - set(urls))
     if missing:
         raise ValueError(f"{len(missing)} kept frames have no download link in the listing cache")
@@ -55,13 +69,16 @@ def build_bundle(
     out_dir.mkdir(parents=True, exist_ok=True)
     frames.to_parquet(out_dir / "frames.parquet")
     weights = {}
-    roles = ["A", "B"] + (["C"] if cfg.models.registry["C"].weights else [])  # type: ignore[index]
+    roles = detector_roles(cfg) + (["C"] if cfg.models.registry["C"].weights else [])  # type: ignore[index]
+    if cfg.models.vehicle_mask is not None and cfg.models.vehicle_mask.weights:
+        roles.append("V")
     for role in roles:
-        rel = cfg.models.registry[role].weights  # type: ignore[index]
+        entry = _weights_entry(role, cfg)
+        rel = entry.weights
         if not rel:
             raise ValueError(f"model {role} has no weights set")
         src = data_dir / "weights" / rel
-        if sha256_of(src) != cfg.models.registry[role].sha256:  # type: ignore[index]
+        if sha256_of(src) != entry.sha256:
             raise ValueError(f"model {role}: weights file does not match the configured sha256")
         dst = out_dir / "weights" / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -71,14 +88,19 @@ def build_bundle(
     corridor = cfg.corridors.get(run_info["corridor_id"])
     cam = corridor.camera if corridor is not None else None
     band = None
-    if cam is not None and cam.horizon_row is not None and cam.bonnet:
+    if cam is not None and cam.horizon_row is not None:
         band = {
             "frame_size": list(cam.frame_size),
             "top": cam.horizon_row - BAND_ABOVE_HORIZON_PX,
-            "bottom": max(y for _, y in cam.bonnet),
+            "bottom": max(
+                (y for _, y in cam.bonnet), default=cam.frame_size[1]
+            ),  # no bonnet: the frame's bottom
         }
+    imagery = corridor.imagery if corridor is not None else "mapillary"
     manifest = {
         "run": run_dir.name,
+        # frames without a source blur (video, frame folders) get the COCO person-and-vehicle blur on the GPU
+        "privacy_from_coco": 0.2 if imagery == "video_gpx" else None,
         "corridor": run_info["corridor_id"],
         "n_frames": len(frames),
         "weights": weights,
@@ -108,9 +130,12 @@ def import_result(
         raise ValueError(
             f"the result was made for run {manifest['bundle']['run']}, not {run_dir.name}"
         )
-    for role in ("A", "B"):
+    for role in detector_roles(cfg):
         if manifest["detectors"].get(role, {}).get("version") != model_version(role, cfg):
             raise ValueError(f"model {role} in the result is not the configured one")
+    vm = cfg.models.vehicle_mask
+    if vm is not None and vm.weights and manifest.get("vehicle_mask") != model_version("V", cfg):
+        raise ValueError("the vehicle mask in the result is not the configured one")
     clf = manifest.get("classifiers", {}).get("C")
     if clf is not None and clf != model_version("C", cfg):
         raise ValueError("classifier C in the result is not the configured one")

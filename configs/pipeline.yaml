@@ -51,7 +51,7 @@ geometry:
   school_buffer_m: {value: 50, source: "PLAN §8.7: schools within 50 m of the road", status: provisional}
   water_clear_zone_m: {value: 10, source: "PLAN §8.7 PLACEHOLDER pending IRC:119 Fig. 6 clear-zone distances (Appendix B item 4)", status: provisional}
 osm:
-  endpoints: ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+  endpoints: ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]   # third added after both first two timed out repeatedly (2026-10-05)
   timeout_s: 180
   bbox_margin_deg: 0.03
   snap_max_m: 300            # start and end points must be within this distance of the road
@@ -61,6 +61,9 @@ osm:
   junction_merge_m: 15       # arms within this distance of each other are one junction
   skip_junction_highways: [footway, path, cycleway, steps, pedestrian, track, bridleway, corridor, proposed, construction]
   skip_service_types: [driveway, parking_aisle, drive-through]
+  # Junction warning signs (IRC:67 §15) are required at at-grade junctions with a public road. Slip roads (*_link),
+  # service roads and motorways (grade-separated) are signed by other means and not checked (ADR-017, assumption).
+  signed_junction_highways: [trunk, primary, secondary, tertiary, unclassified]   # residential streets dropped: NH-352 through Rohtak town gave a "missing junction sign" every 50-100 m (assumption)
   highway_class_map: {motorway: trunk, motorway_link: trunk, trunk: trunk, trunk_link: trunk, primary: primary, primary_link: primary, secondary: secondary, secondary_link: secondary, tertiary: tertiary, tertiary_link: tertiary}
   lane_width_m: {value: 3.5, source: "Standard Indian lane width 3.5 m (two-lane carriageway 7.0 m); used only when OSM has no width tag. To confirm against IRC:73 / IRC:SP:84", status: provisional}
   default_lanes: {value: 2, source: "Assumed when OSM has no lanes tag", status: provisional}

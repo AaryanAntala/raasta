@@ -366,3 +366,23 @@ def test_far_sign_placed_by_size_is_marked(cfg: Config) -> None:
     )
     out = project_detections(det, images, line, crs, cfg).iloc[0]
     assert out["reason"] == "too_far_by_size" and not bool(out["valid"])
+
+
+def test_ground_box_past_the_near_limit_is_trimmed(
+    data: dict[str, pd.DataFrame], cfg: Config
+) -> None:
+    """A crack box running off the bottom of a wide-angle frame is measured from z_min out, not dropped."""
+    line, crs = centreline_metric(data["centreline"])  # type: ignore[arg-type]
+    det = data["detections"]
+    one = det[det["class_name"] == "alligator_crack"].head(1).copy()
+    img = data["images"].set_index("image_id").loc[one["image_id"].iloc[0]]
+    pc = cfg.pipeline.projection
+    h = pc.camera_height.nominal_m.value
+    fy = float(img["fy"]) if pd.notna(img["fy"]) else float(img["fx"])
+    v_h = float(img["cy"]) if pd.notna(img["cy"]) else float(img["height"]) / 2
+    row = lambda z: v_h + fy * h / z  # noqa: E731
+    one[["y1", "y2"]] = [row(8.0), row(2.8)]  # 2.8 m to 8 m ahead: the nearest 0.2 m is too close
+    p = project_detections(one, data["images"], line, crs, cfg).iloc[0]
+    assert p["valid"] and p["truncated"]
+    assert p["range_m"] == pytest.approx(pc.z_min_m, rel=1e-6)
+    assert p["along_m"] == pytest.approx(8.0 - pc.z_min_m, rel=1e-6)

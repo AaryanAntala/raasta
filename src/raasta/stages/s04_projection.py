@@ -108,6 +108,11 @@ def project_detections(
     v_far = v_h + fy * h / pc.z_max_m
     cut = is_ground & (v2 > v_far + MIN_ROWS_BELOW_HORIZON_PX) & (v1 < v_far)
     v1 = np.where(cut, v_far, v1)
+    # Likewise at the near limit: a box running off the bottom of a wide-angle frame is measured from z_min out.
+    v_near = v_h + fy * h / pc.z_min_m
+    cut_near = is_ground & (v2 > v_near) & (v1 < v_near)
+    v2 = np.where(cut_near, v_near, v2)
+    cut = cut | cut_near
     with np.errstate(divide="ignore", invalid="ignore"):
         dv_bottom = v2 - v_h
         dv_top = v1 - v_h
@@ -130,7 +135,9 @@ def project_detections(
         x_mid = np.where(is_ground, x_mid_ground, x_mid_up)
         z_mid = np.where(is_ground, z_mid_ground, zn)
         along = np.where(is_ground & np.isfinite(zf), zf - zn, np.nan)
-        across = np.where(is_ground, x2 - x1, np.nan)
+        # exact for a rectangle on the ground; a diagonal shape (a box that is not a ground rectangle's image)
+        # can give a negative width, floored at zero instead of subtracting area
+        across = np.where(is_ground, np.maximum(x2 - x1, 0.0), np.nan)
 
     ellipse = np.where(d["class_name"].to_numpy() == "pothole", pc.pothole_ellipse_factor, 1.0)
     area = along * across * ellipse
@@ -149,7 +156,9 @@ def project_detections(
     mark(known & ~has_heading, "no_heading")
     mark(np.isnan(zn), "above_horizon")
     mark(is_ground & ~np.isfinite(zf), "above_horizon")
-    mark(np.isfinite(zn) & (zn < pc.z_min_m), "too_near")
+    mark(
+        np.isfinite(zn) & (zn < pc.z_min_m - 1e-6), "too_near"
+    )  # trimmed boxes sit exactly at z_min
     mark(
         by_size & np.isfinite(z_far) & (z_far > z_max), "too_far_by_size"
     )  # rough: S05 does not use these

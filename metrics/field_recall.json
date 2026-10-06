@@ -1,0 +1,58 @@
+{
+  "nh352_rohtak_20260311": {
+    "corridor": "nh352_rohtak_20260311",
+    "run_id": "20261005T111102Z-a02766ba",
+    "reviewer": "AI-assisted (Claude), not independent",
+    "kind": "frame-level recall audit",
+    "frames": 16,
+    "counts": {
+      "clean": 13,
+      "ok": 2,
+      "fp_only": 1
+    },
+    "frames_with_visible_distress": 2,
+    "found_some": {
+      "share": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "found_all": {
+      "share": 1.0,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "note": "Coarse: per frame, not per crack. Random frames, judged by eye (AI-assisted, not independent)."
+  },
+  "nh48_delhi_manesar": {
+    "corridor": "nh48_delhi_manesar",
+    "run_id": "20261003T140805Z-dee56d67",
+    "reviewer": "AI-assisted (Claude), not independent",
+    "kind": "frame-level recall audit",
+    "frames": 16,
+    "counts": {
+      "clean": 13,
+      "unsure": 2,
+      "fp_only": 1
+    },
+    "frames_with_visible_distress": 0,
+    "found_some": {
+      "share": null,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "found_all": {
+      "share": null,
+      "ci95": [
+        NaN,
+        NaN
+      ]
+    },
+    "note": "Coarse: per frame, not per crack. Random frames, judged by eye (AI-assisted, not independent)."
+  }
+}

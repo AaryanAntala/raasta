@@ -266,11 +266,11 @@ def test_features(cfg: Config) -> None:
     junctions = by("junction")
     types = {round(j["ch_m"] / 48.9): j["junction_type"] for j in junctions}
     assert types == {
-        3: "t_junction",
+        3: "side_road",
         6: "cross_road",
-        15: "side_road",
-    }  # skipped: driveway, footway; ramp is a link
-    t = next(j for j in junctions if j["junction_type"] == "t_junction")
+    }  # skipped: driveway, footway, and the ramp (a slip road takes no junction warning sign)
+    t = next(j for j in junctions if j["junction_type"] == "side_road")
+    assert t["arm_classes"] == ["tertiary"]
     assert (
         t["side"] == "L"
         and next(j for j in junctions if j["junction_type"] == "cross_road")["side"] is None
@@ -287,10 +287,10 @@ def test_features(cfg: Config) -> None:
 def test_nearby_arms_merge_into_one_junction(cfg: Config) -> None:
     doc = road()
     doc["elements"].append(
-        way(10, [6, 601], [(lon(6), LAT), (lon(6), LAT - 0.002)], highway="residential")
+        way(10, [6, 601], [(lon(6), LAT), (lon(6), LAT - 0.002)], highway="unclassified")
     )  # right-hand arm 49 m on
     doc["elements"].append(
-        way(11, [5, 602], [(lon(5), LAT), (lon(5), LAT - 0.002)], highway="residential")
+        way(11, [5, 602], [(lon(5), LAT), (lon(5), LAT - 0.002)], highway="unclassified")
     )  # same node as the left arm
     j = [
         x

@@ -140,19 +140,73 @@ class OnnxDetector:
     def predict(
         self, image_paths: Sequence[Path], conf: Mapping[str, float]
     ) -> list[list[Detection]]:
+        # one image per call keeps boxes exact; batching is a speed-up only
+        return [self._one(self._read(p), p.stem, conf) for p in image_paths]
+
+    def predict_arrays(
+        self, images: Sequence[np.ndarray], image_ids: Sequence[str], conf: Mapping[str, float]
+    ) -> list[list[Detection]]:
+        """Like ``predict`` for in-memory BGR images; ``image_ids`` label the results."""
+        return [self._one(img, i, conf) for img, i in zip(images, image_ids, strict=True)]
+
+    def _one(self, img: np.ndarray, image_id: str, conf: Mapping[str, float]) -> list[Detection]:
         thr = thresholds(self.classes, conf, self.default_conf)
-        out: list[list[Detection]] = []
-        for (
-            path
-        ) in image_paths:  # one image per call keeps boxes exact; batching is a speed-up only
-            img = self._read(path)
-            padded, scale, pad = letterbox(img, self.imgsz)
-            x = padded[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
-            raw = self.session.run(None, {self._input: x})[0]
-            hits = decode(
-                raw, self.classes, thr, self.nms_iou, self.max_det, scale, pad, img.shape[:2]
+        padded, scale, pad = letterbox(img, self.imgsz)
+        x = padded[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
+        raw = self.session.run(None, {self._input: x})[0]
+        hits = decode(raw, self.classes, thr, self.nms_iou, self.max_det, scale, pad, img.shape[:2])
+        return [Detection(image_id, self.name, c, self.classes[c], s, b) for c, s, b in hits]
+
+
+def onnx_names(session: Any) -> list[str] | None:
+    """Class names that an Ultralytics ONNX export stores in its metadata (``{0: 'name', ...}``), or ``None``."""
+    import ast
+
+    try:
+        raw = session.get_modelmeta().custom_metadata_map.get("names")
+    except Exception:
+        return None
+    if not raw:
+        return None
+    names = ast.literal_eval(raw)
+    return [names[i] for i in sorted(names)] if isinstance(names, dict) else list(names)
+
+
+class OnnxClassifier:
+    """A YOLOv8-style crop classifier on ONNX Runtime. Crops are square already (``models/crops.py``), so the
+    Ultralytics resize-and-centre-crop reduces to a resize; inputs are RGB in 0..1."""
+
+    def __init__(
+        self,
+        name: str,
+        weights: Path,
+        labels: list[str],
+        version: str,
+        *,
+        imgsz: int,
+        session: Any = None,
+    ) -> None:
+        self.name, self.version, self.labels, self.imgsz = name, version, list(labels), imgsz
+        if session is None:
+            import onnxruntime as ort
+
+            session = ort.InferenceSession(str(weights), providers=["CPUExecutionProvider"])
+        self.session = session
+        self._input = session.get_inputs()[0].name
+
+    def predict(self, crops: Sequence[np.ndarray]) -> list[tuple[str, float]]:
+        import cv2
+
+        out: list[tuple[str, float]] = []
+        for crop in crops:
+            img = cv2.resize(crop, (self.imgsz, self.imgsz), interpolation=cv2.INTER_LINEAR)
+            x = img[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
+            p = np.asarray(self.session.run(None, {self._input: x})[0], dtype=np.float64).reshape(
+                -1
             )
-            out.append(
-                [Detection(path.stem, self.name, c, self.classes[c], s, b) for c, s, b in hits]
-            )
+            if abs(p.sum() - 1.0) > 1e-3 or (p < 0).any():  # logits, not probabilities
+                e = np.exp(p - p.max())
+                p = e / e.sum()
+            k = int(p.argmax())
+            out.append((self.labels[k], float(p[k])))
         return out

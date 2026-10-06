@@ -14,14 +14,19 @@ import numpy as np
 import pandas as pd
 
 from raasta.core.artefacts import read_artefact
-from raasta.core.config import CameraGeometry
+from raasta.core.config import CameraGeometry, Config, VehicleMask
 from raasta.core.contracts import columns
-from raasta.core.stage import RunContext, Stage
-from raasta.models.registry import class_thresholds
+from raasta.core.stage import RunContext, Stage, StageError
+from raasta.models.registry import class_thresholds, detector_roles
 from raasta.stages._fixture_source import fixture_cache_key, fixture_dir, is_fixture
-from raasta.stages._gpu_source import gpu_cache_key, gpu_file, gpu_manifest
+from raasta.stages._gpu_source import gpu_cache_key, gpu_dir, gpu_file, gpu_manifest
 
-FILES = ("detections_raw.parquet", "job_manifest.json", "crop_labels_raw.parquet")
+FILES = (
+    "detections_raw.parquet",
+    "job_manifest.json",
+    "crop_labels_raw.parquet",
+    "vehicles_raw.parquet",
+)
 
 
 def bonnet_limit(
@@ -76,6 +81,48 @@ def select_detections(
     return out[[*(c.name for c in columns("detections")), "raw_id"]]
 
 
+def merge_supplements(det: pd.DataFrame, cfg: Config, imagery: str | None = None) -> pd.DataFrame:
+    """Report supplementary detectors' boxes as their parent model's (ADR-017): the parent's own boxes of the
+    classes a supplement covers are dropped, and the supplement's rows take the parent's model id and class id."""
+    sups = {n: s for n, s in cfg.models.supplements.items() if n in set(det["model"])}
+    if not sups:
+        return det
+    ids = {"A": cfg.taxonomy.model_a.ids(), "B": cfg.taxonomy.model_b.ids()}
+    drop = np.zeros(len(det), dtype=bool)
+    for name, s in sups.items():
+        good = [c for c in s.classes if c not in s.untrained_classes]
+        drop |= ((det["model"] == s.adds_to) & det["class_name"].isin(good)).to_numpy()
+        off = s.off_classes(imagery)  # too weak to report, or switched off for this camera
+        drop |= ((det["model"] == name) & det["class_name"].isin(off)).to_numpy()
+    out = det[~drop].copy()
+    for name, s in sups.items():
+        m = out["model"] == name
+        out.loc[m, "class_id"] = out.loc[m, "class_name"].map(ids[s.adds_to]).astype(int)
+        out.loc[m, "model"] = s.adds_to
+    return out
+
+
+def mask_vehicles(
+    det: pd.DataFrame, vehicles: pd.DataFrame, vm: VehicleMask
+) -> tuple[pd.DataFrame, int]:
+    """Drop detections of the masked models whose box lies mostly inside a vehicle box of the same frame: a
+    "pothole" on a lorry's tyre, a "sign" that is a bus's rear triangle. Returns the kept rows and the count."""
+    v = vehicles[vehicles["class_name"].isin(vm.classes) & (vehicles["score"] >= vm.conf)]
+    if v.empty or det.empty:
+        return det, 0
+    by_img = {i: g[["x1", "y1", "x2", "y2"]].to_numpy(float) for i, g in v.groupby("image_id")}
+    drop = np.zeros(len(det), dtype=bool)
+    for k, row in enumerate(det.itertuples(index=False)):
+        boxes = by_img.get(row.image_id)
+        if boxes is None or row.model not in vm.roles:
+            continue
+        area = max((row.x2 - row.x1) * (row.y2 - row.y1), 1e-9)
+        iw = np.clip(np.minimum(boxes[:, 2], row.x2) - np.maximum(boxes[:, 0], row.x1), 0, None)
+        ih = np.clip(np.minimum(boxes[:, 3], row.y2) - np.maximum(boxes[:, 1], row.y1), 0, None)
+        drop[k] = bool(((iw * ih) / area >= vm.min_inside).any())
+    return det[~drop], int(drop.sum())
+
+
 def attach_crop_labels(det: pd.DataFrame, raw_crops: pd.DataFrame) -> pd.DataFrame:
     """Crop labels of the kept detections, keyed by ``det_id`` (``crop_labels`` contract)."""
     cols = [c.name for c in columns("crop_labels")]
@@ -111,13 +158,35 @@ class Detect(Stage):
         blur = ctx.read("blur_log")
         raw = pd.read_parquet(gpu_file(ctx, "detections_raw.parquet"))
         raw = raw[raw["image_id"].isin(set(blur["image_id"]))]
-        roles = ("A", "B")
+        roles = detector_roles(ctx.cfg)
+        entries = {
+            r: ctx.cfg.models.supplements.get(r) or ctx.cfg.models.registry[r] for r in roles
+        }  # type: ignore[index]
+        missing = [r for r in roles[2:] if not (raw["model"] == r).any()]
+        if (
+            missing
+        ):  # a configured supplement that did not run would turn its classes into false "absent"
+            raise StageError(
+                self.id,
+                f"the GPU result has no boxes from supplementary detectors {missing}: rerun the GPU job",
+            )
         thr = {r: class_thresholds(r, ctx.cfg) for r in roles}
-        size = {r: ctx.cfg.models.registry[r].imgsz for r in roles}  # type: ignore[index]
-        modes = {r: ctx.cfg.models.registry[r].inference for r in roles}  # type: ignore[index]
+        size = {r: entries[r].imgsz for r in roles}
+        modes = {r: entries[r].inference for r in roles}
         det = select_detections(
             raw, thr, size, images[["image_id", "width", "height"]], ctx.corridor.camera, modes
         )
+        det = merge_supplements(det, ctx.cfg, ctx.corridor.imagery)
+        vm = ctx.cfg.models.vehicle_mask
+        vpath = gpu_dir(ctx) / "vehicles_raw.parquet"
+        if vm is not None and vpath.exists():
+            det, n_masked = mask_vehicles(det, pd.read_parquet(vpath), vm)
+            ctx.log.info("%d boxes dropped as lying on vehicles", n_masked)
+        det = det.sort_values(
+            ["image_id", "model", "class_id", "score", "x1"],
+            ascending=[True, True, True, False, True],
+        ).reset_index(drop=True)
+        det["det_id"] = [f"det_{k:07d}" for k in range(len(det))]
         crops_path = gpu_file(ctx, "detections_raw.parquet").with_name("crop_labels_raw.parquet")
         raw_crops = pd.read_parquet(crops_path) if crops_path.exists() else pd.DataFrame()
         crops = attach_crop_labels(det, raw_crops)

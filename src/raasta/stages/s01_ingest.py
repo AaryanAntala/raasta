@@ -7,7 +7,9 @@ blur only) and are never served: S02 writes the blurred copies that the API uses
 
 from __future__ import annotations
 
+import hashlib
 from datetime import date
+from pathlib import Path
 from typing import ClassVar
 
 import geopandas as gpd
@@ -31,12 +33,24 @@ class Ingest(Stage):
     code_modules: ClassVar[tuple[str, ...]] = ("raasta.ingest",)
 
     def extra_cache_key(self, ctx: RunContext) -> str:
-        return fixture_cache_key(("images.parquet", "images_qc.parquet")) if is_fixture(ctx) else ""
+        if is_fixture(ctx):
+            return fixture_cache_key(("images.parquet", "images_qc.parquet"))
+        if ctx.corridor.imagery == "video_gpx":
+            from raasta.video import video_dir
+
+            listing = video_dir(ctx.run_dir.parent.parent, ctx.corridor.id) / "listing.parquet"
+            return (
+                hashlib.sha256(listing.read_bytes()).hexdigest() if listing.exists() else "missing"
+            )
+        return ""
 
     def run(self, ctx: RunContext) -> None:
         if is_fixture(ctx):
             for name in self.outputs:
                 ctx.write(name, read_artefact(name, fixture_dir()))
+            return
+        if ctx.corridor.imagery == "video_gpx":
+            self._video(ctx)
             return
         if ctx.corridor.imagery != "mapillary":
             raise StageError(self.id, f"imagery {ctx.corridor.imagery!r} is not supported yet")
@@ -70,5 +84,38 @@ class Ingest(Stage):
         )
         if not qc["keep"].any():
             raise StageError(self.id, "no usable image along the corridor")
+        ctx.write("images", images)
+        ctx.write("images_qc", qc)
+
+    def _video(self, ctx: RunContext) -> None:
+        """Frames cut from a dashcam video (``raasta video ingest``; ADR-018): already on disk, one every few
+        metres. They go through the same map-matching, binning and pixel checks as Mapillary images."""
+        from raasta.video import video_dir
+
+        folder = video_dir(ctx.run_dir.parent.parent, ctx.corridor.id)
+        if not (folder / "listing.parquet").exists():
+            raise StageError(
+                self.id, f"{folder}/listing.parquet is missing: run `raasta video ingest` first"
+            )
+        listing = pd.read_parquet(folder / "listing.parquet")
+        centreline = ctx.read("centreline")
+        assert isinstance(centreline, gpd.GeoDataFrame)
+        line, crs = centreline_metric(centreline)
+        cands = select_candidates(listing, line, crs, ctx.cfg)
+        frames = folder / "frames"
+
+        def local(ids: list[str]) -> dict[str, Path]:
+            return {i: frames / f"{i}.jpg" for i in ids if (frames / f"{i}.jpg").exists()}
+
+        def sha(image_id: str) -> str:
+            return hashlib.sha256((frames / f"{image_id}.jpg").read_bytes()).hexdigest()
+
+        chosen, kept = choose_frames(cands, local, ctx.cfg)
+        images, qc = build_tables(chosen, kept, sha, ctx.cfg, source="video")
+        counts = pd.Series([r for r in qc["reason"] if r]).value_counts().to_dict()
+        ctx.log.info("%d video frames, %d placed on the road, %d kept; dropped: %s",
+                     len(listing), len(qc), int(qc["keep"].sum()), counts)  # fmt: skip
+        if not qc["keep"].any():
+            raise StageError(self.id, "no usable video frame along the corridor")
         ctx.write("images", images)
         ctx.write("images_qc", qc)

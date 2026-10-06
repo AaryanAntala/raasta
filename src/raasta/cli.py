@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 from dotenv import find_dotenv, load_dotenv
@@ -69,9 +70,9 @@ def run_pipeline(
 ) -> None:
     """Run the pipeline stages for a corridor with content-hash caching."""
     try:
-        cfg = load_config(config_dir)
-        registry = build_registry()
         data = _data_dir(data_dir)
+        cfg = load_config(config_dir, data / "corridors")
+        registry = build_registry()
         wanted = run_id
         if wanted == "latest" or (wanted is None and from_stage is not None):
             wanted = RunManager.latest_run(data, corridor)
@@ -189,10 +190,6 @@ def docs_contracts(
     typer.echo(f"wrote {out}")
 
 
-if __name__ == "__main__":
-    app()
-
-
 corridor_app = typer.Typer(help="Corridor selection.", no_args_is_help=True)
 app.add_typer(corridor_app, name="corridor")
 
@@ -294,6 +291,15 @@ def gpu_bundle(
     kaggle_id: Annotated[
         str | None, typer.Option("--kaggle-id", help="owner/slug for dataset-metadata.json")
     ] = None,
+    urls_csv: Annotated[
+        Path | None,
+        typer.Option(
+            "--urls-csv",
+            exists=True,
+            dir_okay=False,
+            help="image_id,url per frame (video and frame-folder corridors).",
+        ),
+    ] = None,
     data_dir: _DataDirOpt = None,
     config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
 ) -> None:
@@ -302,8 +308,20 @@ def gpu_bundle(
 
     try:
         data = _data_dir(data_dir)
+        import csv
+
+        urls = None
+        if urls_csv is not None:
+            urls = {
+                r["image_id"]: r["url"] for r in csv.DictReader(urls_csv.read_text().splitlines())
+            }
         m = build_bundle(
-            _latest_run_dir(data, corridor), load_config(config_dir), data, out, kaggle_id
+            _latest_run_dir(data, corridor),
+            load_config(config_dir, data / "corridors"),
+            data,
+            out,
+            kaggle_id,
+            urls=urls,
         )
     except (ConfigError, RunError, ValueError) as exc:
         typer.echo(f"error: {exc}", err=True)
@@ -324,7 +342,11 @@ def gpu_import(
     try:
         data = _data_dir(data_dir)
         m = import_result(
-            src, data, corridor, _latest_run_dir(data, corridor), load_config(config_dir)
+            src,
+            data,
+            corridor,
+            _latest_run_dir(data, corridor),
+            load_config(config_dir, data / "corridors"),
         )
     except (ConfigError, RunError, ValueError, FileNotFoundError) as exc:
         typer.echo(f"error: {exc}", err=True)
@@ -398,3 +420,238 @@ def api_pack(
         )  # raw-cache paths stay home
         size = sum(f.stat().st_size for f in dst.rglob("*") if f.is_file()) / 1e6
         typer.echo(f"{cid}: run {run_id}, {size:.0f} MB")
+
+
+# ------------------------------------------------------------------ video corridors (ADR-018)
+video_app = typer.Typer(
+    help="Corridors from a dashcam video and its GPS track.", no_args_is_help=True
+)
+app.add_typer(video_app, name="video")
+
+STEP_LABELS = {
+    "frames": "Cutting frames from the video",
+    "road": "Finding the road in OpenStreetMap",
+    "ingest": "Placing frames on the road and checking them",
+    "privacy": "Blurring people and vehicles",
+    "detect A": "Finding pavement damage",
+    "detect B": "Finding signs and markings",
+    "detect surface": "Finding ravelling and patches",
+    "detect delineator": "Finding delineator posts",
+    "detect barrier": "Finding crash barriers",
+    "vehicles": "Ignoring boxes on vehicles",
+    "signs": "Reading sign types",
+    "analysis": "Rating, forecasting, checking rules and planning works",
+}
+
+
+def _status_writer(path: Path | None) -> tuple[Any, Any]:
+    """``(progress, finish)``: progress(step, fraction) and finish(state, **extra) update a JSON status file."""
+    import json
+    import time
+
+    state: dict[str, Any] = {"state": "running", "steps": {}, "updated": time.time()}
+
+    def write() -> None:
+        if path is not None:
+            tmp = path.with_suffix(".part")
+            tmp.write_text(json.dumps(state))
+            tmp.replace(path)
+
+    def progress(step: str, fraction: float) -> None:
+        state["steps"][step] = {
+            "label": STEP_LABELS.get(step, step),
+            "fraction": round(min(max(fraction, 0.0), 1.0), 3),
+        }
+        state["current"] = step
+        state["updated"] = time.time()
+        write()
+
+    def finish(st: str, **extra: Any) -> None:
+        state.update(state=st, updated=time.time(), **extra)
+        write()
+
+    write()
+    return progress, finish
+
+
+@video_app.command("add")
+def video_add(
+    track: Annotated[
+        Path,
+        typer.Option(
+            "--track",
+            exists=True,
+            dir_okay=False,
+            help="GPS track: GPX, or CSV with time, lat, lon.",
+        ),
+    ],
+    name: Annotated[
+        str, typer.Option("--name", help="Corridor name, e.g. 'SH-12 Hajipur to Muzaffarpur'.")
+    ],
+    video: Annotated[
+        Path | None,
+        typer.Option("--video", exists=True, dir_okay=False, help="Dashcam video file."),
+    ] = None,
+    frames_csv: Annotated[
+        Path | None,
+        typer.Option(
+            "--frames-csv",
+            exists=True,
+            dir_okay=False,
+            help="Instead of a video: CSV of image files and their UTC times (columns file, time).",
+        ),
+    ] = None,
+    credit: Annotated[
+        str | None, typer.Option("--credit", help="Credit line for the imagery (e.g. its licence).")
+    ] = None,
+    gpu_later: Annotated[
+        bool,
+        typer.Option(
+            "--gpu-later",
+            help="Stop after placing and checking the frames; detect with `raasta gpu bundle`.",
+        ),
+    ] = False,
+    corridor_id: Annotated[
+        str | None, typer.Option("--id", help="Corridor id (default: from the name).")
+    ] = None,
+    road_ref: Annotated[
+        str | None,
+        typer.Option(
+            "--ref", help="OSM road reference, e.g. 'NH 48' (default: found from the track)."
+        ),
+    ] = None,
+    hfov: Annotated[
+        float,
+        typer.Option("--hfov", min=30, max=170, help="Camera horizontal field of view, degrees."),
+    ] = 90.0,
+    offset_s: Annotated[
+        float,
+        typer.Option("--offset", help="Seconds to add to the video clock to match the GPS clock."),
+    ] = 0.0,
+    bonnet: Annotated[
+        float,
+        typer.Option(
+            "--bonnet", min=0.0, max=0.4, help="Share of the frame height the car's bonnet covers."
+        ),
+    ] = 0.0,
+    status_file: Annotated[
+        Path | None, typer.Option("--status-file", help="Write progress here as JSON.")
+    ] = None,
+    delete_inputs: Annotated[
+        bool, typer.Option("--delete-inputs", help="Delete the video and track afterwards.")
+    ] = False,
+    data_dir: _DataDirOpt = None,
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Create a corridor from a video and run the whole pipeline on this machine (CPU, ONNX models)."""
+    from raasta.video import VideoError
+    from raasta.video_corridor import create_video_corridor, process_video_corridor
+
+    data = _data_dir(data_dir)
+    progress, finish = _status_writer(status_file)
+    try:
+        cid = create_video_corridor(
+            data, video, track, name=name, corridor_id=corridor_id, road_ref=road_ref, hfov_deg=hfov,
+            offset_s=offset_s, bonnet_frac=bonnet, config_dir=config_dir, progress=progress,
+            frames_index=frames_csv, imagery_credit=credit,
+        )  # fmt: skip
+        run = process_video_corridor(
+            data, cid, config_dir=config_dir, progress=progress, stop_after_ingest=gpu_later
+        )
+    except (VideoError, ConfigError, RunError, StageError, ValueError, OSError) as exc:
+        finish("failed", error=str(exc))
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    except Exception as exc:  # the status file must never be left at "running"
+        finish("failed", error=f"unexpected error: {type(exc).__name__}: {exc}")
+        raise
+    finally:
+        if delete_inputs:
+            for p in (video, track):
+                if p is not None:
+                    p.unlink(missing_ok=True)
+    finish("ingested" if gpu_later else "done", corridor_id=cid, run_id=run)
+    typer.echo(
+        f"corridor {cid} run {run}"
+        + (" (frames checked; next: raasta gpu bundle)" if gpu_later else "")
+    )
+
+
+eval_app = typer.Typer(help="Field evaluation (PLAN §11).", no_args_is_help=True)
+app.add_typer(eval_app, name="eval")
+
+
+@eval_app.command("sample")
+def eval_sample(
+    corridor: Annotated[str, typer.Option(help="Corridor id.")],
+    out: Annotated[Path, typer.Option(help="Folder for contact sheets and audit.csv.")],
+    per_class: Annotated[int, typer.Option(help="Detections drawn per class.")] = 16,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+    data_dir: Annotated[Path | None, typer.Option(help="Data folder.")] = None,
+) -> None:
+    """Draw a random sample of the latest run's detections and write contact sheets to judge them by eye."""
+    from raasta.eval.audit import sample
+
+    csv = sample(_latest_run_dir(_data_dir(data_dir), corridor), out, per_class, seed)
+    typer.echo(f"wrote {csv}; fill the verdict column with tp, fp or unsure")
+
+
+@eval_app.command("audit")
+def eval_audit(
+    corridor: Annotated[str, typer.Option(help="Corridor id.")],
+    csv: Annotated[Path, typer.Option(help="The filled audit.csv.")],
+    reviewer: Annotated[
+        str, typer.Option(help="Who judged the crops (a person, or the AI model used).")
+    ],
+    metrics_dir: Annotated[Path, typer.Option(help="Where field_audit.json goes.")] = Path(
+        "metrics"
+    ),
+    data_dir: Annotated[Path | None, typer.Option(help="Data folder.")] = None,
+) -> None:
+    """Per-class precision with 95 % intervals from a filled audit.csv, written to metrics/field_audit.json."""
+    from raasta.eval.audit import summarise, write_summary
+
+    run_id = _latest_run_dir(_data_dir(data_dir), corridor).name
+    summary = summarise(csv, corridor=corridor, run_id=run_id, reviewer=reviewer)
+    path = write_summary(summary, metrics_dir)
+    for cls, v in summary["per_class"].items():
+        typer.echo(f"{cls:24s} n={v['n']:3d}  precision={v['precision']}  ci95={v['ci95']}")
+    typer.echo(f"wrote {path}")
+
+
+@eval_app.command("frames")
+def eval_frames(
+    corridor: Annotated[str, typer.Option(help="Corridor id.")],
+    out: Annotated[Path, typer.Option(help="Folder for the frame sheets and frames.csv.")],
+    n: Annotated[int, typer.Option(help="Random frames to draw.")] = 16,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+    data_dir: Annotated[Path | None, typer.Option(help="Data folder.")] = None,
+) -> None:
+    """Random frames with pavement boxes drawn, to judge by eye whether visible distress was found."""
+    from raasta.eval.audit import frame_sample
+
+    csv = frame_sample(_latest_run_dir(_data_dir(data_dir), corridor), out, n, seed)
+    typer.echo(f"wrote {csv}; verdicts: ok, partial, missed, clean, fp_only, unsure")
+
+
+@eval_app.command("recall")
+def eval_recall(
+    corridor: Annotated[str, typer.Option(help="Corridor id.")],
+    csv: Annotated[Path, typer.Option(help="The filled frames.csv.")],
+    reviewer: Annotated[str, typer.Option(help="Who judged the frames.")],
+    metrics_dir: Annotated[Path, typer.Option(help="Where field_recall.json goes.")] = Path(
+        "metrics"
+    ),
+    data_dir: Annotated[Path | None, typer.Option(help="Data folder.")] = None,
+) -> None:
+    """Frame-level recall from a filled frames.csv, written to metrics/field_recall.json."""
+    from raasta.eval.audit import frame_summary, write_frame_summary
+
+    run_id = _latest_run_dir(_data_dir(data_dir), corridor).name
+    summary = frame_summary(csv, corridor=corridor, run_id=run_id, reviewer=reviewer)
+    typer.echo(json.dumps(summary, indent=2))
+    typer.echo(f"wrote {write_frame_summary(summary, metrics_dir)}")
+
+
+if __name__ == "__main__":
+    app()

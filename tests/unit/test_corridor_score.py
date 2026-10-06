@@ -273,6 +273,15 @@ def test_a_candidate_without_a_route_does_not_stop_the_others(
     bad = Candidate(
         id="bad", name="Bad", ref="NH 1", start_lonlat=(70.0, 10.0), end_lonlat=(70.1, 10.1)
     )
+    # an empty Overpass answer for it is cached, so the test never reaches the network (it hung when Overpass was slow)
+    from raasta.core.config import OsmRef
+    from raasta.sources.osm import build_query, query_key
+
+    q = build_query(
+        OsmRef(ref=bad.ref, start_lonlat=bad.start_lonlat, end_lonlat=bad.end_lonlat), cfg
+    )
+    cache.mkdir(parents=True, exist_ok=True)
+    (cache / f"overpass_{query_key(q)}.json").write_text('{"elements": []}')
     crs = geo.metric_crs(77.0, LAT)
     src = FakeSource(images_at(crs, list(np.arange(0.0, 1000.0, 10.0))))
     scores = score_all([bad, candidate()], cfg, src, cache)

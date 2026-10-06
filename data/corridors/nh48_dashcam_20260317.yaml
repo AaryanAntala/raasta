@@ -1,0 +1,28 @@
+# Created from an uploaded video (nh48_dashcam_2026-03-17.mp4, 8.16 km, 863 frames). Camera geometry is estimated, not measured.
+id: nh48_dashcam_20260317
+name: NH-48 Gurugram dashcam drive, 17 Mar 2026
+imagery: video_gpx
+road_category: highway
+highway_class: trunk
+direction: forward
+buffer_m: 30
+osm:
+  ref: NH48
+  start_lonlat:
+  - 77.017179
+  - 28.443821
+  end_lonlat:
+  - 76.991858
+  - 28.408247
+as_of_date: '2026-03-17'
+camera:
+  frame_size:
+  - 1920
+  - 994
+  horizon_row: 712.8
+  horizon_sd_px: 40.0
+  bonnet: []
+  source: horizon estimated from the video frames (camera.py; reads 20-50 px low on
+    NH-48); bonnet as stated at upload
+min_views_distress: 1
+imagery_credit: "Imagery © ThirdEye Labs, Indian Road Driving Dataset (CC BY 4.0), keyframes re-encoded as video with their GPS"

@@ -110,6 +110,8 @@ class OsmCfg(_Strict):
     level_crossing_snap_m: float = Field(gt=0)
     junction_merge_m: float = Field(ge=0)
     skip_junction_highways: list[str]
+    #: OSM classes of a non-link arm that make an at-grade junction needing a warning sign (ADR-017)
+    signed_junction_highways: list[str]
     skip_service_types: list[str]
     highway_class_map: dict[str, str]
     lane_width_m: Sourced[float]
@@ -277,16 +279,63 @@ class ModelEntry(_Strict):
     max_det: int = Field(default=300, gt=0)
     batch: int = Field(default=16, gt=0)
     half: bool = True  # fp16 when a GPU is present
+    #: ONNX export of the same weights, for CPU inference (uploaded videos; ADR-018)
+    onnx_weights: str | None = None
+    onnx_sha256: str | None = None
+
+
+class SupplementEntry(ModelEntry):
+    """A detector for a few classes of Model A or B, trained on a dataset that labels exactly those (ADR-017).
+    Its boxes are reported as the parent model's and replace the parent's own boxes of those classes."""
+
+    adds_to: Literal["A", "B"]
+    classes: list[str] = Field(min_length=1)
+    # imagery kinds this detector is not used on (its boxes dropped, its classes not assessable there), set where
+    # a field audit showed it failing on that kind of camera
+    skip_imagery: list[str] = Field(default_factory=list)
+
+    def off_classes(self, imagery: str | None) -> set[str]:
+        """Classes this supplement does not report for the imagery kind."""
+        return set(self.classes) if imagery in self.skip_imagery else set(self.untrained_classes)
+
+
+class VehicleMask(_Strict):
+    """A COCO detector whose vehicle boxes remove damage and sign boxes lying on vehicles (ADR-017)."""
+
+    backend: Literal["ultralytics", "onnx"] = "ultralytics"
+    weights: str | None = None
+    sha256: str | None = None
+    onnx_weights: str | None = None
+    onnx_sha256: str | None = None
+    licence_tier: LicenceTier
+    imgsz: int = Field(default=960, gt=0)
+    classes: list[str] = Field(min_length=1)  # COCO class names that count as vehicles
+    conf: float = Field(default=0.4, ge=0, le=1)
+    #: share of a detection box's area inside one vehicle box from which the detection is dropped
+    min_inside: float = Field(default=0.6, gt=0, le=1)
+    roles: list[Literal["A", "B"]] = ["A", "B"]
 
 
 class ModelsConfig(_Strict):
     registry: dict[Literal["A", "B", "C", "D", "E"], ModelEntry]
+    supplements: dict[str, SupplementEntry] = Field(default_factory=dict)
+    vehicle_mask: VehicleMask | None = None
     blur: Mapping[str, Any]
 
     @model_validator(mode="after")
     def _all_roles(self) -> ModelsConfig:
         if set(self.registry) != {"A", "B", "C", "D", "E"}:
             raise ValueError("models.registry must define roles A, B, C, D and E")
+        if set(self.supplements) & set(self.registry):
+            raise ValueError("a supplement cannot be named like a registry role")
+        covered: dict[str, str] = {}
+        for name, sup in self.supplements.items():
+            if sup.task != "detect":
+                raise ValueError(f"supplement {name} must be a detector")
+            for c in sup.classes:
+                if c in covered:
+                    raise ValueError(f"class {c} is covered by supplements {covered[c]} and {name}")
+                covered[c] = name
         return self
 
 
@@ -639,6 +688,8 @@ class Corridor(_Strict):
     #: frames a distress object (crack, pothole) must appear in to become an observation; assets are exempt because
     #: signs are placed by apparent size and two views of one sign can fall further apart than the merge distance
     min_views_distress: int = Field(default=1, ge=1)
+    #: credit line for imagery that is not Mapillary's (licences such as CC BY require it), shown with the corridor
+    imagery_credit: str | None = None
 
 
 # --------------------------------------------------------------------------------------------
@@ -683,6 +734,13 @@ class Config(_Strict):
         for rule, key in self.safety.cmf_key.items():
             if key not in self.safety.cmf:
                 raise ValueError(f"safety.cmf_key {rule} references unknown CMF {key}")
+        parents = {"A": self.taxonomy.model_a.classes, "B": self.taxonomy.model_b.classes}
+        for name, sup in self.models.supplements.items():
+            unknown = set(sup.classes) - set(parents[sup.adds_to])
+            if unknown:
+                raise ValueError(
+                    f"supplement {name} has classes {sorted(unknown)} that Model {sup.adds_to} does not have"
+                )
         for cid, cor in self.corridors.items():
             if cid != cor.id:
                 raise ValueError(f"corridor file name {cid} does not match id {cor.id}")
@@ -782,8 +840,11 @@ def _read_yaml(path: Path) -> Any:
         raise ConfigError(f"invalid YAML in {path}: {exc}") from exc
 
 
-def load_config(config_dir: Path | None = None) -> Config:
-    """Load and validate every config file under ``config_dir`` (default: ``configs/``)."""
+def load_config(config_dir: Path | None = None, extra_corridor_dir: Path | None = None) -> Config:
+    """Load and validate every config file under ``config_dir`` (default: ``configs/``).
+
+    ``extra_corridor_dir``: corridors created at run time (uploaded videos, ``<data dir>/corridors``; ADR-018).
+    They may not reuse the id of a configured corridor."""
     root = config_dir or default_config_dir()
     if not root.is_dir():
         raise ConfigError(f"config directory not found: {root}")
@@ -809,6 +870,13 @@ def load_config(config_dir: Path | None = None) -> Config:
         if f.stem == "candidates":
             continue  # scoring candidates (task B3) are not runnable corridors
         corridors[f.stem] = _read_yaml(f)
+    if extra_corridor_dir is not None and extra_corridor_dir.is_dir():
+        for f in sorted(extra_corridor_dir.glob("*.yaml")):
+            if f.stem in corridors:
+                raise ConfigError(
+                    f"corridor {f.stem} in {extra_corridor_dir} clashes with a configured corridor"
+                )
+            corridors[f.stem] = _read_yaml(f)
 
     raw = {
         "pipeline": section("pipeline"),

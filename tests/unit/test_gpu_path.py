@@ -21,7 +21,11 @@ from raasta.stages.s03_detect import bonnet_limit, select_detections
 
 @pytest.fixture(scope="module")
 def cfg() -> Config:
-    return load_config(default_config_dir())
+    """The project config without the vehicle mask (its COCO weights are not part of these tests' bundles)."""
+    c = load_config(default_config_dir())
+    return c.model_copy(
+        update={"models": c.models.model_copy(update={"vehicle_mask": None, "supplements": {}})}
+    )
 
 
 def jpg_bytes(value: int, w: int = 64, h: int = 48) -> bytes:
@@ -96,7 +100,7 @@ def test_run_job_writes_small_results(
     monkeypatch.setattr(
         batch_job,
         "load_detector",
-        lambda role, c, w: FakeDet(role, registry.expected_classes(role, cfg)),
+        lambda role, c, w, **kw: FakeDet(role, registry.expected_classes(role, cfg)),
     )
     privacy = lambda img: [("face", 0.9, (1.0, 1.0, 20.0, 20.0))]  # noqa: E731
     m = run_job(
@@ -339,9 +343,9 @@ def test_run_job_band_and_classifier(
     monkeypatch.setattr(
         batch_job,
         "load_detector",
-        lambda role, c, w: FakeBandDet(role, registry.expected_classes(role, cfg)),
+        lambda role, c, w, **kw: FakeBandDet(role, registry.expected_classes(role, cfg)),
     )
-    monkeypatch.setattr(batch_job, "load_classifier", lambda role, c, w: FakeClf())
+    monkeypatch.setattr(batch_job, "load_classifier", lambda role, c, w, **kw: FakeClf())
     m = run_job(
         bundle,
         cfg,
