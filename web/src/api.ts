@@ -15,6 +15,7 @@ export interface Corridor {
   lanes: number | null;
   carriageway_width_m: number;
   as_of_date: string | null;
+  lighting?: "day" | "night";
   geometry?: LineString;
   segments: { total: number; assessable: number; bands: Partial<Record<Band, number>> };
   findings: Record<string, number>;
@@ -194,6 +195,11 @@ export interface Changes {
   note: string;
 }
 
+export interface NightPass {
+  night_frames: number; sign_boxes: number; measured: number; contrast_ratio_p10_p25_p50_p75_p90: number[];
+  share_saturated_faces: number | null; note: string;
+}
+
 export interface PlanChoice { budget_inr: number; lambda_safety: number; scenario: "standard" | "pre_monsoon" }
 
 export interface UploadConfig { allowed: boolean; max_video_mb: number; video_types: string[]; track_types: string[] }
@@ -261,7 +267,7 @@ export const api = {
   auditLog: () => call<{ entries: AuditEntry[]; verification?: { valid: boolean; first_bad_seq: number | null; n: number } }>(
     "/audit-log?verify=true"),
   resetDemo: () => call<{ reset: boolean }>("/reset-demo", { method: "POST" }),
-  evalSummary: () => call<{ note: string; models: Record<string, { note?: string; runs: Record<string, unknown> }>; field?: Record<string, FieldAudit> }>("/eval/summary"),
+  evalSummary: () => call<{ note: string; models: Record<string, { note?: string; runs: Record<string, unknown> }>; field?: Record<string, FieldAudit>; night?: Record<string, NightPass> }>("/eval/summary"),
   uploadConfig: () => call<UploadConfig>("/uploads/config"),
   uploads: () => call<UploadStatus[]>("/uploads"),
   upload: (id: string) => call<UploadStatus>(`/uploads/${encodeURIComponent(id)}`),

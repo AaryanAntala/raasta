@@ -284,6 +284,7 @@ class FileRepo:
             "id": self.corridor_id, "name": self.corridor_cfg.name, "run_id": self.run_id,
             "length_km": float(c["length_m"]) / 1000.0, "highway_class": c["highway_class"], "lanes": c["lanes"],
             "carriageway_width_m": c["carriageway_width_m"], "as_of_date": self.corridor_cfg.as_of_date,
+            "lighting": self.corridor_cfg.lighting,
             "geometry": mapping(self._centreline.geometry.iloc[0]),
             "segments": {"total": len(d), "assessable": int(self._segments["assessable"].sum()),
                          "bands": {str(k): int(v) for k, v in rated["band"].value_counts().items()}},

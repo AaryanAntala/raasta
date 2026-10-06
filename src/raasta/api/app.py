@@ -245,6 +245,11 @@ def create_app(
                     if r
                 },
             }
+        night = (metrics_dir or Path("metrics")) / "night_pass.json"
+        if (
+            night.exists()
+        ):  # relative sign brightness on the night drive, not a retroreflectivity measurement
+            out["night"] = json.loads(night.read_text())
         field = (metrics_dir or Path("metrics")) / "field_audit.json"
         if field.exists():  # field precision per corridor, kept apart from the public numbers
             out["field"] = json.loads(field.read_text())

@@ -37,6 +37,13 @@ export default function CorridorView({ corridor, segmentId, onSegment }: {
           {corridor.length_km.toFixed(1)} km · {total} stretches of 100 m · {corridor.highway_class}
         </p>
 
+        {corridor.lighting === "night" && (
+          <p className="notice small">
+            <strong>Night survey.</strong> Headlights show lit signs, not cracks, barriers or faded lines, so only signs are
+            assessed here and every stretch is shown as not rated. Sign brightness is a relative measure from one camera and
+            is not a retroreflectivity reading.
+          </p>
+        )}
         <section className="block">
           <h2>Pavement condition</h2>
           <p className="muted small">IRC:82-2015 rating, 1 (worst) to 3 (best)</p>

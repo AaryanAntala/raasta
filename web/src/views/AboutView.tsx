@@ -71,6 +71,17 @@ export default function AboutView({ corridor }: { corridor: Corridor }) {
           ))}
         </section>
       )}
+      {ev?.night && Object.entries(ev.night).map(([cid, n]) => (
+        <section key={cid}>
+          <h2>Night pass: {cid.replace(/_/g, " ")}</h2>
+          <p className="small">
+            {n.night_frames} night frames, {n.sign_boxes} sign boxes, {n.measured} large enough to measure. The face of a sign
+            is typically {n.contrast_ratio_p10_p25_p50_p75_p90[2]} times as bright as the scene around it (middle half of signs:{" "}
+            {n.contrast_ratio_p10_p25_p50_p75_p90[1]} to {n.contrast_ratio_p10_p25_p50_p75_p90[3]}).
+          </p>
+          <p className="muted small">{n.note}</p>
+        </section>
+      ))}
       <section>
         <h2>Detector evaluation (public datasets)</h2>
         {!ev ? <p className="muted">No evaluation summary.</p> : (

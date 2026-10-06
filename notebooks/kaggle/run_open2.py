@@ -1,7 +1,7 @@
 """Kaggle script: two more supplementary detectors (ADR-021). Set WHICH to "patch", "barrier" or "wear".
 
-- patch: SVRDD (Zenodo 10100129, CC BY 4.0), Baidu street-view images of Beijing roads with patch boxes (class ids 0
-  and 1 are longitudinal and transverse patches). Trained on the patch class only; every other damage label is dropped,
+- patch: SVRDD (Zenodo 10100129, CC BY 4.0), Baidu street-view images of Beijing roads with patch boxes (class ids 5
+  and 6 are longitudinal and transverse patches (0 and 1 are cracks; 4 is manhole covers)). Trained on the patch class only; every other damage label is dropped,
   so cracks and potholes next to a patch are hard negatives. Held-out districts: Fengtai (val), Dongcheng (test).
 - barrier: crash barriers (guard rail, concrete block, median barrier) and drain inlets (catch basins) from Mapillary's
   own segmentation of Indian highway images (`raasta data mapillary-distill`), attached as the private dataset
@@ -63,7 +63,7 @@ def svrdd() -> Path:
             boxes = []
             for ln in (lab.read_text().splitlines() if lab.exists() else []):
                 p = ln.split()
-                if len(p) == 5 and int(p[0]) in (0, 1):  # longitudinal and transverse patch
+                if len(p) == 5 and int(p[0]) in (5, 6):  # longitudinal and transverse patch (ids checked by eye, ADR-022)  # longitudinal and transverse patch
                     cx, cy, bw, bh = (float(v) for v in p[1:])
                     boxes.append(Box("patch", (cx - bw / 2) * w, (cy - bh / 2) * h, (cx + bw / 2) * w, (cy + bh / 2) * h))
             recs.append(ImageRecord(f"{district.name}_{img.stem}", img, w, h, district.name, district.name, boxes, split))
