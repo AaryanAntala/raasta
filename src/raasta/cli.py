@@ -40,11 +40,16 @@ def version() -> None:
 
 
 def _data_dir(opt: Path | None) -> Path:
-    return opt if opt is not None else Path(os.environ.get("RAASTA_DATA_DIR", "data"))
+    from raasta.core.paths import data_dir
+
+    return data_dir(opt)
 
 
 _DataDirOpt = Annotated[
-    Path | None, typer.Option("--data-dir", help="Data directory (default: ./data).")
+    Path | None,
+    typer.Option(
+        "--data-dir", help="Data directory (default: the nearest ./data holding weights or runs)."
+    ),
 ]
 _CorridorOpt = Annotated[str, typer.Option("--corridor", help="Corridor id (configs/corridors/).")]
 

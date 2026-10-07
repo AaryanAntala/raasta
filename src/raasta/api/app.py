@@ -463,12 +463,14 @@ def app_from_env() -> FastAPI:
 
     origins = [o for o in os.environ.get("RAASTA_CORS_ORIGINS", "").split(",") if o]
     corridors = [c for c in os.environ.get("RAASTA_CORRIDORS", "").split(",") if c] or None
-    data = Path(os.environ.get("RAASTA_DATA_DIR", "data"))
+    from raasta.core.paths import data_dir, metrics_dir
+
+    data = data_dir()
     return create_app(
         data,
         load_config(None, data / "corridors"),
         corridors,
-        metrics_dir=Path(os.environ.get("RAASTA_METRICS_DIR", "metrics")),
+        metrics_dir=metrics_dir(),
         cors_origins=origins or None,
         hosted=os.environ.get("RAASTA_ENV") == "hosted",
         allow_uploads=uploads_allowed(os.environ),
