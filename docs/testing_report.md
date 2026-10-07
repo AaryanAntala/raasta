@@ -24,7 +24,8 @@ Status as of 5 October 2026. Every number below can be regenerated from the repo
 
 | Model | Data (licence) | Per-class AP50 on the test split |
 |---|---|---|
-| A v2 (pavement) | RDD2022, all street-level countries (CC BY 4.0) | pothole 0.51, alligator 0.67, longitudinal 0.48, transverse 0.21 (India test split) |
+| A v3 (pavement, **in use**) | RDD2022 street-level countries plus SVRDD (both CC BY 4.0) | pothole 0.49, alligator 0.65, longitudinal 0.45, transverse 0.31 (India test split); patch 0.62 on SVRDD's held-out district (patch is not used, see ADR-022) |
+| A v2 (previous) | RDD2022, all street-level countries (CC BY 4.0) | pothole 0.51, alligator 0.67, longitudinal 0.48, transverse 0.21 (India test split) |
 | B (signs, faded markings) | MTSD + RDD2022 (`poc` tier) | faded marking 0.58 |
 | Delineator supplement | AHRV, Austrian motorway roadworks (CC BY 4.0) | 0.85 |
 | Surface supplement | Attain (CC BY 4.0) | patch 0.52, ravelling 0.07: **both switched off** after the field check (patch 0 of 8 right on NH-48) |
@@ -117,9 +118,12 @@ weather needs more labelled frames than we have.
 
 | Corridor | Length | Stretches rated | Bands | Findings to review |
 |---|---|---|---|---|
-| NH-48 Delhi–Manesar (Mapillary, Aug 2025) | 24.9 km | 147 of 249 | 146 Good, 1 Fair | 18 missing signs (4 critical) |
-| NH-48 dashcam (17 Mar 2026) | 4.7 km | 40 of 47 | 40 Good | 0 |
-| NH-352 Rohtak dashcam (11 Mar 2026) | 30.2 km | 303 of 303 | 301 Good, 2 Fair | 39 missing (6 critical), 11 faded markings |
+| NH-48 Delhi–Manesar (Mapillary, Aug 2025) | 24.9 km | 147 of 249 | 145 Good, 2 Fair | 23 missing signs or barriers (4 critical) |
+| NH-48 dashcam (17 Mar 2026) | 4.7 km | 40 of 47 | 40 Good | 2 advisory |
+| NH-352 Rohtak dashcam (11 Mar 2026) | 30.2 km | 303 of 303 | 298 Good, 5 Fair | 46 missing (6 critical), 11 faded markings |
+| NH-48 night drive (17 Mar 2026, 20:30) | 5.3 km | not rated (night: signs only) | – | 2 sign findings |
+
+Model A v3 field audit on NH-352 (AI-assisted): alligator cracks 10 clearly right, 6 doubtful, none clearly wrong; transverse cracks 9 right, 3 wrong, 4 doubtful (concrete slab joints and lane edges are the errors). Barrier v2: NH-352 16 of 16 right, NH-48 dashcam 15 of 16.
 
 The sign-off flow was exercised in a browser on NH-352:
 1. The 6 critical findings were decided.

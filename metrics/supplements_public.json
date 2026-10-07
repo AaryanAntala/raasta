@@ -81,6 +81,24 @@
           }
         }
       }
+    },
+    "barrier_v2_vistas_mapillary": {
+      "val": {
+        "per_class": {
+          "crash_barrier": {
+            "precision": 0.7429201627552265,
+            "recall": 0.41944847605224966,
+            "ap50": 0.46573284495429923
+          },
+          "drain": {
+            "precision": 0.5052659824530387,
+            "recall": 0.4838709677419355,
+            "ap50": 0.46903862695985116
+          }
+        }
+      },
+      "test": null,
+      "note": "Vistas guard rails and catch basins plus the Mapillary-distilled labels; validation = Vistas validation half plus held-out Mapillary areas. Drain is not used."
     }
   }
 }

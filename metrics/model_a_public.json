@@ -1,6 +1,6 @@
 {
   "model": "A",
-  "note": "Public-benchmark numbers only (RDD2022 India, our hash split, 640 px). Field numbers on the held-out NH-48 stretch are reported separately once labels exist. Test set: 352 images, 696 boxes; differences of a few points between runs are within noise. Model A v2 (all RDD2022 street-level countries) replaced v1 on 2026-10-05: India test AP50 0.47 against 0.42.",
+  "note": "Public-benchmark numbers only (RDD2022 India, our hash split, 640 px). Field numbers on the held-out NH-48 stretch are reported separately once labels exist. Test set: 352 images, 696 boxes; differences of a few points between runs are within noise. Model A v2 (all RDD2022 street-level countries) replaced v1 on 2026-10-05: India test AP50 0.47 against 0.42. Model A v3 (adds SVRDD) replaced v2 on 2026-10-07: India test AP50 transverse 0.31 against 0.21, pothole 0.49 against 0.51, alligator 0.65 against 0.67, longitudinal 0.45 against 0.48.",
   "dataset": "1c209b24ab2949f4a525d4f6e8e5e4b521bfc82cc51a8b27e31a5620311e3d25",
   "runs": {
     "model_a_coco_init": {
@@ -290,6 +290,131 @@
         }
       },
       "note": "Trained on RDD2022 street-level countries (India, Japan, Czech, Norway, United States, China motorbike; CC BY 4.0). 'test' is the India test split, identical to v1's, so the two compare like for like."
+    },
+    "model_a_v3_rdd_svrdd": {
+      "test": {
+        "overall": {
+          "precision": 0.6218600135038166,
+          "recall": 0.4417382817400817,
+          "ap50": 0.4770577544517375,
+          "ap50_95": 0.20627516981804767
+        },
+        "per_class": {
+          "pothole": {
+            "precision": 0.6093121280444762,
+            "recall": 0.4780058651026393,
+            "ap50": 0.49234054745928996,
+            "ap50_95": 0.16734114274107365
+          },
+          "alligator_crack": {
+            "precision": 0.6317794534762041,
+            "recall": 0.5989583333333334,
+            "ap50": 0.6510317146580791,
+            "ap50_95": 0.3053458491261102
+          },
+          "longitudinal_crack": {
+            "precision": 0.5866605345153185,
+            "recall": 0.41025641025641024,
+            "ap50": 0.45248748197684363,
+            "ap50_95": 0.20364878225595523
+          },
+          "transverse_crack": {
+            "precision": 0.6596879379792676,
+            "recall": 0.27973251826794365,
+            "ap50": 0.3123712737127372,
+            "ap50_95": 0.14876490514905152
+          },
+          "ravelling": null,
+          "patch": null,
+          "edge_break": null
+        }
+      },
+      "val": {
+        "overall": {
+          "precision": 0.6792356485371214,
+          "recall": 0.5837608329032997,
+          "ap50": 0.6349098030581881,
+          "ap50_95": 0.35124080847489014
+        },
+        "per_class": {
+          "pothole": {
+            "precision": 0.7031389274825215,
+            "recall": 0.3876582278481013,
+            "ap50": 0.4724187865835634,
+            "ap50_95": 0.2042555750247444
+          },
+          "alligator_crack": {
+            "precision": 0.7318572687543766,
+            "recall": 0.6962799576635424,
+            "ap50": 0.7578677580384839,
+            "ap50_95": 0.40784625593327906
+          },
+          "longitudinal_crack": {
+            "precision": 0.6154085645814912,
+            "recall": 0.5419126328217237,
+            "ap50": 0.5753742815529675,
+            "ap50_95": 0.3311474094269555
+          },
+          "transverse_crack": {
+            "precision": 0.6325572580568583,
+            "recall": 0.609183128670582,
+            "ap50": 0.6339162438400121,
+            "ap50_95": 0.35058792774581937
+          },
+          "ravelling": null,
+          "patch": {
+            "precision": 0.7132162238103589,
+            "recall": 0.6837702175125489,
+            "ap50": 0.7349719452759134,
+            "ap50_95": 0.4623668742436524
+          },
+          "edge_break": null
+        }
+      },
+      "all_country_test": {
+        "overall": {
+          "precision": 0.6557062232864098,
+          "recall": 0.5682702004412373,
+          "ap50": 0.6090113489329642,
+          "ap50_95": 0.31511213056785403
+        },
+        "per_class": {
+          "pothole": {
+            "precision": 0.6568300613626991,
+            "recall": 0.45454545454545453,
+            "ap50": 0.5222770272670426,
+            "ap50_95": 0.21223890006156076
+          },
+          "alligator_crack": {
+            "precision": 0.6850049950335165,
+            "recall": 0.6340271000815921,
+            "ap50": 0.6877530476018967,
+            "ap50_95": 0.3645415573461396
+          },
+          "longitudinal_crack": {
+            "precision": 0.6569139105316197,
+            "recall": 0.5877364706754095,
+            "ap50": 0.6216991392207014,
+            "ap50_95": 0.3461580049780659
+          },
+          "transverse_crack": {
+            "precision": 0.6316574333180751,
+            "recall": 0.5675316034597472,
+            "ap50": 0.5918200980656864,
+            "ap50_95": 0.28052630756176244
+          },
+          "ravelling": null,
+          "patch": {
+            "precision": 0.6481247161861384,
+            "recall": 0.5975103734439834,
+            "ap50": 0.6215074325094939,
+            "ap50_95": 0.37209588289174145
+          },
+          "edge_break": null
+        }
+      },
+      "weights_sha256": "0b5f5998d46e9f41edc4d223d7c3a899696df84ac1a586c3020a53ff7ef819b4",
+      "note": "Model A v3: RDD2022 street-level countries plus SVRDD (Zenodo 10100129, CC BY 4.0; patch = classes 5 and 6). 'test' is the India test split, identical to v1 and v2; 'all_country_test' is the pooled test split of all countries and SVRDD's Dongcheng district (includes patch)."
     }
   }
 }

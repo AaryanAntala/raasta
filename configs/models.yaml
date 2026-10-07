@@ -5,18 +5,21 @@ registry:
     task: detect
     backend: ultralytics
     # v2 (ADR-017): RDD2022 street-level countries (CC BY 4.0), India test AP50 0.47 against v1's 0.42 (same split)
-    weights: model_a_v2/model_a_v2.pt   # under data/weights/; never committed
-    sha256: 5a6762d498ae6b4bf31c7e0b9e45d9c2556178fe0603093dbddbb34670102fd3
+    weights: model_a_v3/model_a_v3.pt   # under data/weights/; never committed
+    sha256: 0b5f5998d46e9f41edc4d223d7c3a899696df84ac1a586c3020a53ff7ef819b4
     default_conf: 0.25
     # Raised from 0.25 where the NH-48 field audits (metrics/field_audit.json, Mapillary and dashcam runs) showed
     # wrong boxes scoring lower than right ones; NH-352 is kept out of tuning as the held-out check.
     class_conf: {alligator_crack: 0.30, transverse_crack: 0.30}
     recall_target: {pothole: 0.85}
     licence_tier: poc
-    untrained_classes: [ravelling, patch, edge_break]   # no labels yet: their IRC:82 parameters are not assessed
+    # Model A v3 (RDD2022 + SVRDD, ADR-022) also learned patches (AP50 0.62 on SVRDD's held-out district), but NH-352 gave only
+    # 2 boxes (both plausible repair strips): too few to trust, so patching stays not assessed. Ravelling and edge break
+    # failed the field audit.
+    untrained_classes: [ravelling, patch, edge_break]
     imgsz: 640   # trained at 640; field fine-tuning will move this (PLAN §9.3)
-    onnx_weights: model_a_v2/model_a_v2.onnx
-    onnx_sha256: 055c1311ec2b9f7c4d34660e7c08a9663e8e5f87df19a5af50a298425b296d5c
+    onnx_weights: model_a_v3/model_a_v3.onnx
+    onnx_sha256: 09da4508f0ac3c1d41aa28c1695566cdf5c6147a4cdd66dc2bf9d08afda330a6
   B:
     task: detect
     backend: ultralytics
@@ -97,10 +100,10 @@ supplements:
     model_classes: [crash_barrier, drain]   # "drain" (75 training boxes) is too weak to use and is dropped
     task: detect
     backend: ultralytics
-    weights: supplements/supp_barrier_v1.pt
-    sha256: 7cdd532f654409ce5f2738be4a4769b235a2af128b84cc1a8d6f40c4a736f05e
-    onnx_weights: supplements/supp_barrier_v1.onnx
-    onnx_sha256: 6e1d7795a822a553bf57009a2ead42e9c1196b079274e5840f17d192231498ba
+    weights: supplements/barrier_v2.pt
+    sha256: 97467c23abe49d4683aa87a3e614dfa340dc32525860bbf76ba113580386c89a
+    onnx_weights: supplements/barrier_v2.onnx
+    onnx_sha256: 9c9e13c8d4589c4a45b23c4f3fcad581d48a8a689c8d1e5b89eb0aade95e6bb3
     default_conf: 0.25
     licence_tier: poc   # Mapillary imagery and detections are CC BY-SA 4.0
     imgsz: 960

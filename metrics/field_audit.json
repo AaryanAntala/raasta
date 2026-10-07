@@ -2,7 +2,7 @@
   "nh48_dashcam_20260317": {
     "corridor": "nh48_dashcam_20260317",
     "run_id": "20261005T072058Z-0a7169ed",
-    "reviewer": "AI-assisted (Claude), not independent",
+    "reviewer": "AI-assisted (Claude), not independent; barrier v2",
     "kind": "field precision audit",
     "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
     "per_class": {
@@ -61,22 +61,22 @@
       "crash_barrier": {
         "n": 16,
         "tp": 15,
-        "fp": 0,
-        "unsure": 1,
-        "precision": 1.0,
+        "fp": 1,
+        "unsure": 0,
+        "precision": 0.938,
         "ci95": [
-          0.796,
-          1.0
+          0.717,
+          0.989
         ]
       }
     },
     "pooled": {
       "tp": 44,
-      "fp": 19,
-      "precision": 0.698,
+      "fp": 20,
+      "precision": 0.688,
       "ci95": [
-        0.576,
-        0.798
+        0.566,
+        0.788
       ]
     }
   },
@@ -167,19 +167,19 @@
   "nh352_rohtak_20260311": {
     "corridor": "nh352_rohtak_20260311",
     "run_id": "20261005T111102Z-a02766ba",
-    "reviewer": "AI-assisted (Claude), not independent",
+    "reviewer": "AI-assisted (Claude), not independent; Model A v3",
     "kind": "field precision audit",
     "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
     "per_class": {
       "alligator_crack": {
         "n": 16,
-        "tp": 12,
-        "fp": 1,
-        "unsure": 3,
-        "precision": 0.923,
+        "tp": 11,
+        "fp": 0,
+        "unsure": 5,
+        "precision": 1.0,
         "ci95": [
-          0.667,
-          0.986
+          0.741,
+          1.0
         ]
       },
       "delineator": {
@@ -238,14 +238,14 @@
         ]
       },
       "transverse_crack": {
-        "n": 9,
-        "tp": 5,
-        "fp": 1,
-        "unsure": 3,
-        "precision": 0.833,
+        "n": 16,
+        "tp": 9,
+        "fp": 3,
+        "unsure": 4,
+        "precision": 0.75,
         "ci95": [
-          0.436,
-          0.97
+          0.468,
+          0.911
         ]
       },
       "crash_barrier": {
@@ -280,15 +280,23 @@
           0.0,
           0.259
         ]
+      },
+      "patch": {
+        "n": 2,
+        "tp": 0,
+        "fp": 0,
+        "unsure": 2,
+        "precision": null,
+        "ci95": null
       }
     },
     "pooled": {
-      "tp": 60,
-      "fp": 37,
-      "precision": 0.619,
+      "tp": 63,
+      "fp": 38,
+      "precision": 0.624,
       "ci95": [
-        0.519,
-        0.709
+        0.526,
+        0.712
       ]
     }
   },
