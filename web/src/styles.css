@@ -533,3 +533,15 @@ a.attention-item:hover { background: var(--hover); text-decoration: none; }
   .works-report table { font-size: 10pt; }
   .works-report tr { break-inside: avoid; }
 }
+
+/* ---- start screen ---- */
+.home { max-width: 1040px; margin: 0 auto; padding-top: 6vh; }
+.home-head h1 { font-size: 2rem; margin: 0 0 6px; }
+.home-head p { max-width: 620px; margin: 0 0 24px; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.home-card { display: grid; gap: 10px; }
+.home-card h2 { margin: 0; }
+.home-card .btn { justify-self: start; }
+.previous { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.previous-item { width: 100%; text-align: left; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.previous-item:hover { border-color: var(--line-2); background: var(--row); }

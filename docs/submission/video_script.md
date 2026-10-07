@@ -6,11 +6,11 @@ Aim for about 4 min 40 s. Screen capture of the live application with a voice-ov
 damage, missing signs and missing barriers are found late, by visits, and the money goes where the noise is. Rodic runs
 these networks; Raasta turns ordinary dashcam footage into a ranked, costed, signed-off works plan."
 
-**0:25 to 1:15, the input.** Open "Add a corridor". Drop in the NH-352 dashcam video and GPX (or show the finished
+**0:25 to 1:15, the input.** Start from the blank start screen (nothing open) and press "Add a video". Drop in the NH-352 dashcam video and GPX (or show the finished
 result if time is short). Say what happens: frames are cut every few metres, the road is found in OpenStreetMap from
 the GPS alone, people and vehicles are blurred, and the same analysis runs as for any corridor. Show the progress bars.
 
-**1:15 to 2:15, the corridor view.** Open the NH-352 corridor. Show the map coloured by IRC:82 rating, the strip
+**1:15 to 2:15, the corridor view.** Go back to the start screen, open the NH-352 result from "Previous results". Show the map coloured by IRC:82 rating, the strip
 chart and the key. Click a stretch: rating with its range, the 3, 6 and 12-month forecast fan, the photos with boxes.
 Show a barrier or sign evidence photo. Say plainly: "Where it cannot judge, it says not assessable."
 

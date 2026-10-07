@@ -4,10 +4,11 @@ import Icon, { type IconName } from "./Icon";
 import { useLoad } from "./Status";
 import { useTheme } from "../ui";
 
-export type Tab = "corridor" | "review" | "plan" | "reports" | "strip" | "survey" | "changes" | "add" | "about";
+export type Tab = "home" | "corridor" | "review" | "plan" | "reports" | "strip" | "survey" | "changes" | "add" | "about";
 
 // `short` labels the phone tab bar, where four tabs share one row.
 export const TABS: { id: Tab; name: string; short?: string; icon: IconName; primary: boolean }[] = [
+  { id: "home", name: "Start", icon: "home", primary: false },
   { id: "corridor", name: "Corridor", icon: "map", primary: true },
   { id: "review", name: "Review findings", short: "Review", icon: "check", primary: true },
   { id: "plan", name: "Plan works", short: "Plan", icon: "wallet", primary: true },
@@ -15,9 +16,12 @@ export const TABS: { id: Tab; name: string; short?: string; icon: IconName; prim
   { id: "strip", name: "Strip chart", icon: "route", primary: false },
   { id: "survey", name: "Survey & monsoon", icon: "camera", primary: false },
   { id: "changes", name: "Changes between surveys", icon: "history", primary: false },
-  { id: "add", name: "Add a corridor", icon: "plus", primary: false },
+  { id: "add", name: "Analyse a new road", short: "Analyse", icon: "plus", primary: false },
   { id: "about", name: "About & method", icon: "info", primary: false },
 ];
+
+/** Sections that need a chosen result; before one is chosen the app shows only the start screen, new analysis and About. */
+export const NEEDS_CORRIDOR: ReadonlySet<Tab> = new Set<Tab>(["corridor", "review", "plan", "reports", "strip", "survey", "changes"]);
 
 // Earlier links (before the redesign) keep working.
 const LEGACY: Record<string, Tab> = { map: "corridor", findings: "review", planner: "plan", audit: "reports", resurvey: "survey" };
@@ -26,7 +30,7 @@ export function parseRoute(hash: string): { tab: Tab; segment: string | null } {
   const [raw, segment] = hash.replace(/^#\/?/, "").split("/");
   const alias = LEGACY[raw] ?? raw;
   const known = TABS.find((t) => t.id === alias);
-  return { tab: known ? known.id : "corridor", segment: segment || null };
+  return { tab: known ? known.id : "home", segment: segment || null };
 }
 
 export const REVIEWABLE = ["missing", "damaged", "faded", "obscured"];
@@ -71,8 +75,10 @@ export function Sidebar({ tab, corridor }: { tab: Tab; corridor: Corridor | unde
       {t.id === "review" && findings && <span className={open ? "count hot" : "count"} aria-label={`${open} waiting for review`}>{open}</span>}
     </a>
   );
-  const primary = TABS.filter((t) => t.primary);
-  const more = TABS.filter((t) => !t.primary);
+  const has = Boolean(corridor);
+  const shown = TABS.filter((t) => has || !NEEDS_CORRIDOR.has(t.id));
+  const primary = has ? shown.filter((t) => t.primary) : shown.filter((t) => t.id === "home" || t.id === "add");
+  const more = shown.filter((t) => !primary.includes(t));
   return (
     <>
       <aside className="sidebar" aria-label="Sections">
@@ -119,9 +125,9 @@ export function TopBar({ title, corridors, corridorId, onCorridor, corridor }: {
   const [dark, toggleTheme] = useTheme();
   return (
     <header className="topbar">
-      <a href="#/corridor" className="topbar-brand" aria-label="Raasta home"><Logo size={24} /><strong>Raasta</strong></a>
+      <a href="#/home" className="topbar-brand" aria-label="Raasta start screen"><Logo size={24} /><strong>Raasta</strong></a>
       <nav className="crumbs" aria-label="Location">
-        <span className="muted">{corridor?.name ?? "Loading corridor"}</span>
+        <span className="muted">{corridor?.name ?? "No result open"}</span>
         <span className="muted" aria-hidden="true">/</span>
         <span aria-current="page">{title}</span>
       </nav>
@@ -135,7 +141,8 @@ export function TopBar({ title, corridors, corridorId, onCorridor, corridor }: {
           <label className="corridor-pick">
             <span className="sr-only">Corridor</span>
             <select value={corridorId ?? ""} onChange={(e) => onCorridor(e.target.value)} aria-label="Corridor">
-              {corridors.map((c) => (
+              {!corridorId && <option value="" disabled>Open a previous result…</option>}
+              {corridors.filter((c) => c.id !== "synthetic").map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>

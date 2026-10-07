@@ -6,7 +6,7 @@ interface ClassMetric { precision: number; recall: number; ap50: number }
 const fmt = (x: number | null | undefined) => (typeof x === "number" ? x.toFixed(2) : "–");
 interface Split { overall: ClassMetric; per_class: Record<string, ClassMetric | null> }
 
-export default function AboutView({ corridor }: { corridor: Corridor }) {
+export default function AboutView({ corridor }: { corridor?: Corridor }) {
   const [ev] = useLoad(api.evalSummary, []);
   return (
     <div className="page">
@@ -17,14 +17,14 @@ export default function AboutView({ corridor }: { corridor: Corridor }) {
         </div>
       </header>
       <div className="about">
-      <section>
+      {corridor && <section>
         <h2>{corridor.name}</h2>
         <p>
           {corridor.length_km.toFixed(1)} km · {corridor.segments.assessable} of {corridor.segments.total} segments of 100 m
           could be rated · {corridor.imagery.frames} street-level frames in {corridor.imagery.sequences} drives
           {corridor.imagery.first_capture && <> captured {corridor.imagery.first_capture.slice(0, 10)}</>}.
         </p>
-      </section>
+      </section>}
       <section>
         <h2>How it works</h2>
         <ol>
