@@ -718,5 +718,47 @@ def gpu_add_supplement(
     typer.echo(f"{role}: {n} raw boxes added for {corridor}")
 
 
+@eval_app.command("findings")
+def eval_findings(
+    corridor: Annotated[str, typer.Option(help="Corridor id.")],
+    out: Annotated[
+        Path, typer.Option(help="Folder for the photos, findings.csv and findings_review.html.")
+    ],
+    max_items: Annotated[
+        int, typer.Option(help="Gap findings to include (all critical and major first).")
+    ] = 40,
+    ok_items: Annotated[int, typer.Option(help="'Present' results to include as a check.")] = 8,
+    seed: Annotated[int, typer.Option(help="Random seed.")] = 0,
+    data_dir: Annotated[Path | None, typer.Option(help="Data folder.")] = None,
+) -> None:
+    """Findings (missing signs, barriers, faded lines) with their photos, to be judged by a person."""
+    from raasta.db.repo import FileRepo
+    from raasta.eval.audit import findings_sample
+
+    data = _data_dir(data_dir)
+    repo = FileRepo.latest(data, load_config(None, data / "corridors"), corridor)
+    csv = findings_sample(repo, repo.run_dir, out, max_items, ok_items, seed)
+    typer.echo(
+        f"wrote {csv}; open {csv.parent / 'findings_review.html'} in a browser, judge each card and download findings.csv"
+    )
+
+
+@eval_app.command("findings-audit")
+def eval_findings_audit(
+    corridor: Annotated[str, typer.Option(help="Corridor id.")],
+    csv: Annotated[Path, typer.Option(help="The filled findings.csv.")],
+    reviewer: Annotated[str, typer.Option(help="Who judged the findings.")],
+    metrics_dir: Annotated[Path, typer.Option(help="Where field_findings.json goes.")] = Path(
+        "metrics"
+    ),
+) -> None:
+    """How often the findings were right, from a filled findings.csv, written to metrics/field_findings.json."""
+    from raasta.eval.audit import findings_summary, write_findings_summary
+
+    summary = findings_summary(csv, corridor=corridor, run_id="", reviewer=reviewer)
+    typer.echo(json.dumps(summary, indent=2))
+    typer.echo(f"wrote {write_findings_summary(summary, metrics_dir)}")
+
+
 if __name__ == "__main__":
     app()

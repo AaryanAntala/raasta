@@ -184,3 +184,32 @@ def test_dark_footage_is_recognised_as_night(tmp_path: Path) -> None:
     assert looks_like_night(
         bright, "2026-03-17T15:00:00+00:00", cfg
     )  # 20:30 local: outside daylight hours
+
+
+def test_findings_audit_counts_each_kind_of_mistake(tmp_path: Path) -> None:
+    from raasta.eval.audit import findings_summary
+
+    rows = (
+        [("missing", "critical", "CURVE_WARNING_SIGN", "absent")] * 3
+        + [("missing", "critical", "CURVE_WARNING_SIGN", "there")]  # the detector missed it
+        + [("missing", "advisory", "JUNCTION_SIGN", "not_required")] * 2
+        + [("missing", "advisory", "JUNCTION_SIGN", "unsure")]
+        + [("present_ok", "advisory", "JUNCTION_SIGN", "there")] * 2
+        + [("present_ok", "advisory", "JUNCTION_SIGN", "absent")]
+    )
+    path = tmp_path / "f.csv"
+    pd.DataFrame(rows, columns=["raasta_says", "criticality", "rule_id", "verdict"]).to_csv(
+        path, index=False
+    )
+    s = findings_summary(path, corridor="c", run_id="r", reviewer="x")
+    g = s["gap_findings"]
+    assert (g["judged"], g["right"], g["unsure"]) == (7, 3, 1) and g["share_right"] == 0.5
+    assert s["by_criticality"]["critical"]["counts"] == {"absent": 3, "there": 1}
+    assert s["by_rule"]["JUNCTION_SIGN"]["counts"]["not_required"] == 2
+    assert s["present_results"]["share_right"] == round(2 / 3, 3)
+    with pytest.raises(ValueError, match="every finding needs a verdict"):
+        pd.DataFrame(
+            [("missing", "critical", "R", "")],
+            columns=["raasta_says", "criticality", "rule_id", "verdict"],
+        ).to_csv(path, index=False)
+        findings_summary(path, corridor="c", run_id="r", reviewer="x")

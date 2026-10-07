@@ -268,3 +268,163 @@ def write_frame_summary(summary: dict[str, Any], metrics_dir: Path) -> Path:
     doc[summary["corridor"]] = summary
     path.write_text(json.dumps(doc, indent=2) + "\n")
     return path
+
+
+# ---- findings audit -----------------------------------------------------------------------------------------
+FINDING_VERDICTS = ("there", "absent", "not_required", "unsure")
+FINDING_COLUMNS = [
+    "finding_id", "raasta_says", "criticality", "rule_id", "expected", "chainage_m", "lat", "lon", "citation",
+    "images", "verdict", "note",
+]  # fmt: skip
+
+
+def _expected(req: dict[str, Any], asset: str | None) -> str:
+    what = (req.get("sign_type") or "").replace("_", " ")
+    kind = (
+        f"a {what} sign"
+        if asset == "traffic_sign" and what
+        else (asset or "an asset").replace("_", " ")
+    )
+    side = {"L": "on the left", "R": "on the right"}.get(req.get("side") or "", "on either side")
+    return f"{kind} {side}, between {req['window_start_m'] / 1000:.2f} and {req['window_end_m'] / 1000:.2f} km"
+
+
+def findings_sample(
+    repo: Any, run_dir: Path, out_dir: Path, max_items: int = 40, ok_items: int = 8, seed: int = 0
+) -> Path:
+    """Findings to be judged by a person: every critical and major gap, a random share of the advisory ones, and a few
+    "present" results (to catch an asset Raasta wrongly thinks is there). Writes the evidence photos with the
+    detections drawn, ``findings.csv`` and ``findings_review.html``."""
+    import cv2
+
+    rng = np.random.default_rng(seed)
+    allf = repo.findings(None, None)
+    gaps = [f for f in allf if f["finding_type"] in ("missing", "faded", "damaged", "obscured")]
+    strong = [f for f in gaps if f["criticality"] in ("critical", "major")]
+    rest = [f for f in gaps if f["criticality"] not in ("critical", "major")]
+    take = max(0, max_items - len(strong))
+    pick = (
+        strong
+        + [rest[i] for i in sorted(rng.choice(len(rest), size=min(take, len(rest)), replace=False))]
+        if rest
+        else strong
+    )
+    oks = [f for f in allf if f["finding_type"] == "present_ok"]
+    pick += (
+        [oks[i] for i in sorted(rng.choice(len(oks), size=min(ok_items, len(oks)), replace=False))]
+        if oks
+        else []
+    )
+    det = pd.read_parquet(run_dir / "S03_detect" / "detections.parquet")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows: list[dict[str, Any]] = []
+    for f in pick:
+        full = repo.finding(f["finding_id"])
+        req = full.get("requirement") or {}
+        files = []
+        for k, iid in enumerate(f["evidence_image_ids"][:3]):
+            img = cv2.imread(str(run_dir / "S02_blur" / "images_blurred" / f"{iid}.jpg"))
+            if img is None:
+                continue
+            for d in det[det["image_id"] == iid].itertuples():
+                hot = f["asset_type"] and str(d.class_name) == f["asset_type"]
+                cv2.rectangle(
+                    img,
+                    (int(d.x1), int(d.y1)),
+                    (int(d.x2), int(d.y2)),
+                    (0, 215, 255) if hot else (200, 200, 200),
+                    4 if hot else 2,
+                )
+            h, w = img.shape[:2]
+            name = f"{f['finding_id']}_{k}.jpg"
+            cv2.imwrite(
+                str(out_dir / name),
+                cv2.resize(img, (1000, int(1000 * h / w))),
+                [cv2.IMWRITE_JPEG_QUALITY, 88],
+            )
+            files.append(name)
+        rows.append({
+            "finding_id": f["finding_id"], "raasta_says": f["finding_type"], "criticality": f["criticality"] or "",
+            "rule_id": f["rule_id"] or "", "expected": _expected(req, f["asset_type"]) if req else "",
+            "chainage_m": round(float(f["chainage_m"]), 1), "lat": round(float(f["lat"]), 6), "lon": round(float(f["lon"]), 6),
+            "citation": f.get("citation") or "", "images": "|".join(files), "verdict": "", "note": "",
+        })  # fmt: skip
+    csv = out_dir / "findings.csv"
+    pd.DataFrame(rows, columns=FINDING_COLUMNS).to_csv(csv, index=False)
+    (out_dir / "findings_review.html").write_text(
+        FINDINGS_HTML.replace("__ROWS__", json.dumps(rows)), encoding="utf-8"
+    )
+    return csv
+
+
+FINDINGS_HTML = """<!doctype html><meta charset="utf-8"><title>Raasta findings audit</title>
+<style>body{font:15px system-ui;margin:20px auto;max-width:1060px;padding:0 12px}.card{border:1px solid #ccc;border-radius:10px;padding:14px;margin:18px 0}
+.card img{max-width:100%;border:1px solid #ddd;margin:6px 0}.say{font-weight:600}.tag{background:#eee;border-radius:6px;padding:2px 8px;margin-right:6px}
+label{display:block;margin:5px 0}textarea{width:100%;font:inherit}button{font:inherit;padding:8px 14px}small{color:#555}</style>
+<h1>Judge each finding</h1>
+<p>Each card says what Raasta concluded and what the rule expects. Look at the photos (yellow boxes are what the detector
+found; grey boxes are other detections) and answer from what you can see. If the photos are not enough, use the map link.
+Then press Download and send back <code>findings.csv</code>.</p>
+<div id="app"></div><p><button id="dl">Download findings.csv</button> <span id="n"></span></p>
+<script>
+const ROWS=__ROWS__;const app=document.getElementById('app');
+const SAY={missing:'MISSING: Raasta says the expected asset is not there',present_ok:'PRESENT: Raasta says the expected asset is there',faded:'FADED',damaged:'DAMAGED',obscured:'OBSCURED'};
+ROWS.forEach((r,i)=>{const d=document.createElement('div');d.className='card';
+ const miss=r.raasta_says!=='present_ok';
+ d.innerHTML=`<div><span class="tag">${r.finding_id}</span><span class="tag">${r.criticality||'no criticality'}</span><span class="tag">${r.rule_id}</span><span class="tag">km ${(r.chainage_m/1000).toFixed(2)}</span></div>
+ <p class="say">${SAY[r.raasta_says]||r.raasta_says}</p><p>Expected: <b>${r.expected}</b><br><small>${r.citation}</small></p>
+ ${r.images.split('|').filter(Boolean).map(f=>`<a href="${f}" target="_blank"><img src="${f}" loading="lazy"></a>`).join('')}
+ <p><a href="https://www.google.com/maps?q=${r.lat},${r.lon}" target="_blank" rel="noopener">Open the place on a map</a></p>
+ ${[['there','The asset IS there'],['absent','The asset is NOT there'],['not_required','Not needed here (the rule should not apply)'],['unsure','Cannot tell from the photos']].map(([v,t])=>`<label><input type="radio" name="r${i}" value="${v}"> ${t}</label>`).join('')}
+ <textarea rows="1" placeholder="Note (optional)"></textarea>`;
+ d.addEventListener('change',e=>{if(e.target.type==='radio'){r.verdict=e.target.value;count()}});
+ d.querySelector('textarea').addEventListener('input',e=>{r.note=e.target.value});app.appendChild(d)});
+function count(){document.getElementById('n').textContent=ROWS.filter(r=>r.verdict).length+' of '+ROWS.length+' judged'}
+document.getElementById('dl').onclick=()=>{const cols=Object.keys(ROWS[0]);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const t=[cols.join(',')].concat(ROWS.map(r=>cols.map(c=>q(r[c])).join(','))).join('\\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='findings.csv';a.click()};
+count();
+</script>"""
+
+
+def findings_summary(csv: Path, *, corridor: str, run_id: str, reviewer: str) -> dict[str, Any]:
+    """How often Raasta's findings were right, from a filled ``findings.csv``. A "missing" finding is right when the
+    asset is absent, a detector miss when it is there, and a rule problem when it was not needed; a "present" result is
+    right when the asset is there. ``unsure`` answers are counted and left out."""
+    a = pd.read_csv(csv, dtype={"verdict": str, "note": str}).fillna({"verdict": "", "note": ""})
+    bad = sorted(set(a["verdict"]) - set(FINDING_VERDICTS))
+    if bad or (a["verdict"] == "").any():
+        raise ValueError(
+            f"every finding needs a verdict from {FINDING_VERDICTS}; found {bad or 'blanks'}"
+        )
+
+    def block(sub: pd.DataFrame, right: str) -> dict[str, Any]:
+        c = sub["verdict"].value_counts().to_dict()
+        n = sum(v for k, v in c.items() if k != "unsure")
+        lo, hi = wilson(int(c.get(right, 0)), n)
+        return {
+            "judged": len(sub), "unsure": int(c.get("unsure", 0)), "right": int(c.get(right, 0)),
+            "counts": {k: int(v) for k, v in c.items()},
+            "share_right": round(c.get(right, 0) / n, 3) if n else None,
+            "ci95": [round(lo, 3), round(hi, 3)] if n else None,
+        }  # fmt: skip
+
+    gaps = a[a["raasta_says"] != "present_ok"]
+    oks = a[a["raasta_says"] == "present_ok"]
+    out: dict[str, Any] = {
+        "corridor": corridor, "run_id": run_id, "reviewer": reviewer, "kind": "findings audit",
+        "gap_findings": block(gaps, "absent"),
+        "by_criticality": {str(k): block(g, "absent") for k, g in gaps.groupby("criticality")},
+        "by_rule": {str(k): block(g, "absent") for k, g in gaps.groupby("rule_id")},
+        "present_results": block(oks, "there") if len(oks) else None,
+        "note": "Judged by a person from the photos. Samples are small: read the ranges, not just the shares.",
+    }  # fmt: skip
+    return out
+
+
+def write_findings_summary(summary: dict[str, Any], metrics_dir: Path) -> Path:
+    path = metrics_dir / "field_findings.json"
+    doc = json.loads(path.read_text()) if path.exists() else {}
+    doc[summary["corridor"]] = summary
+    path.write_text(json.dumps(doc, indent=2) + "\n")
+    return path
