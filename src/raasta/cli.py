@@ -405,6 +405,18 @@ def api_pack(
     from raasta.core.artefacts import read_artefact, write_artefact
 
     data = _data_dir(data_dir)
+    cfg = load_config(None, data / "corridors")
+    models = [
+        *cfg.models.registry.values(),
+        *cfg.models.supplements.values(),
+        cfg.models.vehicle_mask,
+    ]
+    for rel in (getattr(m, "onnx_weights", None) for m in models if m is not None):
+        if (
+            rel and (data / "weights" / rel).exists()
+        ):  # the ONNX weights: an uploaded video is analysed on the host's CPU
+            (out / "weights" / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(data / "weights" / rel, out / "weights" / rel)
     for cid in corridor:
         run_id = RunManager.latest_run(data, cid)
         if run_id is None:

@@ -1,14 +1,21 @@
 # Hosting runbook (task E5)
 
-The public demo is one container: the API over precomputed runs (and the web app once it is built). It needs no
-database and no GPU, and it contains no detector libraries, no raw frames and no tokens.
+The public demo is one container: the API over precomputed runs and the web app. It needs no database and no GPU.
+It contains no PyTorch or Ultralytics, no raw frames and no tokens. **Video uploads are on**: a visitor can add a
+dashcam video and GPS track, and the container analyses it on its CPU with ONNX Runtime and the packed ONNX weights
+(`serve/data/weights`, about 320 MB). That takes minutes per km (about 6 minutes per km on a laptop; more on a small
+shared CPU), and one upload runs at a time, which is accepted for the demo. Plan for at least 2 vCPU, 8 GB of memory
+and 20 GB of writable disk for frames and uploads (the size limit is 2 GB per video, `RAASTA_MAX_UPLOAD_MB`). The host
+needs outbound internet: the analysis calls OpenStreetMap (Overpass) to find the road and Open-Meteo for rainfall.
+Set `RAASTA_ALLOW_UPLOADS=0` to switch uploads off.
 
 ## 1. Pack the runs to serve
 ```
 uv run raasta api pack --corridor nh48_delhi_manesar --corridor synthetic --out serve/data
 ```
 This copies the latest finished run of each corridor into `serve/data/runs/` (blurred frames included, raw-cache
-paths blanked). Check the sizes it prints; the NH-48 run is about 0.5 GB, almost all of it blurred frames.
+paths blanked), the video-corridor definitions into `serve/data/corridors/` and the ONNX model weights into
+`serve/data/weights/`. Check the sizes it prints; the NH-48 run is about 0.5 GB, almost all of it blurred frames.
 
 ## 2. Build and run locally
 ```

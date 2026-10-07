@@ -451,10 +451,10 @@ def create_app(
 
 
 def uploads_allowed(env: Mapping[str, str]) -> bool:
-    """Video uploads are on by default; the hosted image (``RAASTA_ENV=hosted``) turns them off, because an open demo
-    must not accept large files from anyone. ``RAASTA_ALLOW_UPLOADS`` (1 or 0) overrides either default."""
-    default = "0" if env.get("RAASTA_ENV") == "hosted" else "1"
-    return env.get("RAASTA_ALLOW_UPLOADS", default) == "1"
+    """Video uploads are on by default, in the hosted image too (an analysis takes minutes per km on a small CPU
+    host, and that is accepted). ``RAASTA_ALLOW_UPLOADS=0`` switches them off, for example on a public host that
+    should not take large files."""
+    return env.get("RAASTA_ALLOW_UPLOADS", "1") == "1"
 
 
 def app_from_env() -> FastAPI:

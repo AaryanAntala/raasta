@@ -429,10 +429,9 @@ def test_changes_endpoint_compares_a_survey_with_itself(client: TestClient) -> N
     assert client.get(f"/corridors/{C}/changes", params={"against": "nope"}).status_code == 404
 
 
-def test_uploads_are_on_by_default_and_off_when_hosted() -> None:
+def test_uploads_are_on_by_default_everywhere() -> None:
     from raasta.api.app import uploads_allowed
 
     assert uploads_allowed({}) is True
-    assert uploads_allowed({"RAASTA_ENV": "hosted"}) is False
-    assert uploads_allowed({"RAASTA_ENV": "hosted", "RAASTA_ALLOW_UPLOADS": "1"}) is True
+    assert uploads_allowed({"RAASTA_ENV": "hosted"}) is True
     assert uploads_allowed({"RAASTA_ALLOW_UPLOADS": "0"}) is False

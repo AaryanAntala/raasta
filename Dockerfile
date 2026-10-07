@@ -1,14 +1,16 @@
 # Hosted Raasta (task E5): one container serving the API (and the web app once built) over precomputed runs.
-# It installs serving dependencies only: no ultralytics, torch or onnxruntime (tests/unit/test_no_detector_imports.py).
+# Serving dependencies plus what an uploaded video needs on a CPU: ONNX Runtime, OpenCV and ffmpeg. No ultralytics,
+# no PyTorch; the API process itself imports no detector library (tests/unit/test_no_detector_imports.py).
 # Build after `raasta api pack --corridor <id> --out serve/data`; see docs/runbook_hosting.md.
 FROM python:3.11-slim AS app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1
-RUN pip install --no-cache-dir "uv==0.11.28"
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir "uv==0.11.28"
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
 COPY tests/fixtures ./tests/fixtures
-RUN uv sync --frozen --no-dev --extra api \
+RUN uv sync --frozen --no-dev --extra api --extra video \
     && rm -rf /root/.cache
 COPY configs ./configs
 COPY metrics ./metrics
