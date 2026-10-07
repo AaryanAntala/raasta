@@ -27,13 +27,20 @@ where a person can repeat them. Recall is not measured. What works, what failed 
 
 ## Quick start
 ```bash
-make setup                      # Python 3.11 with uv, API extra, dev tools
+make setup                      # Python 3.11 with uv, API + video extras, dev tools
 make check                      # lint, types, tests
 uv run raasta run --corridor synthetic          # whole pipeline on the synthetic test road
 uv run raasta api serve                          # API on http://127.0.0.1:8000
 (cd web && npm ci && npm run dev)                # web app on http://localhost:5173
 ```
-Copy `.env.example` to `.env` for tokens. Data, model weights and tokens are never committed.
+**The trained models and the finished results are not in git** (about 1.3 GB). Without them the app starts but "Previous
+results" is empty and an uploaded video cannot be analysed. Get `raasta-data.zip` from the team (see `DATASETS.md`) and
+unzip it in the repository folder, so that `data/weights`, `data/runs` and `data/corridors` exist:
+```bash
+unzip raasta-data.zip        # creates data/weights (ONNX models), data/runs (4 finished results), data/corridors
+```
+Start the API from the repository folder (it also finds `data/` when started from `web/`). Copy `.env.example` to `.env`
+for tokens, only if you need Mapillary. Data, model weights and tokens are never committed.
 
 ## Data and licences
 Imagery © Mapillary contributors (CC BY-SA 4.0); faces and number plates are blurred and only blurred copies are

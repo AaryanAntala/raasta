@@ -6,7 +6,7 @@ UV ?= uv
 unexport VIRTUAL_ENV
 
 setup:
-	$(UV) sync --extra api --group dev
+	$(UV) sync --extra api --extra video --group dev
 	$(UV) run pre-commit install || true
 
 lint:
