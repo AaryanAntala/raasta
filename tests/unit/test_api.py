@@ -435,3 +435,18 @@ def test_uploads_are_on_by_default_everywhere() -> None:
     assert uploads_allowed({}) is True
     assert uploads_allowed({"RAASTA_ENV": "hosted"}) is True
     assert uploads_allowed({"RAASTA_ALLOW_UPLOADS": "0"}) is False
+
+
+def test_register_lists_every_detection_and_exports(client: TestClient) -> None:
+    rows = client.get(f"/corridors/{C}/register").json()
+    assert rows and {"obs_id", "class_name", "chainage_m", "lon", "lat", "image_id", "kind"} <= set(
+        rows[0]
+    )
+    assert [r["chainage_m"] for r in rows] == sorted(r["chainage_m"] for r in rows)
+    kinds = {r["kind"] for r in rows}
+    assert kinds <= {"distress", "asset"}
+    only = client.get(f"/corridors/{C}/register", params={"kind": "asset"}).json()
+    assert only and all(r["kind"] == "asset" for r in only)
+    assert client.get(f"/corridors/{C}/register", params={"kind": "bad"}).status_code == 422
+    csv = client.get(f"/corridors/{C}/export/register.csv")
+    assert csv.status_code == 200 and csv.text.splitlines()[0].startswith("obs_id,kind,class_name")

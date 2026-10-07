@@ -12,6 +12,7 @@ export default function CorridorView({ corridor, segmentId, onSegment }: {
 }) {
   const [segments, segErr] = useLoad<SegmentCollection>(() => api.segments(corridor.id), [corridor.id]);
   const [findings] = useLoad<Finding[]>(() => api.findings(corridor.id), [corridor.id]);
+  const [distress] = useLoad(() => api.register(corridor.id, "distress"), [corridor.id]);
   const [layer, setLayer] = useState<Layer>("rating");
   const [showFindings, setShowFindings] = useState(true);
   // On a phone the stretch details sit below the map: bring them into view when a stretch is chosen.
@@ -76,6 +77,12 @@ export default function CorridorView({ corridor, segmentId, onSegment }: {
               <a href="#/plan" className="attention-item">
                 <span className="attention-count num">{likelyRepair}</span>
                 <span>stretches with at least an even chance of needing preventive works (rating 2.0 or below) within 12 months</span>
+              </a>
+            </li>
+            <li>
+              <a href="#/register" className="attention-item">
+                <span className="attention-count num">{distress ? distress.length : "…"}</span>
+                <span>cracks, potholes and patches the photos show (the register lists each one with its photo)</span>
               </a>
             </li>
             <li>

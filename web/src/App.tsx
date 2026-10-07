@@ -12,6 +12,7 @@ import AboutView from "./views/AboutView";
 import AddCorridorView from "./views/AddCorridorView";
 import ChangesView from "./views/ChangesView";
 import HomeView from "./views/HomeView";
+import RegisterView from "./views/RegisterView";
 
 export default function App() {
   const [reload, setReload] = useState(0);
@@ -51,6 +52,7 @@ export default function App() {
           ) : tab === "about" ? <AboutView corridor={corridor} /> : error ? <ErrorNote error={error} /> : !corridor ? <Loading what="the result" /> : (
             <>
               {tab === "corridor" && <CorridorView corridor={corridor} segmentId={segment} onSegment={(s) => go("corridor", s)} />}
+              {tab === "register" && <RegisterView corridor={corridor} onSegment={(s) => go("corridor", s)} />}
               {tab === "review" && <ReviewView corridor={corridor} />}
               {tab === "plan" && <PlanView corridor={corridor} />}
               {tab === "reports" && <ReportsView corridor={corridor} />}

@@ -305,6 +305,26 @@ def create_app(
 
         return _csv(findings_csv(repo(corridor_id)), f"{corridor_id}_findings.csv")
 
+    @app.get("/corridors/{corridor_id}/register")
+    def get_register(
+        corridor_id: str,
+        kind: str | None = Query(default=None, pattern="^(distress|asset)$"),
+        cls: str | None = Query(default=None, max_length=40),
+    ) -> list[dict[str, Any]]:
+        """Every distress and asset the detectors found on the road, by chainage (the register)."""
+        rows = repo(corridor_id).register()
+        return [
+            r
+            for r in rows
+            if (kind is None or r["kind"] == kind) and (cls is None or r["class_name"] == cls)
+        ]
+
+    @app.get("/corridors/{corridor_id}/export/register.csv", response_class=Response)
+    def export_register(corridor_id: str) -> Response:
+        from raasta.reporting.exports import register_csv
+
+        return _csv(register_csv(repo(corridor_id)), f"{corridor_id}_register.csv")
+
     @app.get("/corridors/{corridor_id}/export/segments.csv", response_class=Response)
     def export_segments(corridor_id: str) -> Response:
         from raasta.reporting.exports import segments_csv

@@ -200,6 +200,12 @@ export interface NightPass {
   share_saturated_faces: number | null; note: string;
 }
 
+export interface RegisterRow {
+  obs_id: string; kind: "distress" | "asset"; class_name: string; chainage_m: number; side: "L" | "R" | null;
+  lon: number; lat: number; segment_id: string | null; extent_m2: number | null; extent_lo_m2: number | null;
+  extent_hi_m2: number | null; n_views: number; confidence: number; image_id: string; sign_type: string | null;
+}
+
 export interface PlanChoice { budget_inr: number; lambda_safety: number; scenario: "standard" | "pre_monsoon" }
 
 export interface UploadConfig { allowed: boolean; max_video_mb: number; video_types: string[]; track_types: string[] }
@@ -258,9 +264,11 @@ export const api = {
   imageDetections: (id: string, img: string) => call<ImageDetections>(`${c(id)}/images/${encodeURIComponent(img)}/detections`),
   imageUrl: (id: string, img: string) => `${c(id)}/images/${encodeURIComponent(img)}`,
   stripSvg: (id: string, from: number, to: number) => call<string>(`${c(id)}/strip?from_m=${from}&to_m=${to}`),
-  exportUrl: (id: string, what: "findings" | "segments") => `${c(id)}/export/${what}.csv`,
+  exportUrl: (id: string, what: "findings" | "segments" | "register") => `${c(id)}/export/${what}.csv`,
   signoff: (id: string, body: PlanChoice & { must_do_policy: boolean; engineer_name: string; designation: string; note?: string }) =>
     call<{ entry: AuditEntry; plan: Plan }>(`${c(id)}/signoff`, post(body)),
+  register: (id: string, kind?: "distress" | "asset") =>
+    call<RegisterRow[]>(`${c(id)}/register${kind ? `?kind=${kind}` : ""}`),
   changes: (id: string, against: string) => call<Changes>(`${c(id)}/changes?against=${encodeURIComponent(against)}`),
   review: (id: string, body: { item_type: string; item_id: string; decision: Decision; reviewer_name: string; note?: string }) =>
     call<AuditEntry>(`${c(id)}/reviews`, post(body)),

@@ -46,6 +46,17 @@ def findings_csv(repo: FileRepo) -> str:
     return to_csv(f.sort_values(["chainage_m", "finding_id"])[cols])
 
 
+REGISTER_COLUMNS = [
+    "obs_id", "kind", "class_name", "chainage_m", "side", "lon", "lat", "segment_id", "extent_m2", "extent_lo_m2",
+    "extent_hi_m2", "n_views", "confidence", "sign_type", "image_id",
+]  # fmt: skip
+
+
+def register_csv(repo: FileRepo) -> str:
+    """The distress and asset register: every detection placed on the road (no severity grade: not produced yet)."""
+    return to_csv(pd.DataFrame(repo.register(), columns=REGISTER_COLUMNS))
+
+
 def segments_csv(repo: FileRepo) -> str:
     return to_csv(repo.segment_table()[SEGMENT_COLUMNS])
 

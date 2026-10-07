@@ -4,7 +4,7 @@ import Icon, { type IconName } from "./Icon";
 import { useLoad } from "./Status";
 import { useTheme } from "../ui";
 
-export type Tab = "home" | "corridor" | "review" | "plan" | "reports" | "strip" | "survey" | "changes" | "add" | "about";
+export type Tab = "home" | "register" | "corridor" | "review" | "plan" | "reports" | "strip" | "survey" | "changes" | "add" | "about";
 
 // `short` labels the phone tab bar, where four tabs share one row.
 export const TABS: { id: Tab; name: string; short?: string; icon: IconName; primary: boolean }[] = [
@@ -13,6 +13,7 @@ export const TABS: { id: Tab; name: string; short?: string; icon: IconName; prim
   { id: "review", name: "Review findings", short: "Review", icon: "check", primary: true },
   { id: "plan", name: "Plan works", short: "Plan", icon: "wallet", primary: true },
   { id: "reports", name: "Reports & sign-off", short: "Reports", icon: "file", primary: true },
+  { id: "register", name: "Register: distress & assets", short: "Register", icon: "file", primary: false },
   { id: "strip", name: "Strip chart", icon: "route", primary: false },
   { id: "survey", name: "Survey & monsoon", icon: "camera", primary: false },
   { id: "changes", name: "Changes between surveys", icon: "history", primary: false },
@@ -21,7 +22,7 @@ export const TABS: { id: Tab; name: string; short?: string; icon: IconName; prim
 ];
 
 /** Sections that need a chosen result; before one is chosen the app shows only the start screen, new analysis and About. */
-export const NEEDS_CORRIDOR: ReadonlySet<Tab> = new Set<Tab>(["corridor", "review", "plan", "reports", "strip", "survey", "changes"]);
+export const NEEDS_CORRIDOR: ReadonlySet<Tab> = new Set<Tab>(["corridor", "register", "review", "plan", "reports", "strip", "survey", "changes"]);
 
 // Earlier links (before the redesign) keep working.
 const LEGACY: Record<string, Tab> = { map: "corridor", findings: "review", planner: "plan", audit: "reports", resurvey: "survey" };

@@ -11,7 +11,7 @@ export default function ChangesView({ corridor }: { corridor: Corridor }) {
   const [all] = useLoad(api.corridors, []);
   const [other, setOther] = useState("");
   const [res, err] = useLoad(() => (other ? api.changes(corridor.id, other) : Promise.resolve(null)), [corridor.id, other]);
-  const choices = (all ?? []).filter((c) => c.id !== corridor.id);
+  const choices = (all ?? []).filter((c) => c.id !== corridor.id && c.id !== "synthetic");
   const row = (name: string, counts: Record<string, number>) => (
     <tr><td>{name}</td>{(["worse", "no_clear_change", "better", "not_comparable"] as ChangeLabel[]).map((k) =>
       <td key={k} className="r num">{counts[k] ?? 0}</td>)}</tr>

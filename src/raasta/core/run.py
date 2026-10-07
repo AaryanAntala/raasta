@@ -41,6 +41,7 @@ log = logging.getLogger("raasta.run")
 
 MANIFEST = "_manifest.json"
 RUN_META = "_run.json"
+FINAL_STAGE_DIR = "S15_plans"  # a run is finished when this stage has written its manifest
 LAST_EXECUTION = "_last_execution.json"
 _STAGE_ID = re.compile(r"^S\d{2}$")
 
@@ -354,12 +355,18 @@ class RunManager:
         return f"{stamp}-{digest}"
 
     @staticmethod
-    def latest_run(data_dir: Path, corridor_id: str | None = None) -> str | None:
-        """Most recently created run id (optionally for one corridor), or ``None``."""
+    def latest_run(
+        data_dir: Path, corridor_id: str | None = None, *, finished: bool = False
+    ) -> str | None:
+        """Most recently created run id (optionally for one corridor), or ``None``. ``finished``: only runs whose
+        last stage (the works plans) has written its manifest; a run still being made, or one that stopped early,
+        is not served."""
         best: tuple[str, str] | None = None
         for meta_file in (data_dir / "runs").glob(f"*/{RUN_META}"):
             meta = json.loads(meta_file.read_text(encoding="utf-8"))
             if corridor_id and meta["corridor_id"] != corridor_id:
+                continue
+            if finished and not (meta_file.parent / FINAL_STAGE_DIR / MANIFEST).exists():
                 continue
             key = (meta["created_at"], meta["run_id"])
             if best is None or key > best:

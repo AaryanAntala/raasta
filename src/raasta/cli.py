@@ -423,9 +423,9 @@ def api_pack(
             (out / "weights" / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(data / "weights" / rel, out / "weights" / rel)
     for cid in corridor:
-        run_id = RunManager.latest_run(data, cid)
+        run_id = RunManager.latest_run(data, cid, finished=True)
         if run_id is None:
-            typer.echo(f"error: no run for corridor {cid}", err=True)
+            typer.echo(f"error: no finished run for corridor {cid}", err=True)
             raise typer.Exit(1)
         src, dst = data / "runs" / run_id, out / "runs" / run_id
         if dst.exists():

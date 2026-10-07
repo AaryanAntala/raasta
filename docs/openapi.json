@@ -517,6 +517,38 @@
         "summary": "Export Findings"
       }
     },
+    "/corridors/{corridor_id}/export/register.csv": {
+      "get": {
+        "operationId": "export_register_corridors__corridor_id__export_register_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "corridor_id",
+            "required": true,
+            "schema": {
+              "title": "Corridor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Register"
+      }
+    },
     "/corridors/{corridor_id}/export/segments.csv": {
       "get": {
         "operationId": "export_segments_corridors__corridor_id__export_segments_csv_get",
@@ -1051,6 +1083,85 @@
           }
         },
         "summary": "Export Work Orders"
+      }
+    },
+    "/corridors/{corridor_id}/register": {
+      "get": {
+        "description": "Every distress and asset the detectors found on the road, by chainage (the register).",
+        "operationId": "get_register_corridors__corridor_id__register_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "corridor_id",
+            "required": true,
+            "schema": {
+              "title": "Corridor Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(distress|asset)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cls",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cls"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Get Register Corridors  Corridor Id  Register Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Register"
       }
     },
     "/corridors/{corridor_id}/resurvey": {

@@ -101,6 +101,7 @@ class Repository(Protocol):
     def interventions(self, scenario: str = "standard") -> pd.DataFrame: ...
     def features(self) -> gpd.GeoDataFrame: ...
     def observations(self) -> gpd.GeoDataFrame: ...
+    def register(self) -> list[dict[str, Any]]: ...
     def segment_table(self) -> pd.DataFrame: ...
     def findings_table(self) -> pd.DataFrame: ...
     def intervention_table(self, scenario: str = "standard") -> pd.DataFrame: ...
@@ -126,9 +127,9 @@ class FileRepo:
 
     @classmethod
     def latest(cls, data_dir: Path, cfg: Config, corridor_id: str) -> FileRepo:
-        run_id = RunManager.latest_run(data_dir, corridor_id)
+        run_id = RunManager.latest_run(data_dir, corridor_id, finished=True)
         if run_id is None:
-            raise NotFoundError(f"no run for corridor {corridor_id}")
+            raise NotFoundError(f"no finished run for corridor {corridor_id}")
         return cls(data_dir / "runs" / run_id, cfg)
 
     def _read(self, name: str) -> pd.DataFrame:
@@ -202,6 +203,24 @@ class FileRepo:
 
     def observations(self) -> gpd.GeoDataFrame:
         return self._observations
+
+    def register(self) -> list[dict[str, Any]]:
+        """Everything the detectors found and the pipeline placed on the road: one row per distress or asset, in order
+        of chainage, with its position, size, confidence, how many photos saw it and the best photo."""
+        o = self._observations.sort_values(["chainage_m", "obs_id"])
+        rows: list[dict[str, Any]] = []
+        for r in o.itertuples():
+            rows.append({
+                "obs_id": r.obs_id, "kind": r.kind, "class_name": r.class_name, "chainage_m": float(r.chainage_m),
+                "side": r.side if isinstance(r.side, str) else None, "lon": float(r.geometry.x), "lat": float(r.geometry.y),
+                "segment_id": self._segment_of(float(r.chainage_m)),
+                "extent_m2": None if pd.isna(r.extent_m2) else float(r.extent_m2),
+                "extent_lo_m2": None if pd.isna(r.extent_lo_m2) else float(r.extent_lo_m2),
+                "extent_hi_m2": None if pd.isna(r.extent_hi_m2) else float(r.extent_hi_m2),
+                "n_views": int(r.n_views), "confidence": float(r.mean_score), "image_id": r.best_image_id,
+                "sign_type": r.sign_type if isinstance(r.sign_type, str) else None,
+            })  # fmt: skip
+        return rows
 
     def segment_table(self) -> pd.DataFrame:
         """Segments with their rating, quantities, drainage states and 12-month risk (one row each)."""

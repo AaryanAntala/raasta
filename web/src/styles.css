@@ -545,3 +545,10 @@ a.attention-item:hover { background: var(--hover); text-decoration: none; }
 .previous { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .previous-item { width: 100%; text-align: left; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .previous-item:hover { border-color: var(--line-2); background: var(--row); }
+
+/* ---- register ---- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.chip { border: 1px solid var(--line-2); background: transparent; color: inherit; font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+.chip.on { background: var(--row); border-color: var(--mut); }
+.field.inline { display: inline-flex; align-items: center; gap: 8px; }
+.panel-head .field.inline select { min-width: 90px; }
