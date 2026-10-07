@@ -84,8 +84,8 @@ export default function AddCorridorView({ onAdded }: { onAdded: (corridorId: str
 
       {!config.allowed && (
         <p className="notice warn">
-          Uploads are switched off on this server, because an open demo cannot accept large files from anyone. On your own
-          machine, start the server with <code>RAASTA_ALLOW_UPLOADS=1</code>, or run{" "}
+          Uploads are switched off on this server, because an open demo cannot accept large files from anyone. They are on
+          by default when you run Raasta yourself; to turn them on here set <code>RAASTA_ALLOW_UPLOADS=1</code>, or run{" "}
           <code>raasta video add --video drive.mp4 --track drive.gpx --name "Road name"</code>.
         </p>
       )}

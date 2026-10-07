@@ -3,7 +3,7 @@
 The serving process never decodes video or runs a model (``tests/unit/test_no_detector_imports.py``); it only
 streams the upload to disk with a size cap, starts the worker and reads the worker's JSON status file. One video
 is processed at a time. Client file names are never used as paths. Uploads are off unless the server is started
-with them allowed (``RAASTA_ALLOW_UPLOADS=1``), because an open demo must not accept arbitrary large files.
+on by default; the hosted image turns them off (``RAASTA_ENV=hosted``, or ``RAASTA_ALLOW_UPLOADS=0``), because an open demo must not accept arbitrary large files.
 """
 
 from __future__ import annotations

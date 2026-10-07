@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Literal
 
@@ -449,6 +450,13 @@ def create_app(
     return app
 
 
+def uploads_allowed(env: Mapping[str, str]) -> bool:
+    """Video uploads are on by default; the hosted image (``RAASTA_ENV=hosted``) turns them off, because an open demo
+    must not accept large files from anyone. ``RAASTA_ALLOW_UPLOADS`` (1 or 0) overrides either default."""
+    default = "0" if env.get("RAASTA_ENV") == "hosted" else "1"
+    return env.get("RAASTA_ALLOW_UPLOADS", default) == "1"
+
+
 def app_from_env() -> FastAPI:
     """Entry point for ``uvicorn raasta.api.app:app_from_env --factory`` (settings from the environment)."""
     from raasta.core.config import load_config
@@ -463,7 +471,7 @@ def app_from_env() -> FastAPI:
         metrics_dir=Path(os.environ.get("RAASTA_METRICS_DIR", "metrics")),
         cors_origins=origins or None,
         hosted=os.environ.get("RAASTA_ENV") == "hosted",
-        allow_uploads=os.environ.get("RAASTA_ALLOW_UPLOADS") == "1",
+        allow_uploads=uploads_allowed(os.environ),
         max_upload_mb=int(os.environ.get("RAASTA_MAX_UPLOAD_MB", "2048")),
         static_dir=Path(os.environ["RAASTA_STATIC_DIR"])
         if os.environ.get("RAASTA_STATIC_DIR")
