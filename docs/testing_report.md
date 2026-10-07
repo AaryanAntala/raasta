@@ -77,6 +77,33 @@ Boxes running off the bottom of the frame are now trimmed at the 3 m near limit 
 
 A diagonal box could give a negative ground width; it is now floored at zero.
 
+## 4b. Performance (measured 7 October on a laptop; GPU figures on a Kaggle T4)
+
+| Step | NH-352, 30.2 km, 1,548 frames |
+|---|---|
+| Frame ingest and quality checks (S01) | 39 s |
+| Privacy blur (S02, reads the GPU job's boxes) | 71 s |
+| Detection on the GPU (all detectors, vehicle mask, sign classifier) | about 310 s (0.2 s per frame) |
+| All analysis stages after detection (geometry, projection, rating, forecast, findings, works) | 5.2 s of compute, budget 120 s |
+| Full-corridor optimisation of the works plans (S15) | 24 s, budget 30 s |
+| Analysis of an uploaded video on a laptop CPU, end to end | about 6 minutes per km |
+
+API response times through the test client over the real runs, median / 95th percentile in milliseconds: segments
+113 / 151 (NH-352), 93 / 115 (NH-48); findings 39 / 64 and 31 / 32; works 29 / 36 and 17 / 19; at-risk and frontier 3 / 3.
+A live plan for a given budget solves in under a quarter of a second at these sizes.
+
+## 4c. Results by lighting (sign precision, random samples judged by eye, AI-assisted)
+
+| Lighting | Corridor | Signs right of those judged right or wrong |
+|---|---|---|
+| Day | NH-48 Mapillary | 13 of 14 |
+| Day | NH-48 dashcam | 11 of 12 |
+| Day | NH-352 dashcam | 7 of 11 |
+| Night | NH-48 dashcam, 20:30 | 8 of 10 |
+
+Pavement, barriers, markings and delineators are not assessed at night. Disaggregation by road class, camera make and
+weather needs more labelled frames than we have.
+
 ## 5. Inputs checked against published sources
 
 | Input | Source |
