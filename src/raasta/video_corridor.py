@@ -55,6 +55,28 @@ def estimate_camera(
     return cam
 
 
+def looks_like_night(frames: list[Path], captured_from: str, cfg: Any) -> bool:
+    """Whether the drive was made in the dark: the median brightness of up to 40 frames, and the clock time of the
+    first frame, judged by the same rule as the frame checks (``ingest.is_night``)."""
+    import cv2
+    import numpy as np
+    import pandas as pd
+
+    from raasta.ingest import is_night
+
+    pick = frames[:: max(1, len(frames) // 40)][:40]
+    lum = []
+    for f in pick:
+        im = cv2.imread(str(f), cv2.IMREAD_GRAYSCALE)
+        if im is not None:
+            lum.append(float(im.mean()))
+    if not lum:
+        return False
+    when = pd.Timestamp(captured_from)
+    when = when.tz_localize("UTC") if when.tzinfo is None else when
+    return is_night(when, float(np.median(lum)), cfg)
+
+
 def create_video_corridor(
     data_dir: Path,
     video: Path | None,
@@ -108,6 +130,7 @@ def create_video_corridor(
         "camera": estimate_camera(frames, w, h, bonnet_frac),
         "min_views_distress": 1,
         **({"imagery_credit": imagery_credit} if imagery_credit else {}),
+        **({"lighting": "night"} if looks_like_night(frames, m["captured_from"], cfg) else {}),
     }  # fmt: skip
     out = data_dir / "corridors" / f"{cid}.yaml"
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -163,3 +163,24 @@ def test_review_page_lists_every_box(tmp_path: Path) -> None:
     page = write_review_page(tmp_path, rows)
     html = page.read_text()
     assert '"audit_id": "a_2"' in html and "Download audit.csv" in html
+
+
+def test_dark_footage_is_recognised_as_night(tmp_path: Path) -> None:
+    import cv2
+    import numpy as np
+
+    from raasta.core.config import default_config_dir, load_config
+    from raasta.video_corridor import looks_like_night
+
+    cfg = load_config(default_config_dir())
+    dark, bright = [], []
+    for k in range(6):
+        for kind, level, out in (("d", 25, dark), ("b", 150, bright)):
+            p = tmp_path / f"{kind}{k}.jpg"
+            cv2.imwrite(str(p), np.full((120, 160, 3), level, np.uint8))
+            out.append(p)
+    assert looks_like_night(dark, "2026-03-17T04:13:15+00:00", cfg)  # dark frames at 09:43 local
+    assert not looks_like_night(bright, "2026-03-17T04:13:15+00:00", cfg)
+    assert looks_like_night(
+        bright, "2026-03-17T15:00:00+00:00", cfg
+    )  # 20:30 local: outside daylight hours
