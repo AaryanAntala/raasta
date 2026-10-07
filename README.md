@@ -37,7 +37,7 @@ uv run raasta api serve                          # API on http://127.0.0.1:8000
 results" is empty and an uploaded video cannot be analysed. Get `raasta-data.zip` from the team (see `DATASETS.md`) and
 unzip it in the repository folder, so that `data/weights`, `data/runs` and `data/corridors` exist:
 ```bash
-unzip raasta-data.zip        # creates data/weights (ONNX models), data/runs (4 finished results), data/corridors
+unzip -o raasta-data.zip     # fills data/weights (ONNX models), data/runs (finished results), data/corridors
 ```
 Start the API from the repository folder (it also finds `data/` when started from `web/`). Copy `.env.example` to `.env`
 for tokens, only if you need Mapillary. Data, model weights and tokens are never committed.
