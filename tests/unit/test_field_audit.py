@@ -58,7 +58,9 @@ def test_frame_recall(tmp_path: Path) -> None:
 def test_mapillary_polygons_become_yolo_boxes() -> None:
     import base64
 
-    import mapbox_vector_tile as mvt
+    mvt = pytest.importorskip(
+        "mapbox_vector_tile"
+    )  # an optional (ml) dependency: not installed in CI
 
     from raasta.training.convert.mapillary_distill import (
         keep_box,
