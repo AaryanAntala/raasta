@@ -10,6 +10,21 @@ browser to 125%.
 
 ---
 
+## COLD OPEN, first 12 to 15 seconds · HOOK (before the problem section)
+*Screen: fast montage, about 1 second each: a dashcam frame, boxes appearing on it, the map turning red and green, the budget slider moving, the Raasta name. Music up, then under the voice.*
+
+"Somewhere on a highway right now, a curve has no warning sign. A crack is becoming a pothole. And nobody knows until it's too late.
+We built Raasta to see it first. One dashcam video in. What's wrong, what's missing, what fails next, and exactly what to fix with
+the money you have, out. Raasta: see what's missing. Fix what's next."
+
+*Shorter alternative (8 s):* "Other tools tell you what's on the road. Raasta tells you what isn't, what's about to fail, and what to fix first. From one dashcam video. Let's show you."
+
+Every line is backed by the app: the missing curve signs it flagged on NH-352, the 3, 6 and 12-month forecast, the budget optimiser and
+the video upload. Keep it that way: no "detects everything" or accuracy claims, because the judges open the testing report.
+*Timing:* the cold open takes 12 to 15 seconds, so cut the problem section below by about 10 seconds (drop its third sentence) to stay under 5:00.
+
+---
+
 ## 0:00 to 0:30 · BUSINESS PROBLEM
 *Screen: a clean title card "Raasta" over the NH-352 map, then the start screen. Optional on-screen figures: 1,77,175 deaths (2024); 36.6% on National Highways; about 2% of the network.*
 
