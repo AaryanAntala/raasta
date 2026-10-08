@@ -8,15 +8,8 @@ https://34-233-204-218.sslip.io
 Open the "Previous results" list on the start screen and pick NH-352 Rohtak. No login or account is needed. (The server is a small
 AWS machine; if the page is slow on the very first load, wait a few seconds and refresh.)
 
-## 8. Short description of the dataset(s): source, size, key features
-Raasta is trained on open datasets and demonstrated on real roads; no dataset was supplied by Rodic. **Demonstration corridors:** NH-48
-Delhi to Manesar, 24.9 km, 2,514 Mapillary street-level frames (CC BY-SA 4.0); and three real dashcam drives from ThirdEye Labs'
-Indian Road Driving Dataset (CC BY 4.0): NH-352 Rohtak 30.2 km (1,548 frames), NH-48 Gurugram by day 4.7 km (336 frames) and by night
-5.3 km (239 frames). Frames are forward-facing, 1920 px wide, with GPS and heading; road geometry is from OpenStreetMap. **Training
-data:** RDD2022 (six countries, CC BY 4.0) and SVRDD (8,000 Beijing street-view images, CC BY 4.0) for cracks and potholes; a subset of
-the Mapillary Traffic Sign Dataset (6,000 images, 29,341 sign boxes, non-commercial) for signs and 16 IRC sign types; Mapillary's own
-segmentation of 2,212 Indian highway images for crash barriers; AHRV (Austria, CC BY 4.0) for delineators. The test corridors were
-never used for training. Full table with licences and counts: https://34-233-204-218.sslip.io/pages/dataset-note.html
+## 8. Short description of the dataset(s): source, size, key features (plain text for the box)
+Raasta uses only open datasets; no data was supplied by Rodic. DEMONSTRATION DATA: (1) NH-48 Delhi to Manesar, 24.9 km, 2,514 Mapillary street-level frames from August 2025 (CC BY-SA 4.0); (2) three real dashcam drives from the ThirdEye Labs Indian Road Driving Dataset (CC BY 4.0): NH-352 Rohtak, 30.2 km, 1,548 frames; NH-48 Gurugram by day, 4.7 km, 336 frames; and the same road by night, 5.3 km, 239 frames. Frames are forward-facing, 1920 px wide, each with GPS position, heading and capture time; road geometry comes from OpenStreetMap (ODbL). Together this is about 65 km of Indian highway in daylight and darkness, at dashcam and Mapillary camera quality. TRAINING DATA: RDD2022 (six countries, including 7,706 labelled Indian images, CC BY 4.0) and SVRDD (8,000 Beijing street-view images, CC BY 4.0) for cracks and potholes; a 6,000-image subset of the Mapillary Traffic Sign Dataset (29,341 sign boxes, non-commercial, proof-of-concept use only) for signs and 16 IRC sign types; Mapillary's own segmentation of 2,212 Indian highway images (3,493 boxes) for crash barriers; AHRV (Austrian highway roadworks, CC BY 4.0) for delineator posts. The demonstration corridors were never used for training, so results on them are an honest field test. Rainfall comes from ERA5 via Open-Meteo, and unit costs from published state Schedules of Rates. Full table with licences and counts: https://34-233-204-218.sslip.io/pages/dataset-note.html
 
 ## 9. Open-access link to the testing report
 https://34-233-204-218.sslip.io/pages/testing-report.html
