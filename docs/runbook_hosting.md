@@ -48,3 +48,9 @@ and set the Space's port to 8000 (`app_port: 8000` in the Space README front mat
 Every endpoint is read-only over the packed results except: `POST /corridors/{id}/plan` (solved live, rate-limited to
 30 requests per minute per address, budget bounded), reviews and the audit log (kept per browser session in memory,
 never changing the results; `POST /reset-demo` clears a session). Only blurred frames are served.
+
+## 5. Where the public demo runs now (8 October 2026)
+One AWS server (`t3.large`, us-east-1, about $2 a day) started with `notebooks/aws/host.py up`: https://34-233-204-218.sslip.io
+(a fixed Elastic IP; Caddy gets the HTTPS certificate for the sslip.io name). `host.py status` shows the boot log, `host.py redeploy`
+replaces the server from the same bundle, and **`host.py down` terminates it, releases the address and deletes the bucket** (do this
+when the demo is no longer needed; state is in `serve/host_state.json`). Hugging Face Docker Spaces were not used: they need a paid plan.

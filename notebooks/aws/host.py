@@ -69,7 +69,9 @@ UNIT
 curl -sSL -o /usr/local/bin/caddy "https://caddyserver.com/api/download?os=linux&arch=amd64" && chmod +x /usr/local/bin/caddy
 cat > /etc/caddy.conf <<CADDY
 {host} {{
-  request_body {{ max_size 2GB }}
+  request_body {{
+    max_size 2GB
+  }}
   reverse_proxy 127.0.0.1:8000
 }}
 CADDY
@@ -84,6 +86,7 @@ Restart=always
 [Install]
 WantedBy=multi-user.target
 UNIT
+/usr/local/bin/caddy validate --config /etc/caddy.conf --adapter caddyfile 2>&1 | tail -5
 systemctl daemon-reload && systemctl enable --now raasta caddy
 sleep 25; curl -s http://127.0.0.1:8000/health; echo; systemctl is-active raasta caddy
 journalctl -u raasta -n 25 --no-pager; journalctl -u caddy -n 25 --no-pager; file /usr/local/bin/caddy; ls -la /opt/raasta | head -20
