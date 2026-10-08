@@ -87,7 +87,7 @@ export interface Finding {
   obs_id: string | null;
   rule_id: string | null;
   asset_type: string | null;
-  finding_type: "missing" | "damaged" | "faded" | "obscured" | "present_ok" | "not_assessable";
+  finding_type: "missing" | "damaged" | "faded" | "obscured" | "present_ok" | "not_assessable" | "distress";
   criticality: "critical" | "major" | "advisory" | null;
   chainage_m: number;
   evidence_image_ids: string[];
@@ -97,6 +97,8 @@ export interface Finding {
   lon: number;
   lat: number;
   requirement?: Record<string, unknown>;
+  /** Plain-language account of a pavement-distress finding. */
+  detail?: string | null;
 }
 
 export interface AtRisk {
@@ -333,4 +335,6 @@ export const km = (m: number) => `${(m / 1000).toFixed(2)} km`;
 export const kmNum = (m: number) => (m / 1000).toFixed(2);
 export const pct = (v: number | null | undefined, digits = 0) =>
   v === null || v === undefined ? "–" : `${(v * 100).toFixed(digits)}%`;
+/** Finding types that need an engineer's decision: missing or bad assets and pavement distress. */
+export const REVIEWABLE = ["missing", "damaged", "faded", "obscured", "distress"];
 export const label = (code: string) => code.replace(/_/g, " ").replace(/^./, (s) => s.toUpperCase());

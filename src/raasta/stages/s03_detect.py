@@ -105,6 +105,18 @@ def merge_supplements(det: pd.DataFrame, cfg: Config, imagery: str | None = None
     return out
 
 
+def drop_wide_boxes(det: pd.DataFrame, max_aspect: dict[str, dict[str, float]]) -> pd.DataFrame:
+    """Drop boxes wider than the class allows (``max_aspect``: model role -> class -> width / height)."""
+    keep = np.ones(len(det), dtype=bool)
+    ratio = (det["x2"] - det["x1"]) / (det["y2"] - det["y1"]).clip(lower=1e-6)
+    for role, limits in max_aspect.items():
+        for cls, limit in limits.items():
+            keep &= ~(
+                (det["model"] == role) & (det["class_name"] == cls) & (ratio > limit)
+            ).to_numpy()
+    return det[keep]
+
+
 def mask_vehicles(
     det: pd.DataFrame, vehicles: pd.DataFrame, vm: VehicleMask
 ) -> tuple[pd.DataFrame, int]:
@@ -180,6 +192,7 @@ class Detect(Stage):
             raw, thr, size, images[["image_id", "width", "height"]], ctx.corridor.camera, modes
         )
         det = merge_supplements(det, ctx.cfg, ctx.corridor.imagery)
+        det = drop_wide_boxes(det, {r: e.max_aspect for r, e in entries.items() if e.max_aspect})
         vm = ctx.cfg.models.vehicle_mask
         vpath = gpu_dir(ctx) / "vehicles_raw.parquet"
         if vm is not None and vpath.exists():

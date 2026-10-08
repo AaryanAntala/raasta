@@ -1,4 +1,4 @@
-import type { Finding, SegmentCollection } from "../api";
+import { REVIEWABLE, type Finding, type SegmentCollection } from "../api";
 
 /**
  * The strip along the road: condition, repair risk and findings on one kilometre axis.
@@ -14,7 +14,7 @@ export default function Dock({ segments, findings, selectedStart, onSegment }: {
   const end = Math.max(...feats.map((f) => f.properties.ch_end_m), 1);
   const at = (m: number) => `${(m / end) * 100}%`;
   const ticks = Array.from({ length: Math.floor(end / 1000) + 1 }, (_, k) => k);
-  const open = findings.filter((f) => ["missing", "damaged", "faded", "obscured"].includes(f.finding_type));
+  const open = findings.filter((f) => REVIEWABLE.includes(f.finding_type));
 
   return (
     <section className="dock" aria-label="Along the road">

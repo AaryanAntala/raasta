@@ -69,7 +69,7 @@ crack and pothole detectors on NH-352 are good; patches on NH-48 are mostly wron
 By rule: curve warning sign 4 right of 6; chevrons 2 of 3; edge and centre markings 6 of 8; junction sign 7 of 15 (6 were
 not needed; the reason was not recorded); barrier at a bridge approach 3 of 7 (the barrier was there in 4).
 Of the 8 results saying an asset is present, all 8 were right. **So about 6 in 10 "missing" findings are real; the rest
-are detector misses or rules that fire where they should not.** The NH-48 findings were not judged. For "faded"
+are detector misses or rules that fire where they should not.** On NH-48 (Mapillary imagery) the same audit gave **9 of 23 gap findings right (41%)**: 8 were detector misses, 5 should not have applied, 1 unclear; curve-warning-sign findings were right 0 of 4 and all 8 "present" results were right. Findings are weaker on NH-48 (distant, low-resolution frames). For "faded"
 markings the question "is the asset there" fits poorly, so those rows are the least reliable.
 
 **What this changes:** the missing-asset findings must stay proposals for an engineer to check (they are), the junction-sign

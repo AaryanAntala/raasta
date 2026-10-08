@@ -11,7 +11,7 @@ import {
 } from "maplibre-gl";
 // MapLibre looks for its worker next to its own file, which a bundler does not copy: bundle it and point to it.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import type { Finding, SegmentCollection } from "../api";
+import { REVIEWABLE, type Finding, type SegmentCollection } from "../api";
 import { isNarrow, useTheme } from "../ui";
 
 setWorkerUrl(workerUrl);
@@ -121,7 +121,7 @@ export default function MapView({ segments, findings, layer, showFindings, segme
     const m = map.current;
     if (!m || !loaded || !findings) return;
     // only findings that need a decision are drawn; the rest stay in the review and strip views
-    const shown = showFindings ? findings.filter((f) => ["missing", "damaged", "faded", "obscured"].includes(f.finding_type)) : [];
+    const shown = showFindings ? findings.filter((f) => REVIEWABLE.includes(f.finding_type)) : [];
     (m.getSource("findings") as GeoJSONSource).setData({
       type: "FeatureCollection",
       features: shown.map((f) => ({ type: "Feature", geometry: { type: "Point", coordinates: [f.lon, f.lat] },

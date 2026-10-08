@@ -1,8 +1,7 @@
-import { api, type Corridor, type Finding } from "../api";
+import { api, REVIEWABLE, type Corridor, type Finding } from "../api";
 import { ErrorNote, Loading, useLoad } from "../components/Status";
 import { useDecisions } from "../decisions";
 import AuditView from "./AuditView";
-import { REVIEWABLE } from "../components/Shell";
 import Icon from "../components/Icon";
 import { SignOff, WorksReport } from "./SignOff";
 

@@ -27,6 +27,9 @@ registry:
     sha256: 967687d00abec45f9352acac10f555d1a06bc04e439ede735ca5828f211b346e
     default_conf: 0.25
     class_conf: {}
+    # Human audit 8 Oct 2026: signs were right only 14 of 31 judged boxes; the 6 wrong boxes wider than twice their height
+    # (shop boards, gantry strips) were all wrong and no right box was that wide. Warning and regulatory signs are not.
+    max_aspect: {traffic_sign: 2.0}
     recall_target: {traffic_sign: 0.85, crash_barrier: 0.85, delineator: 0.85}
     licence_tier: poc
     untrained_classes: [crash_barrier, delineator]   # no labels yet: their requirements are not assessable

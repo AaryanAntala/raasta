@@ -13,7 +13,7 @@ Checked 8 October 2026. A person judged random samples of detections and of NH-3
 | Placement on the road (chainage) | projection from the camera | synthetic test within 2%; camera geometry measured by eye on dashcams | position error in metres **never measured against ground truth** |
 | IRC:82 rating per 100 m | composite of cracking and potholes only | unit tests against hand calculations | arithmetic verified; **not compared with a manual rating**. Ravelling and patching are not assessed. Almost every stretch is "Good". |
 | Forecast 3, 6, 12 months | HDM-4 relationships, Monte Carlo | unit tests; sensitivity | **no real time series to validate against.** Inputs are partly priors. |
-| Missing-asset findings | IRC rules vs detections | **human audit on NH-352:** 23 of 40 right (62%); 7 were detector misses, 7 the rule should not have applied | about 6 in 10 are real; junction-sign rule over-fires; NH-48 findings not judged; recall unmeasured |
+| Missing-asset findings | IRC rules vs detections | **human audit on NH-352:** 23 of 40 right (62%); 7 were detector misses, 7 the rule should not have applied | about 6 in 10 are real; junction-sign rule over-fires; **on NH-48: 9 of 23 right (41%)**; recall unmeasured. Cross-road junction findings were dropped (1 of 6 right) |
 | Works plan and optimiser | selects works for a budget | brute-force comparison in tests | arithmetic verified; unit rates borrowed from other states |
 | Review, sign-off, audit log | engineer decisions, hash chain | tests and browser test | works |
 | Register (new today) | every detection with chainage, size, photo | browser test | works; no severity grade |

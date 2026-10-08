@@ -107,6 +107,7 @@ def _context(
         "V_safe": float(attrs.get("v_safe_kmh", v_app)),
         "R": float(radius) if radius is not None else math.inf,
         "direction": attrs.get("direction"),
+        "junction_type": attrs.get("junction_type"),
         "curve_radius_max_m": cfg.pipeline.geometry.curve_radius_max_m.value,
         "warrants": warrants,
         "siting_distance": siting_distance(v_app, cfg),
@@ -427,6 +428,7 @@ def match_requirements(
         .reset_index(drop=True)
     )
     df.insert(0, "finding_id", [f"fnd_{i:05d}" for i in range(len(df))])
+    df["detail"] = None
     return df[cols]
 
 

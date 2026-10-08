@@ -57,7 +57,9 @@ rules:
     citation: "IRC:67-2012 §15.28 (school ahead) and Table 15.1"
     status: verified
   - id: JUNCTION_SIGN
-    trigger: {feature: junction}
+    # Cross roads are left out. Human audit 8 Oct 2026 (NH-352 and NH-48): side-road findings were right 8 of 10 times when
+    # judged, cross-road findings 1 of 6 (5 were "not required"), so cross roads wait until that is understood.
+    trigger: {feature: junction, where: "junction_type != 'cross_road'"}
     require:
       - asset: traffic_sign
         sign_type: "{junction_type}"

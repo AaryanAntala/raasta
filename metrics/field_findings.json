@@ -168,5 +168,162 @@
       ]
     },
     "note": "Judged by a person from the photos. Samples are small: read the ranges, not just the shares."
+  },
+  "nh48_delhi_manesar": {
+    "corridor": "nh48_delhi_manesar",
+    "run_id": "",
+    "reviewer": "Aaryan Antala (human review)",
+    "kind": "findings audit",
+    "gap_findings": {
+      "judged": 23,
+      "unsure": 1,
+      "right": 9,
+      "counts": {
+        "absent": 9,
+        "there": 8,
+        "not_required": 5,
+        "unsure": 1
+      },
+      "share_right": 0.409,
+      "ci95": [
+        0.233,
+        0.613
+      ]
+    },
+    "by_criticality": {
+      "advisory": {
+        "judged": 9,
+        "unsure": 0,
+        "right": 4,
+        "counts": {
+          "there": 4,
+          "absent": 4,
+          "not_required": 1
+        },
+        "share_right": 0.444,
+        "ci95": [
+          0.189,
+          0.733
+        ]
+      },
+      "critical": {
+        "judged": 4,
+        "unsure": 1,
+        "right": 0,
+        "counts": {
+          "there": 2,
+          "not_required": 1,
+          "unsure": 1
+        },
+        "share_right": 0.0,
+        "ci95": [
+          0.0,
+          0.562
+        ]
+      },
+      "major": {
+        "judged": 10,
+        "unsure": 0,
+        "right": 5,
+        "counts": {
+          "absent": 5,
+          "not_required": 3,
+          "there": 2
+        },
+        "share_right": 0.5,
+        "ci95": [
+          0.237,
+          0.763
+        ]
+      }
+    },
+    "by_rule": {
+      "BARRIER_BRIDGE_APPROACH": {
+        "judged": 6,
+        "unsure": 0,
+        "right": 2,
+        "counts": {
+          "there": 4,
+          "absent": 2
+        },
+        "share_right": 0.333,
+        "ci95": [
+          0.097,
+          0.7
+        ]
+      },
+      "CHEVRONS": {
+        "judged": 2,
+        "unsure": 0,
+        "right": 1,
+        "counts": {
+          "absent": 1,
+          "not_required": 1
+        },
+        "share_right": 0.5,
+        "ci95": [
+          0.095,
+          0.905
+        ]
+      },
+      "CURVE_DELINEATORS": {
+        "judged": 8,
+        "unsure": 0,
+        "right": 4,
+        "counts": {
+          "absent": 4,
+          "there": 2,
+          "not_required": 2
+        },
+        "share_right": 0.5,
+        "ci95": [
+          0.215,
+          0.785
+        ]
+      },
+      "CURVE_WARNING_SIGN": {
+        "judged": 4,
+        "unsure": 1,
+        "right": 0,
+        "counts": {
+          "there": 2,
+          "not_required": 1,
+          "unsure": 1
+        },
+        "share_right": 0.0,
+        "ci95": [
+          0.0,
+          0.562
+        ]
+      },
+      "JUNCTION_SIGN": {
+        "judged": 3,
+        "unsure": 0,
+        "right": 2,
+        "counts": {
+          "absent": 2,
+          "not_required": 1
+        },
+        "share_right": 0.667,
+        "ci95": [
+          0.208,
+          0.939
+        ]
+      }
+    },
+    "present_results": {
+      "judged": 8,
+      "unsure": 0,
+      "right": 8,
+      "counts": {
+        "there": 8
+      },
+      "share_right": 1.0,
+      "ci95": [
+        0.676,
+        1.0
+      ]
+    },
+    "note": "Judged by a person from the photos. Samples are small: read the ranges, not just the shares."
   }
 }

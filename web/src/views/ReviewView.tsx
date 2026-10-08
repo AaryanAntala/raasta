@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api, kmNum, label, type Corridor, type Decision, type Finding } from "../api";
+import { api, kmNum, label, REVIEWABLE, type Corridor, type Decision, type Finding } from "../api";
 import { EvidenceStrip } from "../components/Evidence";
 import { ErrorNote, Loading, useLoad } from "../components/Status";
 import { sendDecision, useDecisions, useReviewer } from "../decisions";
-import { REVIEWABLE } from "../components/Shell";
 import { isNarrow } from "../ui";
 
 type Req = { sign_type?: string; side?: string; window_start_m?: number; window_end_m?: number };
@@ -16,6 +15,11 @@ const SIGN: Record<string, string> = {
   t_junction: "T-junction warning sign",
 };
 const WHAT: Record<string, string> = { missing: "not found", damaged: "damaged", faded: "faded", obscured: "obscured" };
+const DISTRESS_TITLE: Record<string, string> = {
+  CRACKING_POOR: "Cracking, Poor band", CRACKING_FAIR: "Cracking, Fair band", CRACKING_GOOD: "Cracking, below the Fair band",
+  POTHOLE_POOR: "Pothole, Poor band", POTHOLE_SEEN: "Pothole",
+};
+const CRACKS = ["alligator_crack", "longitudinal_crack", "transverse_crack"];
 const RULE: Record<string, string> = {
   CURVE_WARNING_SIGN: "A curve warning sign is needed before this curve, because approach speed is more than 15 km/h above the safe speed on the curve.",
   CHEVRONS: "Chevron markers are needed along the outside of this curve.",
@@ -29,6 +33,7 @@ const RULE_SIGN: Record<string, string> = { CURVE_WARNING_SIGN: "Curve warning s
 const reqOf = (f: Finding, full?: Finding | null) => ((full?.requirement ?? f.requirement) ?? {}) as Req;
 /** Short title for the list; the detail view uses the exact sign type once the full record has loaded. */
 export const titleOf = (f: Finding, full?: Finding | null) => {
+  if (f.finding_type === "distress") return DISTRESS_TITLE[f.rule_id ?? ""] ?? "Pavement distress";
   const sign = reqOf(f, full).sign_type;
   const what = sign ? SIGN[sign] ?? `${label(sign)} sign` : RULE_SIGN[f.rule_id ?? ""] ?? label(f.asset_type ?? "asset");
   return `${what} ${WHAT[f.finding_type] ?? f.finding_type}`;
@@ -185,7 +190,7 @@ export default function ReviewView({ corridor }: { corridor: Corridor }) {
               </div>
 
               <EvidenceStrip corridorId={corridor.id} imageIds={cur.evidence_image_ids}
-                highlight={cur.asset_type === "traffic_sign" ? ["traffic_sign"] : undefined} />
+                highlight={cur.asset_type === "traffic_sign" ? ["traffic_sign"] : cur.finding_type === "distress" ? (cur.rule_id?.startsWith("POTHOLE") ? ["pothole"] : CRACKS) : undefined} />
 
               <div className="decide">
                 <div className="decision-buttons" role="group" aria-label="Your decision">
@@ -207,8 +212,8 @@ export default function ReviewView({ corridor }: { corridor: Corridor }) {
 
         {cur && (
           <aside className="rule-panel" aria-label="Rule and source">
-            <h3>What the rule requires</h3>
-            <p>{RULE[cur.rule_id ?? ""] ?? "The rule text is in the source below."}</p>
+            <h3>{cur.finding_type === "distress" ? "What was seen" : "What the rule requires"}</h3>
+            <p>{cur.finding_type === "distress" ? (cur.detail ?? "Road-surface distress was detected here.") : (RULE[cur.rule_id ?? ""] ?? "The rule text is in the source below.")}</p>
             {reqOf(cur, shown).window_start_m !== undefined && reqOf(cur, shown).window_end_m !== undefined && (
               <>
                 <h3>Where Raasta looked</h3>

@@ -291,7 +291,7 @@ Key: `req_id`.
 | `req_id` | string | no |
 | `rule_id` | string | no |
 | `feature_id` | string | no |
-| `asset_type` | string: traffic_sign \| crash_barrier \| delineator \| marking | no |
+| `asset_type` | string: traffic_sign \| crash_barrier \| delineator \| marking \| pavement | no |
 | `sign_type` | string | yes |
 | `side` | string | no |
 | `window_start_m` | double | no |
@@ -315,8 +315,8 @@ Key: `finding_id`.
 | `req_id` | string | yes |
 | `obs_id` | string | yes |
 | `rule_id` | string | yes |
-| `asset_type` | string: traffic_sign \| crash_barrier \| delineator \| marking | yes |
-| `finding_type` | string: missing \| damaged \| faded \| obscured \| present_ok \| not_assessable | no |
+| `asset_type` | string: traffic_sign \| crash_barrier \| delineator \| marking \| pavement | yes |
+| `finding_type` | string: missing \| damaged \| faded \| obscured \| present_ok \| not_assessable \| distress | no |
 | `criticality` | string: critical \| major \| advisory | yes |
 | `chainage_m` | double | no |
 | `evidence_image_ids` | list<item: string> | no |
@@ -324,6 +324,7 @@ Key: `finding_id`.
 | `confidence` | double | yes |
 | `citation` | string | yes |
 | `rule_status` | string: verified \| provisional | yes |
+| `detail` | string | yes |
 
 ## `interventions` (stage S14, `interventions.parquet`)
 

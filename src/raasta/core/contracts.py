@@ -53,10 +53,12 @@ ObsKind = Literal["distress", "asset"]
 Band = Literal["Poor", "Fair", "Good"]
 DrainState = Literal["drain_clear", "drain_blocked", "no_drain_visible", "not_visible"]
 HorizonLabel = Literal["0", "3", "6", "12", "monsoon_onset", "monsoon_end"]
-FindingType = Literal["missing", "damaged", "faded", "obscured", "present_ok", "not_assessable"]
+FindingType = Literal[
+    "missing", "damaged", "faded", "obscured", "present_ok", "not_assessable", "distress"
+]
 Criticality = Literal["critical", "major", "advisory"]
 RuleStatus = Literal["verified", "provisional"]
-AssetType = Literal["traffic_sign", "crash_barrier", "delineator", "marking"]
+AssetType = Literal["traffic_sign", "crash_barrier", "delineator", "marking", "pavement"]
 FeatureType = Literal[
     "curve",
     "reverse_bend",
@@ -311,6 +313,9 @@ class RequirementRow(Row):
     rule_status: RuleStatus
 
 
+LATE_NULLABLE: dict[str, tuple[str, ...]] = {"findings": ("detail",)}
+
+
 class FindingRow(Row):
     """S13 ``findings``: typed compliance and condition findings with evidence."""
 
@@ -327,6 +332,9 @@ class FindingRow(Row):
     confidence: float | None
     citation: str | None
     rule_status: RuleStatus | None
+    detail: (
+        str | None
+    )  # plain-language account of a pavement-distress finding (None for asset findings)
 
 
 class InterventionRow(Row):
@@ -588,6 +596,11 @@ def validate_frame(name: str, df: pd.DataFrame) -> pd.DataFrame:
     contract = get_contract(name)
     cols = columns(name)
     expected = [c.name for c in cols]
+    for late in LATE_NULLABLE.get(
+        name, ()
+    ):  # a column added after older runs were written: those read as null
+        if late not in df.columns:
+            df = df.assign(**{late: None})
     actual = [str(c) for c in df.columns]
     geometry_present = GEOMETRY_COLUMN in actual
     data_actual = [c for c in actual if c != GEOMETRY_COLUMN]

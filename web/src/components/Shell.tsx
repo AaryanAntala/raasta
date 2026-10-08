@@ -1,4 +1,4 @@
-import { api, type Corridor, type Finding } from "../api";
+import { api, REVIEWABLE, type Corridor, type Finding } from "../api";
 import { useDecisions } from "../decisions";
 import Icon, { type IconName } from "./Icon";
 import { useLoad } from "./Status";
@@ -34,7 +34,7 @@ export function parseRoute(hash: string): { tab: Tab; segment: string | null } {
   return { tab: known ? known.id : "home", segment: segment || null };
 }
 
-export const REVIEWABLE = ["missing", "damaged", "faded", "obscured"];
+export { REVIEWABLE };
 
 function Logo({ size = 26 }: { size?: number }) {
   return (

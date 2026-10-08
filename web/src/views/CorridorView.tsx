@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, kmNum, type Corridor, type Finding, type SegmentCollection } from "../api";
+import { api, kmNum, REVIEWABLE, type Corridor, type Finding, type SegmentCollection } from "../api";
 import Dock from "../components/Dock";
 import { ErrorNote, Loading, useLoad } from "../components/Status";
 import MapView, { LAYERS, type Layer } from "./MapView";
@@ -26,9 +26,12 @@ export default function CorridorView({ corridor, segmentId, onSegment }: {
   const total = corridor.segments.total;
   const rated = corridor.segments.assessable;
   const bands = corridor.segments.bands;
-  const critical = (findings ?? []).filter((f) => f.finding_type === "missing" && f.criticality === "critical").length;
+  const asset = (findings ?? []).filter((f) => f.finding_type !== "distress");
+  const surface = (findings ?? []).filter((f) => f.finding_type === "distress");
+  const critical = asset.filter((f) => f.finding_type === "missing" && f.criticality === "critical").length;
+  const surfaceBy = (c: string) => surface.filter((f) => f.criticality === c).length;
   const likelyRepair = segments.features.filter((f) => (f.properties.p_below_2_12m ?? 0) >= 0.5).length;
-  const actionable = (findings ?? []).filter((f) => ["missing", "damaged", "faded", "obscured"].includes(f.finding_type));
+  const actionable = (findings ?? []).filter((f) => REVIEWABLE.includes(f.finding_type));
 
   return (
     <div className={segmentId ? "corridor has-inspector" : "corridor"}>
@@ -71,6 +74,12 @@ export default function CorridorView({ corridor, segmentId, onSegment }: {
               <a href="#/review" className="attention-item">
                 <span className="attention-count num">{critical}</span>
                 <span>critical signs required by the rules but not found in the photos</span>
+              </a>
+            </li>
+            <li>
+              <a href="#/review" className="attention-item">
+                <span className="attention-count num">{surface.length}</span>
+                <span>road-surface findings (cracking and potholes): {surfaceBy("critical")} critical, {surfaceBy("major")} major, {surfaceBy("advisory")} advisory</span>
               </a>
             </li>
             <li>

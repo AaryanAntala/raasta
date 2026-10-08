@@ -271,6 +271,8 @@ class ModelEntry(_Strict):
     licence_tier: LicenceTier
     #: classes in the class list that were never in the training data (never reported absent)
     untrained_classes: list[str] = Field(default_factory=list)
+    #: widest allowed box (width / height) per class; wider boxes are dropped (shop boards, gantries, text strips)
+    max_aspect: dict[str, float] = Field(default_factory=dict)
     #: whole frame, or native-resolution tiles of the road band (corridor camera geometry)
     inference: Literal["full", "band"] = "full"
     # Inference settings (Ultralytics defaults for NMS; they are fixed so results are reproducible).
@@ -383,10 +385,16 @@ class RatingBands(_Strict):
         return self
 
 
+class DistressFindingsCfg(_Strict):
+    #: segments with measured cracking below this share of their area are not listed as findings
+    cracking_report_from_pct: Sourced[float]
+
+
 class Irc82Config(_Strict):
     highway: dict[str, DistressParam]
     bands: RatingBands
     preventive_before_rating: Sourced[float]
+    distress_findings: DistressFindingsCfg
 
     @model_validator(mode="after")
     def _params(self) -> Irc82Config:

@@ -32,6 +32,10 @@ export default function AboutView({ corridor }: { corridor?: Corridor }) {
           <li>Detectors find cracks, potholes, signs and faded markings; each detection is placed on the road by chainage.</li>
           <li>Each 100 m segment gets an IRC:82-2015 condition rating from the areas of distress seen; segments seen too little are
             marked not assessable instead of guessed.</li>
+          <li>Cracking and potholes become findings you can review, with photos: a 100 m stretch in the Poor band of IRC:82
+            Table 5.1 is critical, Fair is major, and lesser cracking (from 1% of the surface) and every pothole are listed as
+            advisory and major so that nothing the photos show is hidden. Most stretches rate Good, so most distress findings
+            are advisory.</li>
           <li>IRC:67 and IRC:119 rules say which signs and barriers each curve, junction, school and bridge needs; the system
             compares this with what it saw.</li>
           <li>Deterioration over 3, 6 and 12 months follows HDM-4 relationships with stated assumptions and an uncertainty band.</li>
