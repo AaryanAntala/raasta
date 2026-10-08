@@ -1,195 +1,179 @@
-# Raasta demo video: complete shooting script (form item 11, under 5 minutes)
+# Raasta: the voice-over script (form item 11)
 
-**How to use this.** Every beat starts with **GO TO**, naming the exact place to click, so you can record straight through in order.
-*Italics* are what is on screen. "Quoted text" is what you say. 645 spoken words: **4 min 36 s of speech**, about **4 min 46 s** finished once you add the
-title card and pauses. The ingestion footage is sped up to run under the section 3 voice-over, so it costs no extra time.
+**How to read this.** It is written as one continuous speech. Each paragraph begins with **▶ GO TO**, the exact place on screen to be
+at *while you say that paragraph*. Paragraphs hand over to each other ("So how does it see?", "Now the part that matters most"), so
+keep the thread and do not stop between them. *Italics* are stage directions, not spoken.
 
-**The brief asks for:** business problem, potential impact, methodology, the PoC, the outcome, other relevant points. Each is tagged
-below. **Scoring weights:** Technical Solutioning 40, Unique Value 15, Responsible AI 15, Team 15, Execution 15.
+**Length.** This full version is **846 spoken words, about 6:03** at a calm 140 words a minute, so it runs over the limit on purpose: record it all first. The submission needs **under 5:00**, and the title card and pauses add about 15 seconds, so use the **cut list at the end** (10 cuts, about 180 words, 1:17): applying all of them brings the speech to **about 4:45**, or about 5:00 finished. Apply them in order and stop as soon as the edited video is under 4:55.
 
-**Every number here is live on the NH-352 result.** Check it on screen before recording; if a number differs, say what is on screen.
-
----
-
-## 1 · COLD OPEN (0:00 – 0:20) · hook
-**GO TO: no app yet.** A montage, about one second each: a dashcam frame, detection boxes appearing on it, the corridor map in red and
-green, the budget slider moving, then the word **Raasta**. Music up, then under the voice.
-
-*On screen: montage, then the title card.*
-
-> "Somewhere on a highway right now, a curve has no warning sign. A crack is becoming a pothole. Nobody knows until someone is hurt.
-> Raasta finds it first. **One drive in** — what's wrong, what's missing, what fails next, and what to fix with your budget."
-
-**Hold two seconds of silence on the title card.** Confidence reads as pace.
+**The brief it answers:** business problem · potential impact · methodology · the PoC · the outcome · other relevant points.
+**The numbers are live on the NH-352 result;** if one on your screen differs, say what you see.
 
 ---
 
-## 2 · THE PROBLEM (0:20 – 0:40) · business problem + impact
-**GO TO: the app's Start screen** — the blank one with "Analyse a new road" and "Previous results". Do not open a result yet.
+## ACT 1 · WHY THIS EXISTS
 
-*On screen: the Start screen. Optionally overlay each figure as you say it.*
+**▶ GO TO: nothing yet.** A fast montage, a second each: a dashcam frame; boxes snapping onto it; the corridor map in red and green;
+the budget slider moving; then the word **Raasta**. Music up, then under the voice.
 
-> "India recorded one lakh seventy-seven thousand road deaths in 2024; over a third on National Highways, two percent of the network.
-> Crash audits keep finding what was *missing* — a sign, a marking, a barrier. And surveys cost crores, so roads are repaired only
-> after they fail."
+> Somewhere on a highway right now, a curve has no warning sign. A crack is quietly becoming a pothole. And nobody knows until someone
+> is hurt. We built Raasta to find it first. One drive goes in. Out comes what is wrong, what is missing, what fails next, and what
+> to fix with the money you have.
 
----
+*Two seconds of silence on the title card.*
 
-## 3 · INGESTION (0:40 – 1:05) · the PoC, step 1
-**GO TO: sidebar → "Analyse a new road".** Choose `nh352_rohtak_issues_clip_4min.mp4` and `nh352_rohtak_dashcam_2026-03-11.gpx`, type
-the name "NH-352 issues demo", leave field of view at 90, press the button. Record the progress list, then **speed it up about 40× in
-the editor** with a small "sped up" label.
+**▶ GO TO: the Start screen** (blank, with "Analyse a new road" and "Previous results"). Do not open anything yet.
 
-*On screen: the upload form, then the lines ticking — cutting frames · finding the road in OpenStreetMap · placing frames on the road ·
-blurring people and vehicles · finding damage · finding signs and barriers · analysis.*
+> So why does this matter? India recorded one lakh seventy-seven thousand road deaths in 2024; over a third on National Highways,
+> two percent of the network. Crash audits keep finding the same cause: something missing. A sign. A marking. A barrier. Yet surveys
+> cost crores, so roads are repaired after they fail.
 
-> "The entire input: a dashcam video and its GPS track. No survey vehicle. Raasta cuts a frame every few metres, works out which road
-> you drove from OpenStreetMap, and blurs every face and number plate before anything is stored. Four minutes of driving, sped up."
+> Existing tools list what is on the road. The safety-critical question is what is not. That is what we built.
 
 ---
 
-## 4 · THE CONDITION MAP (1:05 – 1:26) · methodology
-**GO TO: Start → "Previous results" → "NH-352 Rohtak dashcam drive, 11 Mar 2026".** You land on the **Corridor** tab. Let the map draw,
-then pan slowly along the coloured line.
+## ACT 2 · FROM A VIDEO TO A ROAD
 
-*On screen: 30.2 km coloured by IRC:82 band, with the strip along the bottom.*
+**▶ GO TO: sidebar → "Analyse a new road".** Choose `nh352_rohtak_issues_clip_4min.mp4` and `nh352_rohtak_dashcam_2026-03-11.gpx`, type
+"NH-352 issues demo", leave the field of view at 90, press Start. Record the progress list and **speed it up about 40x**, with a small
+"sped up" label.
 
-> "The finished run of that road: thirty kilometres, fifteen hundred frames. Every hundred metres is rated under IRC:82, the Indian
-> code, from the crack and pothole area measured. Two hundred and ninety-eight stretches rate Good, five Fair. The road is in decent
-> shape, and the system says so."
+> It starts simply. The entire input is a dashcam video and its GPS track. No survey vehicle. Raasta cuts a frame every few metres,
+> matches the GPS to OpenStreetMap to find the road, and places every frame on it by chainage. Before anything is stored, every face,
+> number plate and vehicle is blurred. Four minutes of driving, sped up.
 
----
+*Let the progress list finish. Cut to the finished result.*
 
-## 5 · HOW IT SEES, AND WHAT WE TRAINED (1:26 – 1:58) · methodology, the detectors
-**GO TO: sidebar → "Register: distress & assets".** Scroll the table a little, open one row's photo, and let the box on the photo show.
-*If you have two spare seconds, cut to "About & method" → "Detector evaluation (public datasets)" and show the table.*
+**▶ GO TO: Start screen → "Previous results" → "NH-352 Rohtak dashcam drive, 11 Mar 2026".** You land on the **Corridor** tab. Let the map
+draw, then pan slowly along the line.
 
-*On screen: the register — 1,207 rows, each with chainage, size, confidence and a photograph with its box.*
-
-> "Under the hood these are YOLO object detectors, started from COCO and trained on open data. Cracks and potholes: about
-> twenty-four thousand road images from six countries, plus Beijing street view. Signs: twenty-nine thousand boxes from Mapillary's
-> sign dataset, and a second classifier that names sixteen Indian sign types. Barriers: Mapillary's own labels of Indian highways.
-> Every box is projected onto the road, merged with other views of the same object, and placed by chainage."
+> That was a small clip. Here is a full drive: thirty kilometres, fifteen hundred frames. Each hundred metres gets an IRC:82
+> condition rating, the Indian code, from the crack and pothole area actually measured. Two hundred and ninety-eight stretches rate
+> Good, five Fair. The road is in decent shape, and the system says so.
 
 ---
 
-## 6 · FINDINGS, AND THE MISSING SIGN (1:58 – 2:24) · unique value
-**GO TO: sidebar → "Review findings" → filter "Critical".** Click the curve warning sign at km 10.29 and let the photos load.
+## ACT 3 · HOW IT SEES
 
-*On screen: the finding, its evidence photos, the IRC clause, the chainage.*
+**▶ GO TO: sidebar → "Register: distress & assets".** Scroll the table slowly, then open one row's photo so the detection box shows.
+*If you have spare seconds, cut to "About & method" → "Detector evaluation (public datasets)" and show the table.*
 
-> "Detection is the easy half. What *should* be here, and isn't? The IRC codes say what every curve, junction and bridge requires;
-> Raasta checks that against what the camera saw. Six critical findings — each a sharp curve with no warning sign. And the engineer
-> isn't asked to trust a score: they see the clause, the photograph, and the chainage."
-
----
-
-## 7 · THE REFUSAL (2:24 – 2:41) · Responsible AI — **do not cut this**
-**GO TO: still in "Review findings"** — clear the filter and scroll to any finding marked "not assessable".
-
-*On screen: a "not assessable" finding.*
-
-> "Now watch what it does when it can't see. It doesn't guess. It says **not assessable**, and puts that stretch on the re-survey
-> list. A system that only ever shows you what worked isn't one you can hand a budget to."
+> So how does it see? Each of these twelve hundred rows is a detection, with its photograph. Underneath are YOLO detectors, started
+> from a general COCO model and trained on open data: twenty-four thousand road images from six countries for cracks and potholes;
+> twenty-nine thousand boxes for signs, plus a classifier naming sixteen Indian sign types; and Mapillary's labels of Indian highways
+> for barriers. Each box is projected onto the road, merged with other views of the same object, and placed by chainage.
 
 ---
 
-## 8 · WHAT FAILS NEXT (2:41 – 2:57) · unique value
-**GO TO: Corridor tab → click the stretch at km 8.7** (or any stretch the panel flags as at risk). The forecast chart opens in the side
-panel.
+## ACT 4 · WHAT IS WRONG, AND WHAT IS MISSING
 
-*On screen: the rating now, and the 3, 6 and 12-month fan with its range.*
+**▶ GO TO: sidebar → "Review findings" → filter "Major".** Open a cracking or pothole finding and let the photos and the band load.
 
-> "And it looks forward. This stretch rates one point eight today; in twelve months, one point three — past the point where
-> resurfacing stops being optional. HDM-4 relationships, as a range. That's the blind spot in current practice."
+> A register is a list; engineers need findings. So cracks and potholes become findings, with photographs and the IRC band that set
+> their severity.
 
----
+**▶ GO TO: still in "Review findings" → filter "Critical".** Click the curve warning sign at km 10.29 and let the photos load.
 
-## 9 · WHERE TO GO FIRST (2:57 – 3:09) · the PoC
-**GO TO: sidebar → "Km sections: where to go first".** Point at the first row.
+> Now the part that matters most. Detection tells you what is there; an authority needs what should be there and is not. IRC:67
+> and 119 say what every curve, junction and bridge requires, and Raasta checks that against the camera. Six critical findings here:
+> a sharp curve with no warning sign.
 
-*On screen: five-kilometre blocks ranked worst first.*
+> And the engineer is not shown a model's score. They see the clause, the photograph of the place it is missing, and the chainage to
+> drive to.
 
-> "Which answers what a project director actually asks: where do I send a team on Monday? Kilometre ten to fifteen — three critical
-> missing assets and sixty-six lakh of candidate works."
+**▶ GO TO: still in "Review findings" → clear the filter, scroll to any finding marked "not assessable".**
 
----
-
-## 10 · THE BUDGET DECISION (3:09 – 3:36) · the PoC, the outcome
-**GO TO: sidebar → "Plan works".** Set the budget to **25 lakh** and let it solve. Scroll down to "If the rest waits".
-
-*On screen: the works chosen, the benefit range, the deferred list.*
-
-> "Then the decision. Enter what you have — twenty-five lakh — and an exact optimiser picks the works with the most benefit: a
-> hundred and seventeen works, forty-two assets fixed, seven kilometres treated. Benefit about one point eight crore, as a range,
-> because an honest estimate has one. Two hundred and eight items deferred, each with its cost of waiting."
+> Equally important is what it does when it cannot tell. It does not guess. It says not assessable, and puts that stretch on the
+> re-survey list. A system that only shows you what worked is not one you can hand a budget to.
 
 ---
 
-## 11 · SIGN-OFF AND AUDIT TRAIL (3:36 – 3:55) · Responsible AI
-**GO TO: "Review findings"** — Accept one finding, Correct another with a short note. **Then sidebar → "Reports & sign-off" → "Sign off
-this plan".** Show the audit log panel.
+## ACT 5 · WHAT FAILS NEXT, AND WHERE TO GO
 
-*On screen: the two decisions, then the signed report with its fingerprint, then the hash-chained log.*
+**▶ GO TO: Corridor tab → click the stretch at km 8.7.** The forecast fan opens in the side panel.
 
-> "Nothing here is decided by a model. The engineer accepts, corrects or rejects every finding, saved with their name and the time.
-> A plan can only be signed once every critical finding has one — and every step goes into a tamper-evident hash chain."
+> And what about next March? For every stretch, Raasta forecasts three, six and twelve months ahead. This one rates one point eight
+> now and one point three in a year, past the point where resurfacing stops being optional. HDM-4 relationships, as a range.
 
----
+**▶ GO TO: sidebar → "Km sections: where to go first".** Point at the first row.
 
-## 12 · HOW WELL IT WORKS, HONESTLY (3:55 – 4:19) · outcome, Responsible AI
-**GO TO: sidebar → "About & method"**, scroll to "Detector precision on our corridors, checked by a person".
-
-*On screen: the human audit tables, then the limitations list below them.*
-
-> "We checked ourselves by eye, and published it. Barriers sixteen of sixteen. Alligator cracking, sixteen of sixteen. Potholes,
-> eight of eight. Signs and faded markings: about half — our weakest class. Of forty missing-asset findings, twenty-three were right,
-> so they stay proposals. On public test images the crack and pothole model scores about point four eight mean average precision; the
-> field audit is the number we trust."
+> That becomes one practical question: where do I send a team on Monday? Kilometre ten to fifteen has three critical missing assets
+> and sixty-six lakh of candidate works. Block by block, it is a contractor scorecard.
 
 ---
 
-## 13 · THE CLOSE (4:19 – 4:45) · impact, path to MVP, team
-**GO TO: Start screen.** Caption the live URL on screen and hold it. Team names at the end.
+## ACT 6 · FROM FINDINGS TO A FUNDED DECISION
 
-*On screen: the Start screen, the URL caption, then the team card.*
+**▶ GO TO: sidebar → "Plan works".** Set the budget to **25 lakh** and let it solve. Scroll down to "If the rest waits".
 
-> "All of this, from **one drive**. Every engineer decision is a labelled example, so using Raasta is how Raasta improves. On patrol
-> vehicles already covering the network, it's near-zero marginal cost. The link is live, no login — upload your own road. Raasta, by
-> [names and roles], Vorpix Technologies."
+> Then the decision. Enter what you have, twenty-five lakh, and an exact optimiser picks the works with the most benefit: a hundred
+> and seventeen works, forty-two assets fixed, seven kilometres treated, benefit about one point eight crore, shown as a range because
+> an honest estimate has one.
 
-**Last frame: the URL alone, held three seconds, in silence.**
+> Two hundred and eight items are deferred, each with its cost of waiting. A pre-monsoon plan reprioritises drainage.
+
+**▶ GO TO: "Review findings" → Accept one finding, Correct another with a short note.** Then sidebar → "Reports & sign-off" → "Sign
+off this plan". Show the audit log.
+
+> Nothing here is decided by a model. The engineer accepts, corrects or rejects every finding, saved with their name and the time. A
+> plan can be signed only when every critical finding has a decision, and every step enters a tamper-evident hash chain.
 
 ---
 
-# Reference
+## ACT 7 · CAN YOU TRUST IT, AND WHERE DOES IT GO
 
-## Mention in one line only, if you have spare seconds
-Strip chart · Survey & monsoon (drainage before the rains, and the re-survey list) · Changes between surveys (compare two drives of the
-same road) · the night drive (signs only, recognised automatically) · 739 automated tests · OpenAPI docs at `/docs`.
-**If you run over 5:00, cut in this order:** last two sentences of section 5 → section 9 → section 8.
+**▶ GO TO: sidebar → "About & method"**, scroll to "Detector precision on our corridors, checked by a person".
 
-## The four moments that make this memorable
-1. **The refusal** (7) — almost nobody demonstrates their system declining to answer. Worth more than a perfect number.
-2. **The invitation** (13) — "upload your own road" is a confidence signal no slide can fake, and uploads really are on.
-3. **The clause, not the score** (6) — the difference between a detection demo and something usable in a contract.
-4. **The flywheel** (13) — turns the weakest part of the demo into the strongest part of the roadmap.
+> So how good is it? We checked ourselves, by eye, and published it. Barriers, sixteen of sixteen. Alligator cracking, sixteen of
+> sixteen. Potholes, eight of eight. Signs and faded markings, about half, our weakest class. Of forty missing-asset findings,
+> twenty-three were right, so they stay proposals. On public test images the model scores about point four eight mean average
+> precision. The field audit is the number we trust.
 
-**Refrain:** say "one drive" at the open and at the close. Repetition is what people quote back.
+> We show this because an engineer's tool has to say where it is weak, and because that is where the opportunity is.
 
-## Delivery
+**▶ GO TO: Start screen.** Caption the live URL on screen and hold it. Team names at the end.
+
+> Every engineer decision is a labelled example, so using Raasta is how Raasta improves. A few hundred of Rodic's own frames would lift
+> signs and markings, and a better detector drops in without touching the rest. On patrol vehicles already covering the network, this
+> is continuous condition data at almost no marginal cost.
+
+> All of this, from one drive. And do not take our word for it: the link is live, no login. Upload a clip of your own road and watch it
+> come back rated and costed. This is Raasta, by [names and roles], Vorpix Technologies. Thank you.
+
+*Last frame: the live URL alone, held three seconds, in silence.*
+
+---
+
+# CUT LIST: to get under 5:00
+
+Drop these in order until the edited video is under 5:00. Each is a whole sentence or paragraph, so the flow survives.
+
+1. **Act 7:** the paragraph "We show this because...".
+2. **Act 6:** the sentence "Two hundred and eight items are deferred..." paragraph.
+3. **Act 1:** the paragraph "Existing tools list what is on the road...".
+4. **Act 4:** the "Major" paragraph ("A register is a list...") and its GO TO; go straight to Critical.
+5. **Act 7:** the second sentence of the closing paragraph ("A few hundred of Rodic's own frames...").
+6. **Act 5:** "Block by block, it is a contractor scorecard."
+7. **Act 3:** the sentence "Each box is projected onto the road, merged with other views...".
+8. **Act 7:** the sentence "On public test images the model scores about point four eight mean average precision."
+9. **Act 5:** the whole Km sections paragraph and its GO TO (it is a feature to name, not essential).
+10. **Act 2:** "That was a small clip." (start at "Here is a full drive").
+
+**Never cut:** the "not assessable" paragraph (your Responsible AI moment), the ingestion paragraph, the curve-sign finding, the audit
+numbers, and the closing invitation to upload a road.
+
+# DELIVERY
+- Say it as a story, not a list. The linking sentences ("So how does it see?", "Now the part that matters most") carry the viewer;
+  do not swallow them.
 - Numbers slowly; adjectives never. "Twenty-three of forty" lands. "Incredibly accurate" invites doubt.
-- Never apologise on camera. Say "this is where we are weakest, and here is the fix".
-- Say "we" for the team and "the engineer" for the user — never "the user".
-- Keep every claim checkable: judges can open the app and the testing report while scoring.
+- Never apologise on camera. Weak numbers get "this is where we are weakest, and here is the fix".
+- Say "we" for the team and "the engineer" for the user, never "the user".
+- Keep every claim checkable; judges can open the app and the testing report while scoring.
 
-## Preparation and shot list
-1. Open the hosted app in a **private window**, zoom to 125%, hard refresh.
-2. Visit Corridor, Review, Km sections, Plan and About once first, so nothing loads slowly on camera.
-3. Record the ingestion run first (about 25 minutes for the 4-minute clip), then everything else on the **full NH-352 result**.
-4. Never show `.env`, tokens, or the Kaggle and AWS consoles.
-5. Record audio separately if you can; capture at 1080p; move the cursor slowly.
-
-## Publishing (form item 11)
-YouTube, **Unlisted or Public**, title: "Raasta: from a dashcam drive to a signed road-works plan (Rodic InfraAI Challenge 2026)".
-Check in a private window that it plays without signing in and shows a duration under 5:00.
+# PREPARATION
+1. Hosted app in a **private window**, zoom 125%, hard refresh. Visit Corridor, Review, Km sections, Plan and About once so nothing
+   loads slowly on camera.
+2. Record the ingestion run first (about 25 minutes for the 4-minute clip), then everything else on the **full NH-352 result**.
+3. Never show `.env`, tokens, or the Kaggle and AWS consoles. Capture at 1080p, move the cursor slowly, record audio separately if you can.
+4. Upload to YouTube **Unlisted or Public**, title "Raasta: from a dashcam drive to a signed road-works plan (Rodic InfraAI Challenge
+   2026)". Check in a private window that it plays without signing in and shows under 5:00.
