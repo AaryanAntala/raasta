@@ -2,7 +2,7 @@
   "nh48_delhi_manesar": {
     "corridor": "nh48_delhi_manesar",
     "run_id": "20261003T140805Z-dee56d67",
-    "reviewer": "Aaryan Antala (human review)",
+    "reviewer": "Aaryan Antalam (human review)",
     "kind": "field precision audit",
     "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
     "per_class": {
@@ -16,7 +16,7 @@
           0.301,
           0.752
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "crash_barrier": {
         "n": 16,
@@ -28,7 +28,7 @@
           0.796,
           1.0
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "delineator": {
         "n": 16,
@@ -40,7 +40,7 @@
           0.64,
           0.965
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "longitudinal_crack": {
         "n": 16,
@@ -52,7 +52,7 @@
           0.152,
           0.583
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "patch": {
         "n": 14,
@@ -64,7 +64,7 @@
           0.04,
           0.399
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "pothole": {
         "n": 13,
@@ -76,7 +76,7 @@
           0.354,
           0.848
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "traffic_sign": {
         "n": 16,
@@ -88,7 +88,7 @@
           0.185,
           0.614
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "transverse_crack": {
         "n": 1,
@@ -97,7 +97,7 @@
         "unsure": 1,
         "precision": null,
         "ci95": null,
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       }
     },
     "pooled": {
@@ -113,7 +113,7 @@
   "nh352_rohtak_20260311": {
     "corridor": "nh352_rohtak_20260311",
     "run_id": "20261005T111102Z-a02766ba",
-    "reviewer": "Aaryan Antala (human review)",
+    "reviewer": "Aaryan Antalam (human review)",
     "kind": "field precision audit",
     "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
     "per_class": {
@@ -127,7 +127,7 @@
           0.806,
           1.0
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "crash_barrier": {
         "n": 16,
@@ -139,7 +139,7 @@
           0.806,
           1.0
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "longitudinal_crack": {
         "n": 16,
@@ -151,7 +151,7 @@
           0.48,
           0.891
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "marking_faded": {
         "n": 16,
@@ -163,7 +163,7 @@
           0.332,
           0.769
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "patch": {
         "n": 2,
@@ -175,7 +175,7 @@
           0.095,
           0.905
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "pothole": {
         "n": 8,
@@ -187,7 +187,7 @@
           0.676,
           1.0
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "traffic_sign": {
         "n": 16,
@@ -199,7 +199,7 @@
           0.301,
           0.752
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       },
       "transverse_crack": {
         "n": 16,
@@ -211,7 +211,7 @@
           0.717,
           0.989
         ],
-        "reviewer": "Aaryan Antala (human review)"
+        "reviewer": "Aaryan Antalam (human review)"
       }
     },
     "pooled": {

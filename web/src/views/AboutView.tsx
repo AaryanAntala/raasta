@@ -165,6 +165,10 @@ export default function AboutView({ corridor }: { corridor?: Corridor }) {
         )}
       </section>
       <section>
+        <h2>Team</h2>
+        <p>Built by the Vorpix Technologies team: Aaryan Antalam, Unnath, Ramya and Krishna.</p>
+      </section>
+      <section>
         <h2>Data and privacy</h2>
         <p>Imagery © Mapillary contributors (CC BY-SA 4.0); faces and number plates are blurred before any image is shown, and only
           blurred copies are ever served. Road geometry © OpenStreetMap contributors (ODbL). No personal data is collected; the

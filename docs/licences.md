@@ -1,7 +1,7 @@
 # Licences, attribution and open-source components (form item 12)
 
 **Original work.** The pipeline, rules, forecast, economics, API, web application and evaluation tools in this
-repository were written by the Vorpix Technologies team for this challenge. Third-party data and software are listed
+repository were written by the Vorpix Technologies team (Aaryan Antalam, Unnath, Ramya and Krishna) for this challenge. Third-party data and software are listed
 below and are used under their stated licences.
 
 ## Data and attribution

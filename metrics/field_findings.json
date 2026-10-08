@@ -2,7 +2,7 @@
   "nh352_rohtak_20260311": {
     "corridor": "nh352_rohtak_20260311",
     "run_id": "",
-    "reviewer": "Aaryan Antala (human review)",
+    "reviewer": "Aaryan Antalam (human review)",
     "kind": "findings audit",
     "gap_findings": {
       "judged": 40,
@@ -172,7 +172,7 @@
   "nh48_delhi_manesar": {
     "corridor": "nh48_delhi_manesar",
     "run_id": "",
-    "reviewer": "Aaryan Antala (human review)",
+    "reviewer": "Aaryan Antalam (human review)",
     "kind": "findings audit",
     "gap_findings": {
       "judged": 23,

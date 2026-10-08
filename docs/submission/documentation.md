@@ -53,3 +53,6 @@ component are listed in [licences](licences.md); datasets are described in the [
 Ravelling, patching, edge break, drainage state and the condition of signs and barriers are not assessed; recall is not measured;
 the sign detector is the weakest part (about half of its boxes are not real signs); costs use other states' schedules of rates until
 Rodic's own are loaded. The [testing report](testing_report.md) lists every measured number and every limit.
+
+## 6. Team
+Raasta was built by the Vorpix Technologies team: Aaryan Antalam, Unnath, Ramya and Krishna.

@@ -1,7 +1,7 @@
 # Raasta
 
 Road condition, safety-asset compliance and budget planning from street-level imagery, built for the Rodic InfraAI
-Innovation Challenge 2026 (Theme 02: AI for Roads, Bridges & Tunnels).
+Innovation Challenge 2026 (Theme 02: AI for Roads, Bridges & Tunnels) by the Vorpix Technologies team: Aaryan Antalam, Unnath, Ramya and Krishna.
 
 From street-level photos of a highway Raasta produces: damage and roadside assets placed on the road by chainage, an
 IRC:82-2015 condition rating per 100 m, a deterioration forecast with uncertainty (HDM-4 relationships), checks of

@@ -131,14 +131,14 @@ off this plan". Show the audit log.
 
 > We show this because an engineer's tool has to say where it is weak, and because that is where the opportunity is.
 
-**▶ GO TO: Start screen.** Caption the live URL on screen and hold it. Team names at the end.
+**▶ GO TO: Start screen.** Caption the live URL on screen and hold it. As you say the names, show a team card: **Aaryan Antalam · Unnath · Ramya · Krishna, Vorpix Technologies**.
 
 > Every engineer decision is a labelled example, so using Raasta is how Raasta improves. A few hundred of Rodic's own frames would lift
 > signs and markings, and a better detector drops in without touching the rest. On patrol vehicles already covering the network, this
 > is continuous condition data at almost no marginal cost.
 
 > All of this, from one drive. And do not take our word for it: the link is live, no login. Upload a clip of your own road and watch it
-> come back rated and costed. This is Raasta, by [names and roles], Vorpix Technologies. Thank you.
+> come back rated and costed. This is Raasta, by Aaryan Antalam, Unnath, Ramya and Krishna, of Vorpix Technologies. Thank you.
 
 *Last frame: the live URL alone, held three seconds, in silence.*
 

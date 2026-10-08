@@ -33,7 +33,7 @@ Status as of 8 October 2026. Every number below can be regenerated from the repo
 
 ## 3a. Human audit (8 October): the numbers to trust
 
-A member of the team (Aaryan Antala) judged random samples from the two largest corridors, looking at each photo, with the
+A member of the team (Aaryan Antalam) judged random samples from the two largest corridors, looking at each photo, with the
 review pages from `raasta eval sample` and `raasta eval findings`. Results are in `metrics/field_audit_human.json` and
 `metrics/field_findings.json`. Samples are 16 boxes per class at most, so every share has a wide range
 (`ci95` in the files). Not judged: 1 box on each corridor and 2 findings were left blank and are counted as unclear.

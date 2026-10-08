@@ -27,7 +27,7 @@ Record it from `docs/submission/video_script.md` (about 4 min 40 s). Upload as *
 window that it plays without signing in, and that the length shown is under 5:00.
 
 ## 12. Confirm original work and acknowledge open-source components
-"We confirm that Raasta is the original work of Vorpix Technologies, created for the Rodic InfraAI Innovation Challenge 2026. Its
+"We confirm that Raasta is the original work of Vorpix Technologies (Aaryan Antalam, Unnath, Ramya and Krishna), created for the Rodic InfraAI Innovation Challenge 2026. Its
 pipeline, rules, forecast, economics, optimiser, API and web application were written by our team, with AI coding assistance (Claude
 Code). Third-party data, models and software are used under their stated licences and are acknowledged in the licences page
 (https://34-233-204-218.sslip.io/pages/licences.html): Mapillary, OpenStreetMap, ThirdEye Labs, RDD2022, SVRDD, AHRV, MTSD
