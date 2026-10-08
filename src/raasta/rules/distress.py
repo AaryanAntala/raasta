@@ -30,14 +30,19 @@ def _names(counts: pd.Series) -> str:
 
 
 def distress_findings(
-    obs: pd.DataFrame, distress: pd.DataFrame, segments: pd.DataFrame, cfg: Config
+    obs: pd.DataFrame,
+    distress: pd.DataFrame,
+    segments: pd.DataFrame,
+    cfg: Config,
+    blind: frozenset[str] = frozenset(),
 ) -> list[dict[str, Any]]:
-    """Finding rows (without ``finding_id``) in the ``findings`` contract."""
+    """Finding rows (without ``finding_id``) in the ``findings`` contract. Classes the detectors cannot see on this
+    imagery (``blind``, for example every damage class on a night drive) never become findings."""
     hw = cfg.irc82.highway
     floor = cfg.irc82.distress_findings.cracking_report_from_pct.value
     seg = segments.reset_index(drop=True)
     dist = distress.set_index("segment_id")
-    d = obs[obs["kind"] == "distress"]
+    d = obs[(obs["kind"] == "distress") & ~obs["class_name"].isin(blind)]
     where = np.clip(
         np.searchsorted(seg["ch_start_m"].to_numpy(), np.round(d["chainage_m"].to_numpy(), 3), side="right") - 1,
         0, max(len(seg) - 1, 0),

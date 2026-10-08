@@ -109,3 +109,17 @@ def test_junction_rule_skips_cross_roads_only(cfg: Config) -> None:
         bool(safe_eval(where, {"junction_type": t}))
         for t in ("side_road", "t_junction", "cross_road")
     ] == [True, True, False]
+
+
+def test_blind_classes_never_become_findings(cfg: Config) -> None:
+    obs = _obs(
+        [
+            ("p0", "pothole", 20.0, 16.0, 9.0, 30.0, 1, "i0", 0.7),
+            ("c0", "alligator_crack", 150.0, 7.0, 6.0, 8.0, 1, "i1", 0.7),
+        ]
+    )
+    blind = frozenset({"pothole", "alligator_crack"})
+    assert (
+        distress_findings(obs, _distress([0.0, 7.0, 0.0, 0.0], [0.0] * 4), SEGMENTS, cfg, blind)
+        == []
+    )

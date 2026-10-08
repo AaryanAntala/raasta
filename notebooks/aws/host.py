@@ -2,6 +2,7 @@
 
     uv run --with boto3 python notebooks/aws/host.py up        # pack, upload, start the server
     uv run --with boto3 python notebooks/aws/host.py status    # state, address, last boot log lines
+    uv run --with boto3 python notebooks/aws/host.py update    # re-upload the bundle and replace the server
     uv run --with boto3 python notebooks/aws/host.py down      # terminate, release the address, delete the bucket
 
 No SSH, no key pair, no IAM role: the server only receives a time-limited download link for the app bundle and a link to
@@ -112,6 +113,12 @@ def up() -> None:
         "BlockPublicAcls", "IgnorePublicAcls", "BlockPublicPolicy", "RestrictPublicBuckets")})  # fmt: skip
     state: dict = {"bucket": bucket}
     STATE.write_text(json.dumps(state))
+    pack_and_upload(s3, bucket)
+    state = launch(ec2, s3, ssm, state)
+    print(f"started {state['instance']}; https://{state['host']} in about 10 minutes")
+
+
+def pack_and_upload(s3, bucket: str) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         tgz = Path(tmp) / "bundle.tgz"
         print("packing the bundle ...", flush=True)
@@ -125,8 +132,6 @@ def up() -> None:
                 )
         print(f"bundle {tgz.stat().st_size / 1e9:.2f} GB, uploading ...", flush=True)
         s3.upload_file(str(tgz), bucket, "bundle.tgz")
-    state = launch(ec2, s3, ssm, state)
-    print(f"started {state['instance']}; https://{state['host']} in about 10 minutes")
 
 
 def launch(ec2, s3, ssm, state: dict) -> dict:
@@ -173,10 +178,12 @@ def launch(ec2, s3, ssm, state: dict) -> dict:
     return state
 
 
-def redeploy() -> None:
-    """Replace the server with a new one built from the same bundle (new boot script, same address)."""
+def redeploy(repack: bool = False) -> None:
+    """Replace the server with a new one (new boot script, same address); ``repack`` re-uploads the app bundle first."""
     st = json.loads(STATE.read_text())
     ec2, s3, ssm = clients()
+    if repack:
+        pack_and_upload(s3, st["bucket"])
     if st.get("instance"):
         ec2.terminate_instances(InstanceIds=[st["instance"]])
         ec2.get_waiter("instance_terminated").wait(InstanceIds=[st["instance"]])
@@ -224,5 +231,11 @@ def down() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["up", "status", "down", "redeploy"])
-    {"up": up, "status": status, "down": down, "redeploy": redeploy}[ap.parse_args().cmd]()
+    ap.add_argument("cmd", choices=["up", "status", "down", "redeploy", "update"])
+    {
+        "up": up,
+        "status": status,
+        "down": down,
+        "redeploy": redeploy,
+        "update": lambda: redeploy(True),
+    }[ap.parse_args().cmd]()

@@ -52,6 +52,7 @@ def add_distress(gaps: pd.DataFrame, ctx: RunContext) -> pd.DataFrame:
         pd.DataFrame(ctx.read("segment_distress")),
         pd.DataFrame(ctx.read("segments")),
         ctx.cfg,
+        blind_classes(ctx.cfg, ctx.corridor.imagery, ctx.corridor.lighting),
     )
     if not rows:
         return gaps

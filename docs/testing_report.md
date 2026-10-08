@@ -1,10 +1,10 @@
 # Raasta PoC: testing report
 
-Status as of 5 October 2026. Every number below can be regenerated from the repository: `make check` for the software tests, `metrics/*_public.json` for the public benchmarks, and `raasta eval sample` / `raasta eval audit` for the field audit (`metrics/field_audit.json`). Public-benchmark numbers and field numbers are always kept apart.
+Status as of 8 October 2026. Every number below can be regenerated from the repository: `make check` for the software tests, `metrics/*_public.json` for the public benchmarks, and `raasta eval sample` / `raasta eval audit` for the field audit (`metrics/field_audit.json`). Public-benchmark numbers and field numbers are always kept apart.
 
 ## 1. Software tests
 
-`make check` runs ruff, ruff-format, mypy (strict) and pytest: **715 tests pass**. They cover the following:
+`make check` runs ruff, ruff-format, mypy (strict) and pytest: **738 tests pass**. They cover the following:
 
 - **Fixture corridor.** A synthetic 2 km corridor with known ground truth runs every stage end to end. Projected extents must match the truth within 2 %, and the ratings, findings and plans are compared with golden files.
 - **Hand-calculated checks.** The IRC:82 rating, the HDM-4 forecast, the safety benefit, costs and the optimiser (checked against brute force on small cases).
@@ -160,12 +160,14 @@ weather needs more labelled frames than we have.
 
 ## 6. End-to-end results (latest runs)
 
-| Corridor | Length | Stretches rated | Bands | Findings to review |
-|---|---|---|---|---|
-| NH-48 Delhi–Manesar (Mapillary, Aug 2025) | 24.9 km | 147 of 249 | 145 Good, 2 Fair | 23 missing signs or barriers (4 critical) |
-| NH-48 dashcam (17 Mar 2026) | 4.7 km | 40 of 47 | 40 Good | 2 advisory |
-| NH-352 Rohtak dashcam (11 Mar 2026) | 30.2 km | 303 of 303 | 298 Good, 5 Fair | 46 missing (6 critical), 11 faded markings |
-| NH-48 night drive (17 Mar 2026, 20:30) | 5.3 km | not rated (night: signs only) | – | 2 sign findings |
+| Corridor | Length | Stretches rated | Bands | Asset findings to review | Road-surface findings |
+|---|---|---|---|---|---|
+| NH-48 Delhi–Manesar (Mapillary, Aug 2025) | 24.9 km | 147 of 249 | 145 Good, 2 Fair | 23 (4 critical, 10 major, 9 advisory) | 35 (2 critical, 8 major, 25 advisory) |
+| NH-48 dashcam (17 Mar 2026) | 4.7 km | 40 of 47 | 40 Good | 2 advisory | 4 (2 major, 2 advisory) |
+| NH-352 Rohtak dashcam (11 Mar 2026) | 30.2 km | 303 of 303 | 298 Good, 5 Fair | 48 (6 critical, 3 major, 39 advisory) | 65 (15 major, 50 advisory) |
+| NH-48 night drive (17 Mar 2026, 20:30) | 5.3 km | not rated (night: signs only) | – | 2 sign findings | none (damage is not assessed at night) |
+
+Road-surface findings are new on 8 October: one per 100 m stretch with measured cracking of 1 % or more, and one per pothole, with severity from the IRC:82 Table 5.1 bands. The Review, Map, Km sections and exports all list them.
 
 Model A v3 field audit on NH-352 (AI-assisted): alligator cracks 10 clearly right, 6 doubtful, none clearly wrong; transverse cracks 9 right, 3 wrong, 4 doubtful (concrete slab joints and lane edges are the errors). Barrier v2: NH-352 16 of 16 right, NH-48 dashcam 15 of 16.
 
@@ -179,6 +181,8 @@ The sign-off flow was exercised in a browser on NH-352:
 - **Recall is not measured.** A whole-frame check judged 16 random frames on each of NH-352 and NH-48 (Mapillary) by eye (`metrics/field_recall.json`). No frame showed visible distress that had no box, but both roads are mostly in good condition and fine far-field cracks cannot be judged at that scale, so the sample cannot show whether cracking is missed. NH-352: 2 frames with distress, both boxed; 13 clean; 1 with a box on a lane line. NH-48: 0 frames with visible distress. Ratings of "Good" look plausible for these roads, but are not confirmed.
 - **Rating covers two of four parameters.** Only cracking and potholes are rated. Ravelling and patching are *not assessable*.
 - **Not built:** severity grading, asset condition (damaged or obscured), drainage state, patching, ravelling and edge break (trained, failed the field audit), road studs, and retroreflectivity (the night pass only measures relative sign brightness).
-- **Junction rule in towns.** On NH-352 the rule counts residential side roads, which produces "missing junction sign" findings every 50–100 m in Rohtak town. These need an engineer's judgement.
+- **Junction rule.** Cross-road junctions were removed from the rule on 8 October after the human audit (right 1 of 6 against 8 of 10 for side roads); residential streets were removed earlier. Side-road findings still need an engineer's judgement.
+- **Sign detector.** About half of the sign boxes are not real signs (shop boards, billboards, vehicle rears). A wide-box filter removes some; a retrained detector was not finished in time.
+- **Rating is lenient by construction.** IRC:82 calls cracking under 5 % of the surface Good, so most stretches rate Good and most road-surface findings are advisory.
 - **One direction only.** The imagery covers one direction of travel.
 - **Privacy blur on dashcam corridors.** It uses whole-body COCO person and vehicle boxes; EgoBlur is not available.

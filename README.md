@@ -13,8 +13,8 @@ model alone. Where the imagery cannot tell, the output says "not assessable" ins
 Mapillary imagery and on three real dashcam drives (NH-352 Rohtak, 30 km; NH-48 by day and by night). A dashcam video
 and its GPS track can be added in the application, which finds the road, cuts and blurs the frames and runs the same
 analysis. Detector precision on our own corridors has been checked on random samples (`metrics/field_audit.json`,
-`docs/testing_report.md`); the checks made so far were by an AI assistant, and `raasta eval sample` writes a page
-where a person can repeat them. Recall is not measured. What works, what failed and what is not built is in
+`docs/testing_report.md`); a team member judged random samples and findings by eye (8 October), and `raasta eval sample`
+writes the page for repeating it. Recall is not measured. What works, what failed and what is not built is in
 `docs/testing_report.md` and `docs/decisions.md` (ADR-017 to ADR-022). Submission documents are in `docs/submission/`.
 
 ## Layout

@@ -10,7 +10,7 @@ design description, not legal advice; the Digital Personal Data Protection Act, 
   frame with the engine used. A purpose-built face and plate blur (EgoBlur) was not available and is not used.
 - **Only blurred frames are ever served.** The application serves blurred copies; raw frames stay in the data folder
   of the operator and are never exposed by any endpoint (this is tested).
-- **Uploaded videos and GPS tracks** are deleted once frames are cut. Uploads are switched off on the public demo.
+- **Uploaded videos and GPS tracks** are deleted once frames are cut (the analysis runs with `--delete-inputs`); only blurred frames and the results are kept. Uploads are switched on in the public demo, and **the result of an upload is listed for every visitor**, so visitors should upload only footage they are content to share. The operator can delete a result by removing its folder.
 - **Reviewer names** typed in the review screens are kept in the browser session and in a per-session audit log in
   memory; nothing is written to a database, and no account or login exists.
 - **No tracking.** No cookies other than a session cookie for the audit log, no analytics, no third-party scripts

@@ -17,8 +17,8 @@ GPS position and heading, a capture time and, for Mapillary, camera parameters. 
 (about 15 m apart at highway speed) and are placed on the road from the GPS track. Every person and vehicle in the
 dashcam frames is blurred before anything is stored for viewing.
 
-Other corridors can be added in the application by uploading a dashcam video and its GPS track (switched off on the
-public demo).
+Other corridors can be added in the application by uploading a dashcam video and its GPS track (switched on in the
+public demo; a long video takes a while on its small server).
 
 ## Datasets used to train or check the detectors
 
