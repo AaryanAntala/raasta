@@ -62,6 +62,11 @@ def ref_pattern(ref: str) -> str:
     return f"(^|;) *{core} *($|;)"
 
 
+def ref_matches(ref: str, tag: str) -> bool:
+    """Whether the OSM ``ref`` tag value ``tag`` names the road ``ref``; case and spacing do not matter ("nh352" finds "NH 352")."""
+    return bool(re.search(ref_pattern(ref), tag, re.IGNORECASE))
+
+
 def bbox_of(osm: OsmRef, margin_deg: float) -> tuple[float, float, float, float]:
     """``(south, west, north, east)`` around the start and end points."""
     if osm.start_lonlat is None or osm.end_lonlat is None:
@@ -661,7 +666,7 @@ def infer_road(
         for w in ways
         if len(w.coords) >= 2
     ]
-    pattern = (lambda r: bool(re.search(ref_pattern(ref), r))) if ref else None
+    pattern = (lambda r: ref_matches(ref, r)) if ref else None
     hits: dict[str, int] = defaultdict(int)
     for lon, lat in pts:
         p = Point(geo.lonlat_to_xy(crs, lon, lat))

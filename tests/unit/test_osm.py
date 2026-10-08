@@ -18,6 +18,7 @@ from raasta.sources.osm import (
     fetch_overpass,
     load_corridor,
     query_key,
+    ref_matches,
     ref_pattern,
 )
 from raasta.stages.s11_geometry import build_features
@@ -165,6 +166,12 @@ def cfg() -> Config:
 )
 def test_ref_pattern_matches_the_whole_ref(tag: str, expected: bool) -> None:
     assert bool(re.search(ref_pattern("NH 48"), tag)) is expected
+
+
+@pytest.mark.parametrize("typed", ["nh352", "NH352", "NH 352", "nh 352", "Nh-352"])
+def test_a_typed_road_reference_ignores_case_and_spacing(typed: str) -> None:
+    assert ref_matches(typed, "NH352") and ref_matches(typed, "NH 352;AH 47")
+    assert not ref_matches(typed, "NH 3520") and not ref_matches(typed, "SH 352")
 
 
 def test_query_contains_ref_bbox_and_feature_clauses(cfg: Config) -> None:
