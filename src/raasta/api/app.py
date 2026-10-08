@@ -332,6 +332,21 @@ def create_app(
 
         return _csv(register_csv(repo(corridor_id)), f"{corridor_id}_register.csv")
 
+    @app.get("/corridors/{corridor_id}/sections")
+    def get_sections(corridor_id: str, block_km: float = 5.0) -> list[dict[str, Any]]:
+        from raasta.reporting.sections import sections
+
+        return sections(repo(corridor_id), max(0.5, block_km) * 1000.0)
+
+    @app.get("/corridors/{corridor_id}/export/sections.csv", response_class=Response)
+    def export_sections(corridor_id: str, block_km: float = 5.0) -> Response:
+        from raasta.reporting.exports import sections_csv
+
+        return _csv(
+            sections_csv(repo(corridor_id), max(0.5, block_km) * 1000.0),
+            f"{corridor_id}_sections.csv",
+        )
+
     @app.get("/corridors/{corridor_id}/export/segments.csv", response_class=Response)
     def export_segments(corridor_id: str) -> Response:
         from raasta.reporting.exports import segments_csv

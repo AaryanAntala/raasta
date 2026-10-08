@@ -152,6 +152,13 @@ export interface Work {
 }
 export interface Sensitivity { scenario: string; assumption: string; jaccard: number; kendall_tau: number | null; n_selected: number }
 
+export interface Section {
+  rank: number; ch_start_m: number; ch_end_m: number; stretches: number; rated: number; mean_rating: number | null;
+  poor: number; fair: number; good: number; works: number; works_cost_inr: number;
+  surface_critical: number; surface_major: number; surface_advisory: number;
+  assets_critical: number; assets_major: number; assets_advisory: number;
+}
+
 export interface ResurveyStretch {
   stretch_id: string; ch_start_m: number; ch_end_m: number; length_m: number; reasons: string[];
   coverage_frac: number; n_critical_requirements_blocked: number; last_capture_date: string | null;
@@ -269,10 +276,11 @@ export const api = {
   sensitivity: (id: string, scenario: string) => call<Sensitivity[]>(`${c(id)}/sensitivity?scenario=${scenario}`),
   monsoon: (id: string) => call<Monsoon>(`${c(id)}/monsoon`),
   resurvey: (id: string) => call<ResurveyStretch[]>(`${c(id)}/resurvey`),
+  sections: (id: string, blockKm = 5) => call<Section[]>(`${c(id)}/sections?block_km=${blockKm}`),
   imageDetections: (id: string, img: string) => call<ImageDetections>(`${c(id)}/images/${encodeURIComponent(img)}/detections`),
   imageUrl: (id: string, img: string) => `${c(id)}/images/${encodeURIComponent(img)}`,
   stripSvg: (id: string, from: number, to: number) => call<string>(`${c(id)}/strip?from_m=${from}&to_m=${to}`),
-  exportUrl: (id: string, what: "findings" | "segments" | "register") => `${c(id)}/export/${what}.csv`,
+  exportUrl: (id: string, what: "findings" | "segments" | "register" | "sections") => `${c(id)}/export/${what}.csv`,
   signoff: (id: string, body: PlanChoice & { must_do_policy: boolean; engineer_name: string; designation: string; note?: string }) =>
     call<{ entry: AuditEntry; plan: Plan }>(`${c(id)}/signoff`, post(body)),
   register: (id: string, kind?: "distress" | "asset") =>

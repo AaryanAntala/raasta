@@ -702,6 +702,27 @@ def data_mapillary_distill(
     typer.echo(json.dumps({k: v for k, v in stats.items() if k != "areas"}, indent=2, default=str))
 
 
+@data_app.command("mapillary-signs")
+def data_mapillary_signs(
+    images: Annotated[
+        Path, typer.Option(help="Folder with <split>/<id>.jpg (the mapdistill images).")
+    ] = Path("data/datasets/mapdistill/images"),
+    out: Annotated[Path, typer.Option(help="Label folder to write.")] = Path(
+        "data/datasets/mapsigns/labels"
+    ),
+) -> None:
+    """Sign labels for the mapdistill images from Mapillary's own detections (needs MAPILLARY_TOKEN)."""
+    import logging
+
+    from raasta.training.convert.mapillary_signs import write_labels
+
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines carry the access token
+    stats = write_labels(os.environ.get("MAPILLARY_TOKEN", ""), images, out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    (out.parent / "stats.json").write_text(json.dumps(stats, indent=2))
+    typer.echo(json.dumps(stats, indent=2))
+
+
 @gpu_app.command("add-supplement")
 def gpu_add_supplement(
     corridor: _CorridorOpt,

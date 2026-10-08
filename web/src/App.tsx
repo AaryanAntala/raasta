@@ -8,6 +8,7 @@ import PlanView from "./views/PlanView";
 import ReportsView from "./views/ReportsView";
 import StripView from "./views/StripView";
 import ResurveyView from "./views/ResurveyView";
+import SectionsView from "./views/SectionsView";
 import AboutView from "./views/AboutView";
 import AddCorridorView from "./views/AddCorridorView";
 import ChangesView from "./views/ChangesView";
@@ -53,6 +54,7 @@ export default function App() {
             <>
               {tab === "corridor" && <CorridorView corridor={corridor} segmentId={segment} onSegment={(s) => go("corridor", s)} />}
               {tab === "register" && <RegisterView corridor={corridor} onSegment={(s) => go("corridor", s)} />}
+              {tab === "sections" && <SectionsView corridor={corridor} />}
               {tab === "review" && <ReviewView corridor={corridor} />}
               {tab === "plan" && <PlanView corridor={corridor} />}
               {tab === "reports" && <ReportsView corridor={corridor} />}

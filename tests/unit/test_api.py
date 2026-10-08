@@ -109,6 +109,28 @@ def test_at_risk_frontier_plans_monsoon_resurvey(client: TestClient) -> None:
     assert ev["models"]["A"]["runs"]["r"]["test"]["overall"]["ap50"] == 0.4
 
 
+def test_sections_scorecard_adds_up_and_ranks_worst_first(client: TestClient) -> None:
+    rows = client.get(f"/corridors/{C}/sections", params={"block_km": 1}).json()
+    corridor = client.get(f"/corridors/{C}").json()
+    assert sum(r["stretches"] for r in rows) == corridor["segments"]["total"]
+    findings = client.get(f"/corridors/{C}/findings").json()
+    shown = [
+        f
+        for f in findings
+        if f["finding_type"] in ("missing", "damaged", "faded", "obscured", "distress")
+    ]
+    assert sum(
+        r[f"{k}_{lv}"]
+        for r in rows
+        for k in ("surface", "assets")
+        for lv in ("critical", "major", "advisory")
+    ) == len(shown)
+    assert [r["rank"] for r in rows] == list(range(1, len(rows) + 1))
+    crit = [r["surface_critical"] + r["assets_critical"] for r in rows]
+    assert crit == sorted(crit, reverse=True)
+    assert client.get(f"/corridors/{C}/export/sections.csv").text.startswith("ch_start_m")
+
+
 def test_no_response_carries_internal_keys(client: TestClient) -> None:
     fc = client.get(f"/corridors/{C}/segments").json()
     findings = client.get(f"/corridors/{C}/findings").json()

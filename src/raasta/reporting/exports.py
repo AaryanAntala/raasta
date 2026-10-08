@@ -109,3 +109,10 @@ def work_orders_csv(
             "review_decision": decision, "reviewer": reviewer,
         })  # fmt: skip
     return to_csv(pd.DataFrame(rows, columns=WORK_ORDER_COLUMNS))
+
+
+def sections_csv(repo: FileRepo, block_m: float = 5000.0) -> str:
+    """The km-section scorecard (``reporting/sections.py``) as CSV, worst section first."""
+    from raasta.reporting.sections import sections
+
+    return to_csv(pd.DataFrame(sections(repo, block_m)))

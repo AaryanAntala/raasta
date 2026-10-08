@@ -549,6 +549,48 @@
         "summary": "Export Register"
       }
     },
+    "/corridors/{corridor_id}/export/sections.csv": {
+      "get": {
+        "operationId": "export_sections_corridors__corridor_id__export_sections_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "corridor_id",
+            "required": true,
+            "schema": {
+              "title": "Corridor Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "block_km",
+            "required": false,
+            "schema": {
+              "default": 5.0,
+              "title": "Block Km",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Sections"
+      }
+    },
     "/corridors/{corridor_id}/export/segments.csv": {
       "get": {
         "operationId": "export_segments_corridors__corridor_id__export_segments_csv_get",
@@ -1257,6 +1299,60 @@
           }
         },
         "summary": "Post Review"
+      }
+    },
+    "/corridors/{corridor_id}/sections": {
+      "get": {
+        "operationId": "get_sections_corridors__corridor_id__sections_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "corridor_id",
+            "required": true,
+            "schema": {
+              "title": "Corridor Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "block_km",
+            "required": false,
+            "schema": {
+              "default": 5.0,
+              "title": "Block Km",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Get Sections Corridors  Corridor Id  Sections Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Sections"
       }
     },
     "/corridors/{corridor_id}/segments": {
