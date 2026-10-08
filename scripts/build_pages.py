@@ -27,8 +27,7 @@ PAGES = {
     "decisions": ("docs/decisions.md", "Design decisions"),
 }
 BY_FILE = {Path(src).name: name for name, (src, _) in PAGES.items()}
-CSS = """body{font:16px/1.6 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem 1rem 4rem;color:#1d2433;background:#fff}
-@media(prefers-color-scheme:dark){body{background:#12151c;color:#e6e9f0}a{color:#8ab4ff}th{background:#1c2230}td,th{border-color:#2c3446}code{background:#1c2230}}
+CSS = """:root{color-scheme:light}body{font:16px/1.6 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem 1rem 4rem;color:#1d2433;background:#fff}
 nav{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.6rem 0;border-bottom:1px solid #8883;margin-bottom:1rem;font-size:.9rem}
 table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid #ccd;padding:.35rem .6rem;text-align:left;vertical-align:top}th{background:#eef1f8}
 code{background:#eef1f8;padding:.1em .3em;border-radius:3px;font-size:.9em}pre{overflow-x:auto;background:#eef1f8;padding:.8rem;border-radius:6px}pre code{background:none}h1{line-height:1.2}"""

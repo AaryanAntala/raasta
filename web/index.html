@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <script>
-      // apply the remembered theme before first paint (no flash); without one the CSS follows the system
+      // apply the remembered theme before first paint (no flash); without one it is light
       try { var t = localStorage.getItem("raasta.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
     </script>
     <meta name="description" content="Raasta: road condition, safety compliance and budget planning from street-level imagery (proof of concept)." />

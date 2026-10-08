@@ -5,7 +5,6 @@ export const isNarrow = () => window.matchMedia("(max-width: 900px)").matches;
 
 const KEY = "raasta.theme";
 const EVENT = "raasta:theme";
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 function stored(): "light" | "dark" | null {
   try {
@@ -15,17 +14,15 @@ function stored(): "light" | "dark" | null {
     return null;
   }
 }
-const effectiveDark = () => (stored() ?? (systemDark.matches ? "dark" : "light")) === "dark";
+const effectiveDark = () => stored() === "dark";
 
-/** Light or dark: follows the system until the viewer picks one, then remembers it in this browser. */
+/** Light by default; dark only if the viewer picks it, which is then remembered in this browser. */
 export function useTheme(): [boolean, () => void] {
   const [dark, setDark] = useState(effectiveDark);
   useEffect(() => {
     const sync = () => setDark(effectiveDark());
-    systemDark.addEventListener("change", sync);
     window.addEventListener(EVENT, sync);
     return () => {
-      systemDark.removeEventListener("change", sync);
       window.removeEventListener(EVENT, sync);
     };
   }, []);

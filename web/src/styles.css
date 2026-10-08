@@ -49,22 +49,7 @@
   color-scheme: light;
 }
 
-/* Dark theme: the system setting unless the viewer picked light; or the viewer's explicit pick. Same tokens, same contrast roles. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1115; --panel: #171a1f; --sunk: #13161a; --line: #262a31; --line-2: #343943; --row: #1f2329;
-    --ink: #eceef1; --ink-2: #c4c8cf; --mut: #9aa1ab; --mut-2: #8a919b;
-    --accent: #8ea3ff; --accent-soft: #1e2546;
-    --good: #3fb57e; --fair: #e9a92e; --poor: #e0533f;
-    --good-bg: #12291e; --good-ink: #74d6a5; --fair-bg: #2c2311; --fair-ink: #f0c060; --poor-bg: #321714; --poor-ink: #ff9384;
-    --warn-bg: #2c2311; --warn-ink: #f0c060; --warn-line: #5a4518;
-    --major: #e2803a; --major-bg: #2e1e0f; --major-ink: #f5a766; --adv: #8a94a6; --adv-bg: #21252c; --adv-ink: #b8c0cc;
-    --chip: #242830; --hover: #1d2026; --on-ink: #0e1013; --ink-hover: #ffffff; --disabled-bg: #242830; --disabled-ink: #6f7680;
-    --hatch-a: #4d535d; --hatch-b: #1d2026; --fair-zone: rgba(233, 169, 46, 0.09); --sel: #2a3766;
-    --shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.4);
-    color-scheme: dark;
-  }
-}
+/* Dark theme: light is the default; dark only when the viewer picks it (the toggle remembers the choice in this browser). */
 :root[data-theme="dark"] {
   --bg: #0f1115; --panel: #171a1f; --sunk: #13161a; --line: #262a31; --line-2: #343943; --row: #1f2329;
   --ink: #eceef1; --ink-2: #c4c8cf; --mut: #9aa1ab; --mut-2: #8a919b;
