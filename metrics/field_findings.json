@@ -1,0 +1,172 @@
+{
+  "nh352_rohtak_20260311": {
+    "corridor": "nh352_rohtak_20260311",
+    "run_id": "",
+    "reviewer": "Aaryan Antala (human review)",
+    "kind": "findings audit",
+    "gap_findings": {
+      "judged": 40,
+      "unsure": 3,
+      "right": 23,
+      "counts": {
+        "absent": 23,
+        "not_required": 7,
+        "there": 7,
+        "unsure": 3
+      },
+      "share_right": 0.622,
+      "ci95": [
+        0.461,
+        0.759
+      ]
+    },
+    "by_criticality": {
+      "advisory": {
+        "judged": 31,
+        "unsure": 2,
+        "right": 17,
+        "counts": {
+          "absent": 17,
+          "there": 6,
+          "not_required": 6,
+          "unsure": 2
+        },
+        "share_right": 0.586,
+        "ci95": [
+          0.407,
+          0.745
+        ]
+      },
+      "critical": {
+        "judged": 6,
+        "unsure": 1,
+        "right": 4,
+        "counts": {
+          "absent": 4,
+          "not_required": 1,
+          "unsure": 1
+        },
+        "share_right": 0.8,
+        "ci95": [
+          0.376,
+          0.964
+        ]
+      },
+      "major": {
+        "judged": 3,
+        "unsure": 0,
+        "right": 2,
+        "counts": {
+          "absent": 2,
+          "there": 1
+        },
+        "share_right": 0.667,
+        "ci95": [
+          0.208,
+          0.939
+        ]
+      }
+    },
+    "by_rule": {
+      "BARRIER_BRIDGE_APPROACH": {
+        "judged": 7,
+        "unsure": 0,
+        "right": 3,
+        "counts": {
+          "there": 4,
+          "absent": 3
+        },
+        "share_right": 0.429,
+        "ci95": [
+          0.158,
+          0.75
+        ]
+      },
+      "BARRIER_WATER": {
+        "judged": 1,
+        "unsure": 0,
+        "right": 1,
+        "counts": {
+          "absent": 1
+        },
+        "share_right": 1.0,
+        "ci95": [
+          0.207,
+          1.0
+        ]
+      },
+      "CHEVRONS": {
+        "judged": 3,
+        "unsure": 0,
+        "right": 2,
+        "counts": {
+          "absent": 2,
+          "there": 1
+        },
+        "share_right": 0.667,
+        "ci95": [
+          0.208,
+          0.939
+        ]
+      },
+      "CURVE_WARNING_SIGN": {
+        "judged": 6,
+        "unsure": 1,
+        "right": 4,
+        "counts": {
+          "absent": 4,
+          "not_required": 1,
+          "unsure": 1
+        },
+        "share_right": 0.8,
+        "ci95": [
+          0.376,
+          0.964
+        ]
+      },
+      "EDGE_CENTRE_MARKINGS": {
+        "judged": 8,
+        "unsure": 0,
+        "right": 6,
+        "counts": {
+          "absent": 6,
+          "there": 2
+        },
+        "share_right": 0.75,
+        "ci95": [
+          0.409,
+          0.929
+        ]
+      },
+      "JUNCTION_SIGN": {
+        "judged": 15,
+        "unsure": 2,
+        "right": 7,
+        "counts": {
+          "absent": 7,
+          "not_required": 6,
+          "unsure": 2
+        },
+        "share_right": 0.538,
+        "ci95": [
+          0.291,
+          0.768
+        ]
+      }
+    },
+    "present_results": {
+      "judged": 8,
+      "unsure": 0,
+      "right": 8,
+      "counts": {
+        "there": 8
+      },
+      "share_right": 1.0,
+      "ci95": [
+        0.676,
+        1.0
+      ]
+    },
+    "note": "Judged by a person from the photos. Samples are small: read the ranges, not just the shares."
+  }
+}

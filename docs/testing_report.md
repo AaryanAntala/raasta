@@ -31,7 +31,51 @@ Status as of 5 October 2026. Every number below can be regenerated from the repo
 | Surface supplement | Attain (CC BY 4.0) | patch 0.52, ravelling 0.07: **both switched off** after the field check (patch 0 of 8 right on NH-48) |
 | Classifier C (sign type) | MTSD crops | macro F1 0.92; T-junction weakest at 0.56 |
 
-## 3. Field precision audit (our corridors)
+## 3a. Human audit (8 October): the numbers to trust
+
+A member of the team (Aaryan Antala) judged random samples from the two largest corridors, looking at each photo, with the
+review pages from `raasta eval sample` and `raasta eval findings`. Results are in `metrics/field_audit_human.json` and
+`metrics/field_findings.json`. Samples are 16 boxes per class at most, so every share has a wide range
+(`ci95` in the files). Not judged: 1 box on each corridor and 2 findings were left blank and are counted as unclear.
+
+**Detector boxes: right / (right + wrong)**
+
+| Class | NH-352 (dashcam) | NH-48 (Mapillary) |
+|---|---|---|
+| Crash barrier | 16 / 16 | 15 / 15 |
+| Alligator crack | 16 / 16 | 8 / 15 |
+| Transverse crack | 15 / 16 | 0 / 0 (1 unclear) |
+| Pothole | 8 / 8 | 7 / 11 |
+| Longitudinal crack | 11 / 15 | 5 / 15 |
+| Traffic sign | 8 / 15 | 6 / 16 |
+| Faded marking | 9 / 16 | not in this sample |
+| Delineator | off on dashcam | 14 / 16 |
+| Patch (switched off) | 1 / 2 | 2 / 14 |
+
+**These are lower than my earlier AI-assisted checks in several places**, for example signs on NH-48 (6 of 16 against my
+13 of 14) and faded markings on NH-352 (9 of 16 against my 11 of 11). The AI-assisted numbers below (section 3) were too
+optimistic and are kept only for the record. Signs and faded markings are the weak spots; the barrier and the
+crack and pothole detectors on NH-352 are good; patches on NH-48 are mostly wrong, which is why patching stays off.
+
+**Missing-asset findings on NH-352 (48 findings: 40 gaps and 8 "present" results)**
+
+| | Judged | Right (asset really absent) | Asset was there (detector missed it) | Rule should not apply | Unclear |
+|---|---|---|---|---|---|
+| All gap findings | 40 | **23 (62%, range 46 to 76%)** | 7 | 7 | 3 |
+| Critical | 6 | 4 | 0 | 1 | 1 |
+| Major | 3 | 2 | 1 | 0 | 0 |
+| Advisory | 31 | 17 | 6 | 6 | 2 |
+
+By rule: curve warning sign 4 right of 6; chevrons 2 of 3; edge and centre markings 6 of 8; junction sign 7 of 15 (6 were
+not needed; the reason was not recorded); barrier at a bridge approach 3 of 7 (the barrier was there in 4).
+Of the 8 results saying an asset is present, all 8 were right. **So about 6 in 10 "missing" findings are real; the rest
+are detector misses or rules that fire where they should not.** The NH-48 findings were not judged. For "faded"
+markings the question "is the asset there" fits poorly, so those rows are the least reliable.
+
+**What this changes:** the missing-asset findings must stay proposals for an engineer to check (they are), the junction-sign
+rule over-fires and should be narrowed, and the barrier-at-bridge finding needs a better barrier detector.
+
+## 3. Field precision audit (our corridors): earlier AI-assisted checks
 
 **Method.**
 - For each corridor's latest run, up to 16 random boxes per class are cut from the blurred frames onto contact sheets.

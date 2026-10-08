@@ -629,14 +629,17 @@ def eval_audit(
     metrics_dir: Annotated[Path, typer.Option(help="Where field_audit.json goes.")] = Path(
         "metrics"
     ),
+    file: Annotated[
+        str, typer.Option(help="Audit file name (field_audit_human.json for a person's audit).")
+    ] = "field_audit.json",
     data_dir: Annotated[Path | None, typer.Option(help="Data folder.")] = None,
 ) -> None:
-    """Per-class precision with 95 % intervals from a filled audit.csv, written to metrics/field_audit.json."""
+    """Per-class precision with 95 % intervals from a filled audit.csv, written to metrics/<file>."""
     from raasta.eval.audit import summarise, write_summary
 
     run_id = _latest_run_dir(_data_dir(data_dir), corridor).name
     summary = summarise(csv, corridor=corridor, run_id=run_id, reviewer=reviewer)
-    path = write_summary(summary, metrics_dir)
+    path = write_summary(summary, metrics_dir, file)
     for cls, v in summary["per_class"].items():
         typer.echo(f"{cls:24s} n={v['n']:3d}  precision={v['precision']}  ci95={v['ci95']}")
     typer.echo(f"wrote {path}")

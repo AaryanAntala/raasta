@@ -1,0 +1,227 @@
+{
+  "nh48_delhi_manesar": {
+    "corridor": "nh48_delhi_manesar",
+    "run_id": "20261003T140805Z-dee56d67",
+    "reviewer": "Aaryan Antala (human review)",
+    "kind": "field precision audit",
+    "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
+    "per_class": {
+      "alligator_crack": {
+        "n": 16,
+        "tp": 8,
+        "fp": 7,
+        "unsure": 1,
+        "precision": 0.533,
+        "ci95": [
+          0.301,
+          0.752
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "crash_barrier": {
+        "n": 16,
+        "tp": 15,
+        "fp": 0,
+        "unsure": 1,
+        "precision": 1.0,
+        "ci95": [
+          0.796,
+          1.0
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "delineator": {
+        "n": 16,
+        "tp": 14,
+        "fp": 2,
+        "unsure": 0,
+        "precision": 0.875,
+        "ci95": [
+          0.64,
+          0.965
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "longitudinal_crack": {
+        "n": 16,
+        "tp": 5,
+        "fp": 10,
+        "unsure": 1,
+        "precision": 0.333,
+        "ci95": [
+          0.152,
+          0.583
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "patch": {
+        "n": 14,
+        "tp": 2,
+        "fp": 12,
+        "unsure": 0,
+        "precision": 0.143,
+        "ci95": [
+          0.04,
+          0.399
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "pothole": {
+        "n": 13,
+        "tp": 7,
+        "fp": 4,
+        "unsure": 2,
+        "precision": 0.636,
+        "ci95": [
+          0.354,
+          0.848
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "traffic_sign": {
+        "n": 16,
+        "tp": 6,
+        "fp": 10,
+        "unsure": 0,
+        "precision": 0.375,
+        "ci95": [
+          0.185,
+          0.614
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "transverse_crack": {
+        "n": 1,
+        "tp": 0,
+        "fp": 0,
+        "unsure": 1,
+        "precision": null,
+        "ci95": null,
+        "reviewer": "Aaryan Antala (human review)"
+      }
+    },
+    "pooled": {
+      "tp": 57,
+      "fp": 45,
+      "precision": 0.559,
+      "ci95": [
+        0.462,
+        0.651
+      ]
+    }
+  },
+  "nh352_rohtak_20260311": {
+    "corridor": "nh352_rohtak_20260311",
+    "run_id": "20261005T111102Z-a02766ba",
+    "reviewer": "Aaryan Antala (human review)",
+    "kind": "field precision audit",
+    "note": "Random sample per class; precision only (recall needs fully labelled frames). Classes are equally sampled, so the pooled figure is a macro view, not the share of all detections that are right.",
+    "per_class": {
+      "alligator_crack": {
+        "n": 16,
+        "tp": 16,
+        "fp": 0,
+        "unsure": 0,
+        "precision": 1.0,
+        "ci95": [
+          0.806,
+          1.0
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "crash_barrier": {
+        "n": 16,
+        "tp": 16,
+        "fp": 0,
+        "unsure": 0,
+        "precision": 1.0,
+        "ci95": [
+          0.806,
+          1.0
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "longitudinal_crack": {
+        "n": 16,
+        "tp": 11,
+        "fp": 4,
+        "unsure": 1,
+        "precision": 0.733,
+        "ci95": [
+          0.48,
+          0.891
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "marking_faded": {
+        "n": 16,
+        "tp": 9,
+        "fp": 7,
+        "unsure": 0,
+        "precision": 0.562,
+        "ci95": [
+          0.332,
+          0.769
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "patch": {
+        "n": 2,
+        "tp": 1,
+        "fp": 1,
+        "unsure": 0,
+        "precision": 0.5,
+        "ci95": [
+          0.095,
+          0.905
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "pothole": {
+        "n": 8,
+        "tp": 8,
+        "fp": 0,
+        "unsure": 0,
+        "precision": 1.0,
+        "ci95": [
+          0.676,
+          1.0
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "traffic_sign": {
+        "n": 16,
+        "tp": 8,
+        "fp": 7,
+        "unsure": 1,
+        "precision": 0.533,
+        "ci95": [
+          0.301,
+          0.752
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      },
+      "transverse_crack": {
+        "n": 16,
+        "tp": 15,
+        "fp": 1,
+        "unsure": 0,
+        "precision": 0.938,
+        "ci95": [
+          0.717,
+          0.989
+        ],
+        "reviewer": "Aaryan Antala (human review)"
+      }
+    },
+    "pooled": {
+      "tp": 84,
+      "fp": 20,
+      "precision": 0.808,
+      "ci95": [
+        0.722,
+        0.872
+      ]
+    }
+  }
+}

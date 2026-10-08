@@ -155,6 +155,7 @@ def summarise(csv: Path, *, corridor: str, run_id: str, reviewer: str) -> dict[s
             "n": len(g), "tp": tp, "fp": fp, "unsure": int((g["verdict"] == "unsure").sum()),
             "precision": round(tp / (tp + fp), 3) if tp + fp else None,
             "ci95": [round(lo, 3), round(hi, 3)] if tp + fp else None,
+            "reviewer": reviewer,
         }  # fmt: skip
     tp = sum(v["tp"] for v in per_class.values())
     fp = sum(v["fp"] for v in per_class.values())
@@ -169,14 +170,24 @@ def summarise(csv: Path, *, corridor: str, run_id: str, reviewer: str) -> dict[s
     }  # fmt: skip
 
 
-def write_summary(summary: dict[str, Any], metrics_dir: Path) -> Path:
-    """``metrics/field_audit.json`` keyed by corridor (other corridors' entries kept)."""
-    path = metrics_dir / "field_audit.json"
+def write_summary(
+    summary: dict[str, Any], metrics_dir: Path, filename: str = "field_audit.json"
+) -> Path:
+    """``metrics/<filename>`` keyed by corridor (other corridors' entries kept). Human audits go to their own file."""
+    path = metrics_dir / filename
     doc = json.loads(path.read_text()) if path.exists() else {}
     old = doc.get(summary["corridor"])
     if old:  # classes audited earlier stay; the ones in this audit are replaced
-        merged = {**old["per_class"], **summary["per_class"]}
-        summary = {**summary, "per_class": merged}
+        kept = {
+            k: {"reviewer": old["reviewer"], **v} for k, v in old["per_class"].items()
+        }  # older entries: their reviewer
+        merged = {**kept, **summary["per_class"]}
+        who = {v["reviewer"] for v in merged.values()}
+        summary = {
+            **summary,
+            "per_class": merged,
+            "reviewer": summary["reviewer"] if len(who) == 1 else "per class (see each class)",
+        }
         tp = sum(v["tp"] for v in merged.values())
         fp = sum(v["fp"] for v in merged.values())
         lo, hi = wilson(tp, tp + fp)

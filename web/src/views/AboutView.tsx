@@ -41,16 +41,65 @@ export default function AboutView({ corridor }: { corridor?: Corridor }) {
       <section>
         <h2>What it cannot do yet</h2>
         <ul>
-          <li>Ravelling, patching, edge breaks, crash barriers, delineators and drains are not detected yet (no training labels);
-            they are shown as not assessed, never as fine or missing.</li>
-          <li>Detector precision on our corridors was checked on a random sample of boxes, judged by eye with AI assistance, which is not an independent check. Recall (what the detectors miss) has not been measured on our corridors.</li>
+          <li>Ravelling, patching, edge breaks, drainage state, road studs and the condition of signs and barriers are not assessed
+            (no usable training data, or they failed the field check); they are shown as not assessed, never as fine or missing.
+            Delineators are not used on dashcam footage.</li>
+          <li>Detector precision was checked on random samples by a person, and the missing-asset findings were checked on one
+            corridor (below). Recall, what the detectors miss, is not measured.</li>
           <li>The imagery covers one direction of travel, so the opposite approach cannot be checked.</li>
           <li>Unit costs come from published Schedules of Rates of other states (Tamil Nadu Highways 2024-25, Mumbai MCGM 2023) until the Bihar RCD schedule is available; a few rates and several engineering thresholds still await confirmation.</li>
         </ul>
       </section>
+      {ev?.field_human && (
+        <section>
+          <h2>Detector precision on our corridors, checked by a person</h2>
+          <p className="muted small">
+            Random boxes per class (up to 16) from each corridor's run, each judged right, wrong or unclear by a member of the
+            team looking at the photo. Precision counts right ÷ (right + wrong); the range is the 95% interval and is wide
+            because the samples are small. These numbers are lower than the earlier AI-assisted checks below, and they are
+            the ones to trust. Recall (what the detectors miss) is not measured.
+          </p>
+          {Object.entries(ev.field_human).map(([cid, a]) => (
+            <div key={cid} className="table-scroll"><table className="data">
+              <caption>{cid.replace(/_/g, " ")}</caption>
+              <thead><tr><th>Class</th><th>Judged</th><th>Right</th><th>Wrong</th><th>Unclear</th><th>Precision</th><th>95% range</th></tr></thead>
+              <tbody>
+                {Object.entries(a.per_class).map(([cls, v]) => (
+                  <tr key={cls}><td>{cls.replace(/_/g, " ")}</td><td className="num">{v.n}</td><td className="num">{v.tp}</td>
+                    <td className="num">{v.fp}</td><td className="num">{v.unsure}</td><td className="num">{fmt(v.precision)}</td>
+                    <td className="num">{v.ci95 ? `${fmt(v.ci95[0])} to ${fmt(v.ci95[1])}` : "–"}</td></tr>
+                ))}
+              </tbody>
+            </table></div>
+          ))}
+        </section>
+      )}
+      {ev?.findings_human && Object.entries(ev.findings_human).map(([cid, f]) => (
+        <section key={cid}>
+          <h2>Missing-asset findings, checked by a person: {cid.replace(/_/g, " ")}</h2>
+          <p className="small">
+            Of {f.gap_findings.judged} findings that an asset is missing or faded, {f.gap_findings.counts.absent ?? 0} were right (the
+            asset really is not there), {f.gap_findings.counts.there ?? 0} were wrong because the asset is there and the
+            detector missed it, and {f.gap_findings.counts.not_required ?? 0} were wrong because the rule should not have applied
+            there{f.gap_findings.unsure ? `; ${f.gap_findings.unsure} could not be told` : ""}. Share right{" "}
+            {fmt(f.gap_findings.share_right)}{f.gap_findings.ci95 ? ` (range ${fmt(f.gap_findings.ci95[0])} to ${fmt(f.gap_findings.ci95[1])})` : ""}.
+            {f.present_results && <> Of {f.present_results.judged} results saying an asset is present, {f.present_results.counts.there ?? 0} were right.</>}
+          </p>
+          <div className="table-scroll"><table className="data">
+            <thead><tr><th>Rule</th><th>Judged</th><th>Right</th><th>Asset was there</th><th>Not needed</th><th>Unclear</th></tr></thead>
+            <tbody>
+              {Object.entries(f.by_rule).map(([r, b]) => (
+                <tr key={r}><td>{r.replace(/_/g, " ").toLowerCase()}</td><td className="num">{b.judged}</td><td className="num">{b.counts.absent ?? 0}</td>
+                  <td className="num">{b.counts.there ?? 0}</td><td className="num">{b.counts.not_required ?? 0}</td><td className="num">{b.unsure}</td></tr>
+              ))}
+            </tbody>
+          </table></div>
+          <p className="muted small">{f.note} For "faded" markings the question "is the asset there" fits less well, so read those rows with care.</p>
+        </section>
+      ))}
       {ev?.field && (
         <section>
-          <h2>Detector precision on our corridors</h2>
+          <h2>Earlier AI-assisted checks (not independent)</h2>
           <p className="muted small">
             Up to 16 random boxes per class from each corridor's latest run, each judged right, wrong or unclear. Precision
             counts right ÷ (right + wrong); the range is the 95% interval, wide because the samples are small. NH-352 was

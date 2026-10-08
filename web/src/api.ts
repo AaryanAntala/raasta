@@ -206,6 +206,12 @@ export interface RegisterRow {
   extent_hi_m2: number | null; n_views: number; confidence: number; image_id: string; sign_type: string | null;
 }
 
+export interface AuditBlock { judged: number; unsure: number; right: number; share_right: number | null; ci95: [number, number] | null; counts: Record<string, number> }
+export interface FindingsAudit {
+  corridor: string; reviewer: string; gap_findings: AuditBlock; present_results: AuditBlock | null;
+  by_criticality: Record<string, AuditBlock>; by_rule: Record<string, AuditBlock>; note: string;
+}
+
 export interface PlanChoice { budget_inr: number; lambda_safety: number; scenario: "standard" | "pre_monsoon" }
 
 export interface UploadConfig { allowed: boolean; max_video_mb: number; video_types: string[]; track_types: string[] }
@@ -275,7 +281,7 @@ export const api = {
   auditLog: () => call<{ entries: AuditEntry[]; verification?: { valid: boolean; first_bad_seq: number | null; n: number } }>(
     "/audit-log?verify=true"),
   resetDemo: () => call<{ reset: boolean }>("/reset-demo", { method: "POST" }),
-  evalSummary: () => call<{ note: string; models: Record<string, { note?: string; runs: Record<string, unknown> }>; field?: Record<string, FieldAudit>; night?: Record<string, NightPass> }>("/eval/summary"),
+  evalSummary: () => call<{ note: string; models: Record<string, { note?: string; runs: Record<string, unknown> }>; field?: Record<string, FieldAudit>; field_human?: Record<string, FieldAudit>; findings_human?: Record<string, FindingsAudit>; night?: Record<string, NightPass> }>("/eval/summary"),
   uploadConfig: () => call<UploadConfig>("/uploads/config"),
   uploads: () => call<UploadStatus[]>("/uploads"),
   upload: (id: string) => call<UploadStatus>(`/uploads/${encodeURIComponent(id)}`),
