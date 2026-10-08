@@ -10,6 +10,68 @@ browser to 125%.
 
 ---
 
+## SIGNATURE MOMENTS: the four things that make this stand out
+
+Judges watch many competent demos. They remember *moments*. Build the video around these four; everything else is connective tissue.
+
+**1. The refusal (strongest single moment, and it is unusual).**
+*Where:* 1:50 section, on a stretch marked "not assessable".
+*Line:* "Now watch what it does when it cannot see. It does not guess. It says not assessable, and it puts the stretch on the re-survey
+list. A system that only ever shows you what worked is a system you cannot hand a budget to."
+*Why it lands:* Responsible AI is 15% of the score, and almost nobody demonstrates their system declining to answer. It converts a
+limitation into evidence of engineering judgement.
+
+**2. The invitation (the thing they will talk about afterwards).**
+*Where:* 4:10 close, with the URL on screen.
+*Line:* "Do not take our word for any of this. The link is on your screen and it is live right now. Take a dashcam clip of any road you
+like, upload it, and Raasta will find the road, blur the faces, rate it and cost the repairs. No login. Nothing to install."
+*Why it lands:* it is a confidence signal no slide can fake, and it is true, uploads are switched on. Judges who try it remember you.
+
+**3. The clause, not the confidence score.**
+*Where:* 1:50 section, on the missing curve sign.
+*Line:* "Every finding cites the clause it comes from. The engineer is not asked to trust a number from a model; they are shown the code
+that requires the sign, the photo of the place it is not, and the chainage to drive to."
+*Why it lands:* it is the difference between a detection demo and something an authority can act on in a contract.
+
+**4. The flywheel (answers "so what happens after the PoC?").**
+*Where:* 4:10 section.
+*Line:* "And every accept, correct or reject an engineer makes is a labelled example. The system is designed so that using it is how it
+improves. Today signs are our weakest class; a few hundred decisions from Rodic's own surveys is what fixes that."
+*Why it lands:* it turns the weakest part of the demo into the strongest part of the roadmap.
+
+**The refrain.** Say "one drive" three times, deliberately: at the hook, after the findings, and at the close. "All of this, from one
+drive." Repetition is what people quote back.
+
+---
+
+## SPEAKING TO RODIC, IN RODIC'S OWN WORDS
+
+Their Digital Construction Workforce deck describes five agents. Use their vocabulary, once, in the 4:10 section; it shows you did
+the reading and positions Raasta as a component rather than a competitor:
+
+"Rodic's platform already has a Visual Monitoring agent for drone, CCTV and NSV streams, and a Defect Management agent with an NCR
+register and a contractor scorecard. Raasta is the road-network feed for exactly those two: it takes the drives you already make, and
+returns a defect register with chainage, evidence and the codal clause, on a tamper-evident hash chain, which is the standard your Risk
+and Compliance agent already works to. The pre-monsoon plan does for drainage what AICIP does for climate risk."
+
+*Optional sharper framing, pick one:*
+- "Most computer vision for roads answers: what is in this image? An authority has to answer a different question: what should be here,
+  and what will it cost me if it is not? That is the question we built for."
+- "We did not build another pothole detector. We built the decision that comes after the pothole detector."
+- "Quarterly inspection tells you the road was fine in July. This tells you which kilometre fails by March, and what it costs to stop it."
+
+---
+
+## DELIVERY NOTES (how it sounds, not what it says)
+
+- **Pause after the hook.** Two full seconds of the map on screen before the problem section. Confidence reads as pace.
+- **Numbers slowly, adjectives never.** "Twenty-three of forty" lands; "incredibly accurate" invites doubt. Let the tables be impressive.
+- **Never apologise on camera.** For weak numbers use "this is where we are weakest, and here is the fix", not "unfortunately".
+- **Say "we" for the team and "the engineer" for the user.** Never "the user".
+- **End on the URL, not on thanks.** Last frame: the live address, held for three seconds in silence.
+- **Keep every claim checkable.** Judges can open the app and the testing report during scoring; one inflated number costs more than
+  every strong line here gains. The lines above are written to be both bold and true.
+
 ## COLD OPEN, first 12 to 15 seconds · HOOK (before the problem section)
 *Screen: fast montage, about 1 second each: a dashcam frame, boxes appearing on it, the map turning red and green, the budget slider moving, the Raasta name. Music up, then under the voice.*
 
