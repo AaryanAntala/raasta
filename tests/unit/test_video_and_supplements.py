@@ -347,3 +347,35 @@ def test_supplement_switched_off_for_an_imagery_kind() -> None:
     assert "delineator" in set(merge_supplements(det, c, "mapillary")["class_name"])
     assert "delineator" in blind_classes(c, "video_gpx")
     assert "delineator" not in blind_classes(c, "mapillary")
+
+
+def test_skipping_unused_supplements_changes_no_box(cfg: Config) -> None:
+    """On dashcam video three detectors run for nothing (every box they make is dropped); not running them must give
+    exactly the boxes S03 reports when they do run, including the parent's own delineator boxes they suppress."""
+    from raasta.models.registry import skippable_supplements
+
+    skip = skippable_supplements(cfg, "video_gpx")
+    assert skip == {"surface", "wear", "delineator"}  # barrier is used on video
+    parent = [
+        ("B", "traffic_sign", 0, 0.8, (0, 0, 10, 10)),
+        ("B", "delineator", 3, 0.9, (30, 0, 34, 40)),  # Model B's own: the delineator supplement suppresses it
+        ("A", "pothole", 0, 0.7, (5, 5, 20, 20)),
+        ("barrier", "crash_barrier", 0, 0.6, (50, 50, 90, 70)),
+    ]
+    dropped_anyway = [
+        ("surface", "patch", 1, 0.6, (5, 5, 20, 20)),
+        ("surface", "ravelling", 0, 0.7, (5, 5, 20, 20)),
+        ("wear", "ravelling", 0, 0.7, (6, 6, 30, 30)),
+        ("wear", "edge_break", 1, 0.7, (6, 6, 30, 30)),
+        ("delineator", "delineator", 0, 0.7, (5, 5, 9, 30)),
+    ]
+    full = merge_supplements(det_rows(parent + dropped_anyway), cfg, "video_gpx")
+    fast = merge_supplements(det_rows(parent), cfg, "video_gpx", skip)
+    cols = ["model", "class_name", "class_id", "score", "x1", "y1", "x2", "y2"]
+    key = ["model", "class_name", "x1"]
+    a = full.sort_values(key)[cols].reset_index(drop=True)
+    b = fast.sort_values(key)[cols].reset_index(drop=True)
+    pd.testing.assert_frame_equal(a, b)
+    assert "delineator" not in set(b["class_name"])
+    # without the skipped set, the suppression of the parent's delineator would be lost: that is what it guards
+    assert "delineator" in set(merge_supplements(det_rows(parent), cfg, "video_gpx")["class_name"])

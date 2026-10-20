@@ -98,6 +98,13 @@ def decode(
     return [(int(cls[i]), float(score[i]), tuple(float(v) for v in boxes[i])) for i in keep]  # type: ignore[misc]
 
 
+def providers() -> list[str]:
+    """CUDA when onnxruntime offers it, else the CPU (one rule for every ONNX model)."""
+    import onnxruntime as ort
+
+    return [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in ort.get_available_providers()]
+
+
 class OnnxDetector:
     """A YOLOv8-style detector served by ONNX Runtime (CUDA when available, else CPU)."""
 
@@ -122,10 +129,7 @@ class OnnxDetector:
         if session is None:
             import onnxruntime as ort
 
-            wanted = ["CUDAExecutionProvider", "CPUExecutionProvider"]
-            session = ort.InferenceSession(
-                str(weights), providers=[p for p in wanted if p in ort.get_available_providers()]
-            )
+            session = ort.InferenceSession(str(weights), providers=providers())
         self.session = session
         self._input = session.get_inputs()[0].name
 
@@ -190,7 +194,7 @@ class OnnxClassifier:
         if session is None:
             import onnxruntime as ort
 
-            session = ort.InferenceSession(str(weights), providers=["CPUExecutionProvider"])
+            session = ort.InferenceSession(str(weights), providers=providers())
         self.session = session
         self._input = session.get_inputs()[0].name
 

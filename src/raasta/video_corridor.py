@@ -16,6 +16,7 @@ import json
 import re
 import shutil
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -107,17 +108,20 @@ def create_video_corridor(
     if cid in cfg.corridors and not (data_dir / "corridors" / f"{cid}.yaml").exists():
         raise ValueError(f"corridor id {cid} is already used by a configured corridor")
     tell("frames", 0.0)
-    if video is not None:
-        m = ingest_video(video, track, cid, data_dir, hfov_deg=hfov_deg, offset_s=offset_s,
-                         progress=lambda step, f: tell("frames", f))  # fmt: skip
-    else:
-        assert frames_index is not None
-        m = ingest_frames(frames_index, track, cid, data_dir, hfov_deg=hfov_deg, offset_s=offset_s,
-                          progress=lambda step, f: tell("frames", f))  # fmt: skip
-    tell("road", 0.0)
     fixes = read_track(track)
     pts = [(f.lon, f.lat) for f in fixes]
-    osm, hclass = infer_road(pts, cfg, data_dir / "cache" / "osm", ref=road_ref or None)
+    # the road comes from the GPS track alone, so the OpenStreetMap lookup (a network wait) runs while frames are cut
+    with ThreadPoolExecutor(1) as pool:
+        road = pool.submit(infer_road, pts, cfg, data_dir / "cache" / "osm", ref=road_ref or None)
+        if video is not None:
+            m = ingest_video(video, track, cid, data_dir, hfov_deg=hfov_deg, offset_s=offset_s,
+                             progress=lambda step, f: tell("frames", f))  # fmt: skip
+        else:
+            assert frames_index is not None
+            m = ingest_frames(frames_index, track, cid, data_dir, hfov_deg=hfov_deg, offset_s=offset_s,
+                              progress=lambda step, f: tell("frames", f))  # fmt: skip
+        tell("road", 0.0)
+        osm, hclass = road.result()
     start, end = osm.start_lonlat, osm.end_lonlat
     assert start is not None and end is not None  # infer_road always sets both
     frames = sorted((video_dir(data_dir, cid) / "frames").glob("*.jpg"))
@@ -155,6 +159,7 @@ def process_video_corridor(
     """Run the whole pipeline for a video corridor on this machine; returns the run id. ``stop_after_ingest``:
     stop once the frames are placed and checked (S01), so detection can run on a GPU (``raasta gpu bundle``)."""
     from raasta.models.batch_job import process_frames
+    from raasta.models.registry import skippable_supplements
     from raasta.stages import build_registry
 
     tell = progress or (lambda step, frac: None)
@@ -183,7 +188,7 @@ def process_video_corridor(
         files, cfg, weights, work,
         bundle_manifest={"run": run_dir.name, "corridor": corridor_id, "band": None, "weights": {}},
         privacy_from_coco=PRIVACY_CONF, privacy_engine=PRIVACY_ENGINE, classify=has_c, onnx=True,
-        progress=tell,
+        progress=tell, skip_roles=skippable_supplements(cfg, "video_gpx"),
     )  # fmt: skip
     gpu = data_dir / "gpu" / corridor_id
     gpu.mkdir(parents=True, exist_ok=True)
