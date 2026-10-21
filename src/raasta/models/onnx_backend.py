@@ -102,7 +102,11 @@ def providers() -> list[str]:
     """CUDA when onnxruntime offers it, else the CPU (one rule for every ONNX model)."""
     import onnxruntime as ort
 
-    return [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in ort.get_available_providers()]
+    return [
+        p
+        for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
+        if p in ort.get_available_providers()
+    ]
 
 
 class OnnxDetector:

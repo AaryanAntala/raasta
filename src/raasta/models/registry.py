@@ -218,9 +218,7 @@ def load_vehicle_mask(cfg: Config, weights_dir: Path, onnx: bool = False) -> Det
     if onnx:
         import onnxruntime as ort
 
-        from raasta.models.onnx_backend import OnnxDetector, onnx_names
-
-        from raasta.models.onnx_backend import providers
+        from raasta.models.onnx_backend import OnnxDetector, onnx_names, providers
 
         session = ort.InferenceSession(str(path), providers=providers())
         names = onnx_names(session)

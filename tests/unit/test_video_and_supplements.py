@@ -358,7 +358,13 @@ def test_skipping_unused_supplements_changes_no_box(cfg: Config) -> None:
     assert skip == {"surface", "wear", "delineator"}  # barrier is used on video
     parent = [
         ("B", "traffic_sign", 0, 0.8, (0, 0, 10, 10)),
-        ("B", "delineator", 3, 0.9, (30, 0, 34, 40)),  # Model B's own: the delineator supplement suppresses it
+        (
+            "B",
+            "delineator",
+            3,
+            0.9,
+            (30, 0, 34, 40),
+        ),  # Model B's own: the delineator supplement suppresses it
         ("A", "pothole", 0, 0.7, (5, 5, 20, 20)),
         ("barrier", "crash_barrier", 0, 0.6, (50, 50, 90, 70)),
     ]
