@@ -158,6 +158,7 @@ def process_frames(
     onnx: bool = False,
     privacy_from_coco: float | None = None,
     progress: Callable[[str, float], None] | None = None,
+    skip_roles: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Blur, detect and classify local frames ``{image_id: path}``; writes the result files and the manifest.
 
@@ -166,6 +167,8 @@ def process_frames(
     Classifier C on every sign box. ``onnx``: the ONNX exports on ONNX Runtime (CPU) instead of the native weights.
     ``privacy_from_coco``: blur every person and vehicle the vehicle-mask (COCO) model finds at this score or
     above, instead of calling ``privacy`` (uploaded videos, which have no source blur; ADR-018).
+    ``skip_roles``: detectors not run because S03 would drop every box they make (``skippable_supplements``);
+    recorded in the manifest as ``skipped_roles`` so S03 still applies their effect on the parent model.
     The COCO model runs once, on the unblurred frames, before anything else: a vehicle blurred first could no
     longer be found for the vehicle mask. ``progress(step, fraction)`` is called as the work advances."""
     import cv2
@@ -173,6 +176,7 @@ def process_frames(
     started = time.time()
     tell = progress or (lambda step, frac: None)
     sizes = detector_sizes or {r: [_entry_imgsz(r, cfg)] for r in detector_roles(cfg)}
+    sizes = {r: v for r, v in sizes.items() if r not in skip_roles}
     detectors = {role: load_detector(role, cfg, weights_dir, onnx=onnx) for role in sizes}
     vehicle_rows: list[dict[str, Any]] = []
     coco_boxes: dict[str, list[tuple[str, float, tuple[float, float, float, float]]]] = {}
@@ -327,7 +331,7 @@ def process_frames(
         "detectors": {r: {"version": d.version, "imgsz": sizes[r], "band": r in band_roles} for r, d in detectors.items()},
         "classifiers": {"C": clf.version} if clf is not None else {},
         "vehicle_mask": vehicle_version,
-        "backend": "onnx" if onnx else "native",
+        "backend": "onnx" if onnx else "native", "skipped_roles": sorted(skip_roles),
         "n_crop_labels": len(crop_rows), "n_vehicles": len(vehicle_rows),
         "raw_floor": RAW_FLOOR, "n_detections": len(det_rows), "seconds": round(time.time() - started, 1),
     }  # fmt: skip

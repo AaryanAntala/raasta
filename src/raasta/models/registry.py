@@ -99,6 +99,17 @@ def detector_roles(cfg: Config) -> list[str]:
     return ["A", "B", *(n for n, s in cfg.models.supplements.items() if s.weights)]
 
 
+def skippable_supplements(cfg: Config, imagery: str) -> frozenset[str]:
+    """Supplementary detectors that need not run on this kind of imagery: every class they report is switched off
+    for it (``SupplementEntry.off_classes``), so S03 drops all their boxes. Their effect on the parent model's own
+    boxes is kept by S03 (``merge_supplements(skipped=...)``)."""
+    return frozenset(
+        n
+        for n, s in cfg.models.supplements.items()
+        if s.weights and set(s.classes) <= s.off_classes(imagery)
+    )
+
+
 def _entry(role: str, cfg: Config) -> ModelEntry:
     if role in cfg.models.supplements:
         return cfg.models.supplements[role]
@@ -209,7 +220,9 @@ def load_vehicle_mask(cfg: Config, weights_dir: Path, onnx: bool = False) -> Det
 
         from raasta.models.onnx_backend import OnnxDetector, onnx_names
 
-        session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        from raasta.models.onnx_backend import providers
+
+        session = ort.InferenceSession(str(path), providers=providers())
         names = onnx_names(session)
         if names is None:
             raise ModelError("the vehicle-mask ONNX file carries no class names")
