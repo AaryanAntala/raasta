@@ -42,3 +42,12 @@ web/data/
 configs/models.yaml.lock
 configs/models.yaml.new
 configs/models.yaml.bak
+
+# local data and tooling
+.impeccable/
+/data.yaml
+data/*.zip
+data/night_signs.parquet
+data/uploads/
+data/corridors/nh352test_*.yaml
+data/corridors/rohtak_*.yaml

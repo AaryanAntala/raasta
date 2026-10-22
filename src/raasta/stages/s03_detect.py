@@ -82,7 +82,10 @@ def select_detections(
 
 
 def merge_supplements(
-    det: pd.DataFrame, cfg: Config, imagery: str | None = None, skipped: frozenset[str] = frozenset()
+    det: pd.DataFrame,
+    cfg: Config,
+    imagery: str | None = None,
+    skipped: frozenset[str] = frozenset(),
 ) -> pd.DataFrame:
     """Report supplementary detectors' boxes as their parent model's (ADR-017): the parent's own boxes of the
     classes a supplement covers are dropped, and the supplement's rows take the parent's model id and class id.
