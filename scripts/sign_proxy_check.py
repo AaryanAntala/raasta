@@ -4,7 +4,7 @@ For each judged traffic_sign box (right / wrong) the detector is run on the same
 detection of at least ``--conf`` overlaps it (IoU >= 0.5). A better detector keeps the right boxes and loses the wrong ones.
 This is a proxy on 62 boxes, not a precision measurement: it cannot see new false boxes the detector adds elsewhere.
 
-    uv run python scripts/sign_proxy_check.py --weights data/weights/supplements/sign_v2.onnx --conf 0.25 0.35 0.5
+    uv run python scripts/sign_proxy_check.py --weights data/weights/signs/signs_rfdetr_m_v1.onnx --conf 0.25 0.35 0.5
 """
 
 from __future__ import annotations
@@ -50,15 +50,21 @@ def judged_boxes(data: Path, csv_dir: Path) -> pd.DataFrame:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--weights", type=Path, required=True)
+    ap.add_argument(
+        "--weights", type=Path, required=True, help="RF-DETR ONNX export of a sign detector"
+    )
     ap.add_argument("--conf", type=float, nargs="+", default=[0.25])
-    ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--data", type=Path, default=Path("data"))
     ap.add_argument("--csv-dir", type=Path, default=Path.home() / "Downloads")
     a = ap.parse_args()
-    from ultralytics import YOLO
+    import cv2
+    import onnxruntime as ort
 
-    model = YOLO(str(a.weights), task="detect")
+    from raasta.models.rfdetr_onnx import RfdetrOnnxDetector, slot_classes
+
+    session = ort.InferenceSession(str(a.weights), providers=["CPUExecutionProvider"])
+    model = RfdetrOnnxDetector("B", a.weights, slot_classes(session), "proxy", default_conf=min(a.conf), max_det=300,
+                               session=session)  # fmt: skip
     boxes = judged_boxes(a.data, a.csv_dir)
     print(
         f"{len(boxes)} judged sign boxes matched ({(boxes['verdict'] == 'tp').sum()} right, {(boxes['verdict'] == 'fp').sum()} wrong)"
@@ -66,8 +72,9 @@ def main() -> None:
     best: list[dict[str, float]] = []
     for r in boxes.itertuples():
         path = a.data / "runs" / r.run / "S02_blur" / "images_blurred" / f"{r.image_id}.jpg"
-        res = model.predict(str(path), imgsz=a.imgsz, conf=min(a.conf), verbose=False)[0]
-        dets = [(tuple(map(float, b.xyxy[0])), float(b.conf)) for b in res.boxes]
+        img = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        found = model.predict_arrays([img], [r.image_id], {"traffic_sign": min(a.conf)})[0]
+        dets = [(d.box_xyxy, d.score) for d in found if d.class_name == "traffic_sign"]
         best.append(
             {
                 c: max([s for d, s in dets if iou(d, r.box) >= 0.5 and s >= c], default=0.0)

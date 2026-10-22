@@ -1,9 +1,10 @@
 """Bundle and import for the GPU job (tasks B5, C8).
 
 ``build_bundle`` writes, for the latest run of a corridor, the kept frames (id, download link, sha256, size) and
-the weights of Models A and B in the same relative layout as ``data/weights``; the bundle is uploaded as a private
-Kaggle dataset. ``import_result`` copies the job's small output files to ``<data dir>/gpu/<corridor>/``, where
-stages S02 and S03 read them, after checking that they belong to this run's frames and models.
+the weights of the detectors and of EgoBlur (face and plate blur) in the same relative layout as ``data/weights``; the
+bundle is uploaded as a private Kaggle dataset. ``import_result`` copies the job's small output files to
+``<data dir>/gpu/<corridor>/``, where stages S02 and S03 read them, after checking that they belong to this run's
+frames and models and were blurred with the configured EgoBlur files.
 """
 
 from __future__ import annotations
@@ -17,7 +18,8 @@ import pandas as pd
 
 from raasta.core.artefacts import read_artefact
 from raasta.core.config import Config
-from raasta.models.registry import detector_roles, sha256_of
+from raasta.models.egoblur import blur_files, blur_version
+from raasta.models.registry import detector_roles, model_version, sha256_of
 
 RESULT_FILES = ("detections_raw.parquet", "privacy_boxes.parquet", "job_manifest.json")
 OPTIONAL_RESULT_FILES = ("crop_labels_raw.parquet", "vehicles_raw.parquet")
@@ -38,13 +40,6 @@ def _weights_entry(role: str, cfg: Config) -> Any:
     if role == "V":
         return cfg.models.vehicle_mask
     return cfg.models.supplements.get(role) or cfg.models.registry[role]  # type: ignore[index]
-
-
-def model_version(role: str, cfg: Config) -> str:
-    sha = _weights_entry(role, cfg).sha256
-    if not sha:
-        raise ValueError(f"model {role} has no sha256 in configs/models.yaml")
-    return f"{role}-{sha[:8]}"
 
 
 def build_bundle(
@@ -69,21 +64,34 @@ def build_bundle(
     out_dir.mkdir(parents=True, exist_ok=True)
     frames.to_parquet(out_dir / "frames.parquet")
     weights = {}
-    roles = detector_roles(cfg) + (["C"] if cfg.models.registry["C"].weights else [])  # type: ignore[index]
-    if cfg.models.vehicle_mask is not None and cfg.models.vehicle_mask.weights:
+    roles = detector_roles(cfg) + (["C"] if cfg.models.registry["C"].onnx_weights else [])  # type: ignore[index]
+    if cfg.models.vehicle_mask is not None:
         roles.append("V")
-    for role in roles:
+    for role in roles:  # the ONNX exports the app runs
         entry = _weights_entry(role, cfg)
-        rel = entry.weights
+        rel = entry.onnx_weights
         if not rel:
-            raise ValueError(f"model {role} has no weights set")
+            raise ValueError(f"model {role} has no onnx_weights set")
         src = data_dir / "weights" / rel
-        if sha256_of(src) != entry.sha256:
-            raise ValueError(f"model {role}: weights file does not match the configured sha256")
+        if not src.exists():
+            raise ValueError(f"model {role}: ONNX file {src} does not exist")
+        if sha256_of(src) != entry.onnx_sha256:
+            raise ValueError(f"model {role}: ONNX file does not match the configured sha256")
         dst = out_dir / "weights" / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
         weights[role] = {"path": rel, "version": model_version(role, cfg)}
+    # EgoBlur blurs faces and plates on the GPU box
+    for role, (rel, sha) in blur_files(cfg).items():
+        src = data_dir / "weights" / rel
+        if not src.exists():
+            raise ValueError(f"{role}: weights file {src} does not exist")
+        if sha256_of(src) != sha:
+            raise ValueError(f"{role}: weights file does not match the configured sha256")
+        dst = out_dir / "weights" / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        weights[role] = {"path": rel, "version": blur_version(cfg)}
     run_info = json.loads((run_dir / "_run.json").read_text())
     corridor = cfg.corridors.get(run_info["corridor_id"])
     cam = corridor.camera if corridor is not None else None
@@ -96,11 +104,10 @@ def build_bundle(
                 (y for _, y in cam.bonnet), default=cam.frame_size[1]
             ),  # no bonnet: the frame's bottom
         }
-    imagery = corridor.imagery if corridor is not None else "mapillary"
     manifest = {
         "run": run_dir.name,
-        # frames without a source blur (video, frame folders) get the COCO person-and-vehicle blur on the GPU
-        "privacy_from_coco": 0.2 if imagery == "video_gpx" else None,
+        # every frame gets EgoBlur's face and plate blur on the GPU (Mapillary's own source blur is not relied on)
+        "privacy": blur_version(cfg),
         "corridor": run_info["corridor_id"],
         "n_frames": len(frames),
         "weights": weights,
@@ -134,8 +141,12 @@ def import_result(
         if manifest["detectors"].get(role, {}).get("version") != model_version(role, cfg):
             raise ValueError(f"model {role} in the result is not the configured one")
     vm = cfg.models.vehicle_mask
-    if vm is not None and vm.weights and manifest.get("vehicle_mask") != model_version("V", cfg):
+    if vm is not None and manifest.get("vehicle_mask") != model_version("V", cfg):
         raise ValueError("the vehicle mask in the result is not the configured one")
+    if manifest.get("privacy_version") != blur_version(cfg):
+        raise ValueError(
+            f"the result was blurred with {manifest.get('privacy_version')!r}, not the configured {blur_version(cfg)}"
+        )
     clf = manifest.get("classifiers", {}).get("C")
     if clf is not None and clf != model_version("C", cfg):
         raise ValueError("classifier C in the result is not the configured one")

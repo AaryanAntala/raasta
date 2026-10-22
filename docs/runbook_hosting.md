@@ -1,9 +1,10 @@
 # Hosting runbook (task E5)
 
 The public demo is one container: the API over precomputed runs and the web app. It needs no database and no GPU.
-It contains no PyTorch or Ultralytics, no raw frames and no tokens. **Video uploads are on**: a visitor can add a
-dashcam video and GPS track, and the container analyses it on its CPU with ONNX Runtime and the packed ONNX weights
-(`serve/data/weights`, about 320 MB). That takes minutes per km (about 6 minutes per km on a laptop; more on a small
+It contains no raw frames and no tokens; the API process itself imports no model library. **Video uploads are on**: a
+visitor can add a dashcam video and GPS track, and the container analyses it on its CPU with ONNX Runtime and the
+packed ONNX weights (`serve/data/weights`), after EgoBlur (TorchScript, so the image carries PyTorch) has blurred
+faces and plates. That takes minutes per km (about 6 minutes per km on a laptop; more on a small
 shared CPU), and one upload runs at a time, which is accepted for the demo. Plan for at least 2 vCPU, 8 GB of memory
 and 20 GB of writable disk for frames and uploads (the size limit is 2 GB per video, `RAASTA_MAX_UPLOAD_MB`). The host
 needs outbound internet: the analysis calls OpenStreetMap (Overpass) to find the road and Open-Meteo for rainfall.

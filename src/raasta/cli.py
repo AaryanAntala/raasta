@@ -416,12 +416,20 @@ def api_pack(
         *cfg.models.supplements.values(),
         cfg.models.vehicle_mask,
     ]
-    for rel in (getattr(m, "onnx_weights", None) for m in models if m is not None):
-        if (
-            rel and (data / "weights" / rel).exists()
-        ):  # the ONNX weights: an uploaded video is analysed on the host's CPU
-            (out / "weights" / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(data / "weights" / rel, out / "weights" / rel)
+    from raasta.models.egoblur import blur_files
+
+    # an uploaded video is analysed on the host: every configured ONNX model and EgoBlur's two files travel
+    rels = [m.onnx_weights for m in models if m is not None and m.onnx_weights]
+    rels += [rel for rel, _ in blur_files(cfg).values()]
+    missing = [rel for rel in rels if not (data / "weights" / rel).exists()]
+    if missing:
+        typer.echo(
+            f"error: configured weights missing under {data / 'weights'}: {missing}", err=True
+        )
+        raise typer.Exit(1)
+    for rel in rels:
+        (out / "weights" / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(data / "weights" / rel, out / "weights" / rel)
     for cid in corridor:
         run_id = RunManager.latest_run(data, cid, finished=True)
         if run_id is None:
@@ -679,48 +687,443 @@ def eval_recall(
     typer.echo(f"wrote {write_frame_summary(summary, metrics_dir)}")
 
 
-@data_app.command("mapillary-distill")
-def data_mapillary_distill(
-    out: Annotated[Path, typer.Option(help="YOLO dataset folder to write.")] = Path(
-        "data/datasets/mapdistill"
-    ),
-    per_area: Annotated[int, typer.Option(help="Positive images per area.")] = 400,
-    data_dir: _DataDirOpt = None,
+@data_app.command("mapillary-collect")
+def data_mapillary_collect(
+    cache: Annotated[
+        Path, typer.Option(help="Cache folder for images, detections and crops.")
+    ] = Path("data/cache/mapillary_commercial"),
+    per_area: Annotated[
+        int, typer.Option(help="Images with a sign (and with a barrier) per area.")
+    ] = 300,
+    sign_types: Annotated[
+        bool, typer.Option(help="Also cut sign-type crops from mapped signs.")
+    ] = True,
 ) -> None:
-    """Crash-barrier and drain labels from Mapillary's own detections on Indian highways (needs MAPILLARY_TOKEN)."""
+    """Mapillary detections, images and sign-type crops on Indian highways (needs MAPILLARY_TOKEN)."""
     import logging
 
-    from raasta.training.convert.mapillary_distill import build
+    from raasta.training.convert import mapillary_data
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines carry the access token
-    data = _data_dir(data_dir)
-    stats = build(
-        out, data / "cache" / "mapillary_distill", os.environ.get("MAPILLARY_TOKEN", ""), per_area
-    )
-    (out / "stats.json").write_text(json.dumps(stats, indent=2, default=str))
-    typer.echo(json.dumps({k: v for k, v in stats.items() if k != "areas"}, indent=2, default=str))
+    token = os.environ.get("MAPILLARY_TOKEN", "")
+    got = mapillary_data.collect(cache, token, per_area, tell=typer.echo)
+    typer.echo(f"images: {len(got.images)} in {len(got.areas)} areas")
+    if sign_types:
+        summary = mapillary_data.collect_sign_types(cache, token, tell=typer.echo)
+        typer.echo(json.dumps(summary["counts"], indent=2))
 
 
-@data_app.command("mapillary-signs")
-def data_mapillary_signs(
-    images: Annotated[
-        Path, typer.Option(help="Folder with <split>/<id>.jpg (the mapdistill images).")
-    ] = Path("data/datasets/mapdistill/images"),
-    out: Annotated[Path, typer.Option(help="Label folder to write.")] = Path(
-        "data/datasets/mapsigns/labels"
+@data_app.command("mapillary-build")
+def data_mapillary_build(
+    cls: Annotated[str, typer.Option("--class", help="traffic_sign or crash_barrier.")],
+    out: Annotated[Path, typer.Option(help="Dataset folder to write.")],
+    cache: Annotated[Path, typer.Option(help="The mapillary-collect cache.")] = Path(
+        "data/cache/mapillary_commercial"
     ),
+    dorie_root: Annotated[
+        Path | None, typer.Option("--dorie", help="DORIE folder to add; omit to leave it out.")
+    ] = Path("data/raw/dorie/DORIE"),
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
 ) -> None:
-    """Sign labels for the mapdistill images from Mapillary's own detections (needs MAPILLARY_TOKEN)."""
-    import logging
+    """A single-class detector dataset from the collected Mapillary detections (plus DORIE)."""
+    from raasta.training.convert import mapillary_data
 
-    from raasta.training.convert.mapillary_signs import write_labels
+    if cls not in mapillary_data.CLASS_VALUES:
+        raise typer.BadParameter(f"--class must be one of {sorted(mapillary_data.CLASS_VALUES)}")
+    m = mapillary_data.build_detector(cache, dorie_root, out, load_config(config_dir), cls)
+    typer.echo(f"{cls}: images {dict(m.n_images)} boxes {m.boxes_per_class}")
 
-    logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines carry the access token
-    stats = write_labels(os.environ.get("MAPILLARY_TOKEN", ""), images, out)
+
+@data_app.command("commercial")
+def data_commercial(
+    rdd: Annotated[
+        Path, typer.Option(help="Folder with one RDD2022 country per subfolder.")
+    ] = Path("data/raw/rdd2022/countries"),
+    ahrv: Annotated[Path, typer.Option(help="The unpacked ahrv_dataset_v100 folder.")] = Path(
+        "data/raw/ahrv/ahrv_dataset_v100"
+    ),
+    dorie_root: Annotated[Path, typer.Option("--dorie", help="The unpacked DORIE folder.")] = Path(
+        "data/raw/dorie/DORIE"
+    ),
+    out: Annotated[Path, typer.Option(help="Output folder (one dataset per subfolder).")] = Path(
+        "data/datasets/commercial_v1"
+    ),
+    only: Annotated[
+        list[str] | None, typer.Option(help="Datasets to write (repeatable); default all.")
+    ] = None,
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Single-class training data of the commercial detectors: faded markings, delineators, signs, barriers."""
+    from raasta.training.convert import commercial_data
+
+    cfg = load_config(config_dir)
+    done = commercial_data.build(
+        rdd, ahrv, dorie_root, out, cfg, tuple(only) if only else commercial_data.DATASETS
+    )
+    for name, m in done.items():
+        typer.echo(f"{name}: images {dict(m.n_images)} boxes {m.boxes_per_class}")
+
+
+@data_app.command("model-a")
+def data_model_a(
+    rdd: Annotated[
+        Path, typer.Option(help="Folder with one RDD2022 country per subfolder.")
+    ] = Path("data/raw/rdd2022/countries"),
+    svrdd: Annotated[Path, typer.Option(help="The unpacked SVRDD_YOLO folder.")] = Path(
+        "data/raw/svrdd/SVRDD_YOLO"
+    ),
+    out: Annotated[Path, typer.Option(help="Output folder (all/ and india/ are created).")] = Path(
+        "data/datasets/model_a_v3"
+    ),
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Rebuild Model A v3's training data (RDD2022 street-level countries + SVRDD) and the India test split."""
+    from raasta.training.convert import model_a_data
+
+    cfg = load_config(config_dir)
+    res = model_a_data.build(rdd, svrdd, out, cfg)
+    summary = {
+        "all": {"images": res.all.n_images, "boxes": res.all.boxes_per_class, "sha": res.all.content_sha256},
+        "india": {"images": res.india.n_images, "boxes": res.india.boxes_per_class, "sha": res.india.content_sha256},
+        "rdd_codes": res.rdd_codes, "unknown_codes": res.unknown_codes,
+        "svrdd_dropped": res.svrdd_dropped, "svrdd_skipped": res.svrdd_skipped,
+    }  # fmt: skip
+    (out / "build.json").write_text(json.dumps(summary, indent=2))
+    typer.echo(json.dumps(summary, indent=2))
+
+
+train_app = typer.Typer(
+    help="Train detectors (batch side; needs the training extras).", no_args_is_help=True
+)
+app.add_typer(train_app, name="train")
+
+
+def _eval_set(spec: str) -> tuple[str, Path, str]:
+    """``name=dataset_dir:split``."""
+    name, _, rest = spec.partition("=")
+    root, _, split = rest.rpartition(":")
+    if not name or not root or split not in ("train", "val", "test"):
+        raise typer.BadParameter(f"expected name=dataset_dir:split, got {spec!r}")
+    return name, Path(root), split
+
+
+@train_app.command("classifier")
+def train_classifier_cmd(
+    root: Annotated[
+        list[Path], typer.Option(help="ImageFolder tree <root>/<split>/<sign type>/ (repeatable).")
+    ],
+    out: Annotated[Path, typer.Option(help="Output folder.")] = Path("data/weights/classifier_c"),
+    run: Annotated[str, typer.Option(help="Run name.")] = "classifier_c_dinov2_v1",
+    epochs: Annotated[int, typer.Option()] = 30,
+    batch: Annotated[int, typer.Option()] = 64,
+    workers: Annotated[int, typer.Option()] = 2,
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Train the sign-type classifier (DINOv2-Small + linear layer), export ONNX, check parity and evaluate."""
+    from raasta.training.train_classifier import ClassifierSettings, train_classifier
+
+    cfg = load_config(config_dir)
+    s = ClassifierSettings(roots=list(root), out_dir=out, run_name=run, labels=list(cfg.taxonomy.sign_types),
+                           imgsz=cfg.models.registry["C"].imgsz, epochs=epochs, batch=batch, workers=workers)  # fmt: skip
+    m = train_classifier(s, tell=typer.echo)
+    typer.echo(
+        json.dumps(
+            {
+                k: {"accuracy": m[k]["accuracy"], "macro_f1": m[k]["macro_f1"]}
+                for k in ("val", "test")
+            }
+        )
+    )
+
+
+@train_app.command("register")
+def train_register(
+    role: Annotated[str, typer.Option(help="Role in models.yaml: A, B, C or a supplement name.")],
+    out: Annotated[Path, typer.Option(help="The training output folder.")],
+    run: Annotated[str, typer.Option(help="Run name (file stem of the outputs).")],
+    data_dir: _DataDirOpt = None,
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Write a trained model (ONNX, native weights, sha256, validation best-F1 thresholds) into models.yaml."""
+    from raasta.core.config import default_config_dir
+    from raasta.training.register import register
+
+    cfg = load_config(config_dir)
+    detector = role != "C" and (role in cfg.models.supplements or role in ("A", "B"))
+    written = register(config_dir or default_config_dir(), _data_dir(data_dir) / "weights", role, out, run,
+                       detector=detector)  # fmt: skip
+    typer.echo(json.dumps(written, indent=2))
+
+
+@train_app.command("rfdetr-coco")
+def train_rfdetr_coco_cmd(
+    variant: Annotated[
+        str, typer.Option(help="Apache-2.0 RF-DETR size: nano, small, medium or large.")
+    ],
+    resolution: Annotated[int, typer.Option(help="Square input size of the export.")],
+    out: Annotated[
+        Path, typer.Option(help="Folder for the weights copy, ONNX and manifest.")
+    ] = Path("data/weights/coco"),
+    parity_images: Annotated[
+        Path, typer.Option(help="Folder of images for the PyTorch/ONNX parity check.")
+    ] = Path("data/raw/coco/val2017"),
+    n_parity: Annotated[int, typer.Option(help="Images for the parity check.")] = 20,
+) -> None:
+    """Export RF-DETR's released COCO weights (no training) to ONNX, e.g. for the vehicle mask, and check parity."""
+    from raasta.training.train_rfdetr import export_coco_checked
+
+    images = sorted(
+        p for p in parity_images.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png")
+    )
+    if len(images) < n_parity:
+        raise typer.BadParameter(f"{parity_images} has fewer than {n_parity} images")
+    m = export_coco_checked(
+        variant, resolution, out, images[:: max(1, len(images) // n_parity)][:n_parity]
+    )
+    typer.echo(json.dumps({k: v for k, v in m.items() if k != "environment"}, indent=2))
+
+
+@train_app.command("rfdetr")
+def train_rfdetr_cmd(
+    data: Annotated[Path, typer.Option(help="YOLO dataset root holding data.yaml.")],
+    out: Annotated[Path, typer.Option(help="Output folder for weights, ONNX and metrics.")],
+    run: Annotated[str, typer.Option(help="Run name (file stem of the outputs).")],
+    variant: Annotated[
+        str, typer.Option(help="nano, small, medium or large (Apache-2.0 sizes).")
+    ] = "small",
+    resolution: Annotated[int, typer.Option(help="Square input size; a multiple of 32.")] = 640,
+    epochs: Annotated[int, typer.Option()] = 50,
+    batch_size: Annotated[str, typer.Option(help="Batch size or 'auto'.")] = "auto",
+    grad_accum: Annotated[int, typer.Option(help="Gradient accumulation (ignored with auto).")] = 1,
+    patience: Annotated[int, typer.Option(help="Early-stopping patience in epochs; 0 = off.")] = 10,
+    workers: Annotated[int, typer.Option()] = 4,
+    seed: Annotated[int, typer.Option()] = 0,
+    thresholds_of: Annotated[
+        str | None,
+        typer.Option(help="Model role whose app thresholds the metrics report (e.g. A)."),
+    ] = None,
+    eval_set: Annotated[
+        list[str] | None,
+        typer.Option(help="Extra evaluation, name=dataset_dir:split (repeatable)."),
+    ] = None,
+    lr_scheduler: Annotated[
+        str, typer.Option(help="step (RF-DETR default: flat until epoch 100) or cosine.")
+    ] = "cosine",
+    warmup_epochs: Annotated[float, typer.Option(help="Linear learning-rate warm-up.")] = 1.0,
+    resume: Annotated[
+        Path | None, typer.Option(help="Checkpoint of an interrupted run to continue from.")
+    ] = None,
+    finalize_from: Annotated[
+        Path | None,
+        typer.Option(
+            help="Skip training: export, check and evaluate this checkpoint of a stopped run."
+        ),
+    ] = None,
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Fine-tune RF-DETR on a converted dataset, export ONNX, check it against PyTorch and evaluate it."""
+    from raasta.models.registry import class_thresholds
+    from raasta.training.train_rfdetr import RfdetrSettings, finalize, train_rfdetr
+
+    if lr_scheduler not in ("step", "cosine"):
+        raise typer.BadParameter(f"--lr-scheduler must be step or cosine, got {lr_scheduler!r}")
+    operating = class_thresholds(thresholds_of, load_config(config_dir)) if thresholds_of else {}
+    # RF-DETR rewrites <out>/runs/<run>/last.ckpt every epoch: the file to --resume from
+    extra: dict[str, Any] = {"lr_scheduler": lr_scheduler, "warmup_epochs": warmup_epochs}
+    if resume is not None:
+        if not resume.exists():
+            raise typer.BadParameter(f"no checkpoint at {resume}")
+        extra["resume"] = str(resume)
+    s = RfdetrSettings(
+        data=data, out_dir=out, run_name=run, variant=variant, resolution=resolution, epochs=epochs,
+        batch_size=batch_size if batch_size == "auto" else int(batch_size), grad_accum_steps=grad_accum,
+        early_stopping_patience=patience or None, seed=seed, workers=workers, operating=operating,
+        eval_sets=[_eval_set(e) for e in eval_set or []], extra=extra,
+    )  # fmt: skip
+    if finalize_from is not None:
+        if not finalize_from.exists():
+            raise typer.BadParameter(f"no checkpoint at {finalize_from}")
+        metrics = finalize(s, finalize_from, tell=typer.echo)
+    else:
+        metrics = train_rfdetr(s, tell=typer.echo)
+    typer.echo(
+        json.dumps(
+            {k: v["overall"] for k, v in metrics.items() if isinstance(v, dict) and "overall" in v},
+            indent=2,
+        )
+    )
+
+
+def _contest_models(
+    incumbent: Path, incumbent_imgsz: int, candidate: Path, classes: list[str], threads: int
+) -> tuple[Any, Any]:
+    """The retired YOLOv8 export and the RF-DETR candidate on CPU sessions, both seen through ``classes``."""
+    from raasta.models.registry import sha256_of
+    from raasta.models.rfdetr_onnx import RfdetrOnnxDetector, slot_classes
+    from raasta.training.contest import ClassView, cpu_session
+    from raasta.training.incumbent import YoloOnnxDetector, yolo_names
+
+    inc_session = cpu_session(incumbent, threads)
+    names = yolo_names(inc_session)
+    if names is None:
+        raise typer.BadParameter(f"{incumbent} carries no class names")
+    inc = YoloOnnxDetector(f"old:{incumbent.stem}", incumbent, names, f"old-{sha256_of(incumbent)[:8]}",
+                           default_conf=0.25, imgsz=incumbent_imgsz, nms_iou=0.7, max_det=300, batch=1,
+                           session=inc_session)  # fmt: skip
+    cand_session = cpu_session(candidate, threads)
+    cand = RfdetrOnnxDetector(f"new:{candidate.stem}", candidate, slot_classes(cand_session),
+                              f"new-{sha256_of(candidate)[:8]}", default_conf=0.25, max_det=300,
+                              session=cand_session)  # fmt: skip
+    return ClassView(inc, classes), ClassView(cand, classes)
+
+
+@eval_app.command("contest")
+def eval_contest(
+    incumbent: Annotated[Path, typer.Option(help="ONNX export of the retired YOLOv8 model.")],
+    incumbent_imgsz: Annotated[int, typer.Option(help="Input size the retired model ran at.")],
+    candidate: Annotated[Path, typer.Option(help="Candidate RF-DETR ONNX file.")],
+    eval_set: Annotated[list[str], typer.Option(help="name=dataset_dir:split (repeatable).")],
+    timing: Annotated[str, typer.Option(help="dataset_dir:split of the frames to time.")],
+    frames: Annotated[int, typer.Option(help="Frames to time (10 of them warm up).")] = 210,
+    threads: Annotated[
+        int, typer.Option(help="CPU threads per model; 0 = ONNX Runtime default.")
+    ] = 0,
+    ap_tolerance: Annotated[float, typer.Option(help="Allowed AP50 drop per class.")] = 0.0,
+    max_slowdown: Annotated[float, typer.Option(help="Allowed CPU slowdown.")] = 1.5,
+    out: Annotated[Path, typer.Option(help="JSON report to write.")] = Path("metrics/contest.json"),
+) -> None:
+    """Judge a candidate detector against the retired model it replaces: same splits (scored on the classes of the
+    first set), same scoring, CPU speed. Operating precision and recall are reported at 0.25 for both."""
+    from raasta.training.contest import load_frames, run_contest, split_evaluation
+    from raasta.training.evaluate import dataset_classes
+
+    sets = [_eval_set(e) for e in eval_set]
+    classes = dataset_classes(sets[0][1])
+    if any(dataset_classes(p) != classes for _, p, _ in sets):
+        raise typer.BadParameter("every evaluation set must have the same classes")
+    inc, cand = _contest_models(incumbent, incumbent_imgsz, candidate, classes, threads)
+    operating = dict.fromkeys(classes, 0.25)
+    root, _, split = timing.rpartition(":")
+    report = run_contest(
+        inc, cand, [split_evaluation(n, p, s, operating) for n, p, s in sets], operating,
+        load_frames(Path(root), split, frames), ap_tolerance=ap_tolerance, max_slowdown=max_slowdown,
+        tell=typer.echo,
+    )  # fmt: skip
+    report["eval_sets"] = [[n, str(p), s] for n, p, s in sets]
     out.parent.mkdir(parents=True, exist_ok=True)
-    (out.parent / "stats.json").write_text(json.dumps(stats, indent=2))
-    typer.echo(json.dumps(stats, indent=2))
+    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    typer.echo(json.dumps(report["verdict"], indent=2))
+
+
+@eval_app.command("classifier-contest")
+def eval_classifier_contest(
+    candidate: Annotated[
+        Path, typer.Option(help="DINOv2 classifier ONNX file (raasta train classifier).")
+    ],
+    root: Annotated[
+        list[Path], typer.Option(help="ImageFolder tree with a test split (repeatable).")
+    ],
+    incumbent: Annotated[
+        Path, typer.Option(help="ONNX export of the retired YOLOv8 classifier.")
+    ] = Path("data/weights/classifier_c/out/classifier_c_v1.onnx"),
+    incumbent_imgsz: Annotated[int, typer.Option(help="Input size it ran at.")] = 128,
+    split: Annotated[str, typer.Option(help="Split to score.")] = "test",
+    out: Annotated[Path, typer.Option(help="JSON report to write.")] = Path(
+        "metrics/contest_sign_types.json"
+    ),
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Score the new sign-type classifier and the retired one on the same real crops: accuracy, macro F1, per class."""
+    from raasta.models.dinov2_classifier import Dinov2OnnxClassifier
+    from raasta.training.contest import cpu_session
+    from raasta.training.incumbent import YoloOnnxClassifier, yolo_names
+    from raasta.training.train_classifier import evaluate, list_crops
+
+    labels = list(load_config(config_dir).taxonomy.sign_types)
+    items = list_crops(root, split, labels)
+    if not items:
+        raise typer.BadParameter(f"no {split} crops under {root}")
+    inc_session = cpu_session(incumbent)
+    names = yolo_names(inc_session)
+    if names is None or not set(names) <= set(labels):
+        raise typer.BadParameter(f"{incumbent}: its labels {names} are not sign types")
+    old = YoloOnnxClassifier(
+        "old", incumbent, names, "old", imgsz=incumbent_imgsz, session=inc_session
+    )
+    new = Dinov2OnnxClassifier("new", candidate, labels, "new", session=cpu_session(candidate))
+    report: dict[str, Any] = {"split": split, "roots": [str(r) for r in root], "n": len(items),
+              "incumbent": evaluate(old, items, labels), "candidate": evaluate(new, items, labels)}  # fmt: skip
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    typer.echo(
+        json.dumps(
+            {
+                k: {m: report[k][m] for m in ("accuracy", "macro_f1")}
+                for k in ("incumbent", "candidate")
+            }
+        )
+    )
+
+
+@eval_app.command("mask-contest")
+def eval_mask_contest(
+    candidate: Annotated[
+        Path, typer.Option(help="RF-DETR COCO ONNX file (raasta train rfdetr-coco).")
+    ],
+    incumbent: Annotated[Path, typer.Option(help="ONNX export of the retired YOLOv8s.")] = Path(
+        "data/weights/coco/yolov8s.onnx"
+    ),
+    incumbent_imgsz: Annotated[int, typer.Option(help="Input size it ran at.")] = 960,
+    coco_images: Annotated[Path, typer.Option(help="COCO val2017 image folder.")] = Path(
+        "data/raw/coco/val2017"
+    ),
+    coco_annotations: Annotated[Path, typer.Option(help="COCO instances JSON.")] = Path(
+        "data/raw/coco/annotations/instances_val2017.json"
+    ),
+    limit: Annotated[int, typer.Option(help="First N images by id; 0 = all.")] = 0,
+    timing: Annotated[str, typer.Option(help="dataset_dir:split of road frames to time.")] = (
+        "data/datasets/model_a_v3/india/model_a:test"
+    ),
+    frames: Annotated[int, typer.Option(help="Frames to time (10 of them warm up).")] = 210,
+    threads: Annotated[
+        int, typer.Option(help="CPU threads per model; 0 = ONNX Runtime default.")
+    ] = 0,
+    ap_tolerance: Annotated[float, typer.Option(help="Allowed AP50 drop per class.")] = 0.0,
+    max_slowdown: Annotated[float, typer.Option(help="Allowed CPU slowdown.")] = 1.5,
+    out: Annotated[Path, typer.Option(help="JSON report to write.")] = Path(
+        "metrics/contest_vehicle_mask.json"
+    ),
+    config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
+) -> None:
+    """Judge an RF-DETR COCO model against the retired YOLOv8s vehicle mask on COCO val2017 (the vehicle classes,
+    official ground truth with its crowd regions), plus CPU speed on road frames."""
+    from raasta.training.contest import load_frames, run_contest
+    from raasta.training.evaluate import evaluate_on_coco
+
+    cfg = load_config(config_dir)
+    vm = cfg.models.vehicle_mask
+    if vm is None:
+        raise typer.BadParameter("models.vehicle_mask is not configured")
+    classes = list(vm.classes)
+    inc, cand = _contest_models(incumbent, incumbent_imgsz, candidate, classes, threads)
+    operating = dict.fromkeys(classes, vm.conf)
+
+    def coco(det: object) -> dict[str, object]:
+        return evaluate_on_coco(
+            det, coco_images, coco_annotations, classes, operating, limit or None
+        )
+
+    root, _, split = timing.rpartition(":")
+    report = run_contest(
+        inc, cand, [("coco_val2017", coco)], operating, load_frames(Path(root), split, frames),
+        ap_tolerance=ap_tolerance, max_slowdown=max_slowdown, tell=typer.echo,
+    )  # fmt: skip
+    report["coco"] = {"images": str(coco_images), "annotations": str(coco_annotations), "limit": limit or None,
+                      "classes": classes}  # fmt: skip
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    typer.echo(json.dumps(report["verdict"], indent=2))
 
 
 @gpu_app.command("add-supplement")

@@ -35,3 +35,10 @@ reports/
 serve/
 
 web/data/
+# model files of any kind (they live under data/weights)
+*.jit
+*.safetensors
+# temporary files of `raasta train register`
+configs/models.yaml.lock
+configs/models.yaml.new
+configs/models.yaml.bak

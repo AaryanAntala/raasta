@@ -5,9 +5,9 @@
 under ``<data dir>/corridors/``. ``process_video_corridor``: stages up to S01, then the GPU job's work on the CPU
 (``batch_job.process_frames`` with the ONNX exports), then every remaining stage.
 
-Privacy: video frames carry no blur at all (unlike Mapillary's), and EgoBlur is not available yet, so every person
-and every vehicle class of the vehicle mask that the COCO detector finds is blurred whole, at a recall-biased
-threshold, before any frame is stored for serving. Engine name in the blur log: ``coco_person_vehicle``.
+Privacy: video frames carry no blur at all (unlike Mapillary's), so EgoBlur Gen2 (``models/egoblur.py``) finds faces
+and licence plates in every frame, at its recall-biased thresholds, and they are blurred before any model sees the
+frame or any frame is stored for serving. EgoBlur runs on the GPU when PyTorch sees one, else on the CPU.
 """
 
 from __future__ import annotations
@@ -27,8 +27,6 @@ from raasta.core.config import load_config
 from raasta.core.run import RunManager
 from raasta.video import read_track, video_dir
 
-PRIVACY_CONF = 0.2  # recall first: a missed face costs more than a blurred tree
-PRIVACY_ENGINE = "coco_person_vehicle"
 Progress = Callable[[str, float], None]
 
 
@@ -159,6 +157,7 @@ def process_video_corridor(
     """Run the whole pipeline for a video corridor on this machine; returns the run id. ``stop_after_ingest``:
     stop once the frames are placed and checked (S01), so detection can run on a GPU (``raasta gpu bundle``)."""
     from raasta.models.batch_job import process_frames
+    from raasta.models.egoblur import ENGINE, load_egoblur
     from raasta.models.registry import skippable_supplements
     from raasta.stages import build_registry
 
@@ -187,7 +186,7 @@ def process_video_corridor(
     manifest = process_frames(
         files, cfg, weights, work,
         bundle_manifest={"run": run_dir.name, "corridor": corridor_id, "band": None, "weights": {}},
-        privacy_from_coco=PRIVACY_CONF, privacy_engine=PRIVACY_ENGINE, classify=has_c, onnx=True,
+        privacy=load_egoblur(cfg, weights), privacy_engine=ENGINE, classify=has_c,
         progress=tell, skip_roles=skippable_supplements(cfg, "video_gpx"),
     )  # fmt: skip
     gpu = data_dir / "gpu" / corridor_id

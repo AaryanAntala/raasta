@@ -109,28 +109,41 @@ def test_listing_matches_the_mapillary_columns_and_intrinsics() -> None:
 
 
 # ------------------------------------------------------------------ supplements and vehicle mask
-def with_supplements(cfg: Config) -> Config:
+def with_supplements(cfg: Config, untrained: list[str] | None = None) -> Config:
+    """The config plus a test supplement ``surface`` of Model A (ravelling and patch) with an ONNX export."""
     a = cfg.models.registry["A"]
     sup = SupplementEntry(
         **{
             **a.model_dump(),
-            "weights": "s.pt",
-            "sha256": None,
+            "onnx_weights": "s.onnx",
+            "onnx_sha256": "0" * 64,
             "adds_to": "A",
             "classes": ["ravelling", "patch"],
-            "untrained_classes": [],
+            "untrained_classes": untrained or [],
         }
     )
-    models = cfg.models.model_copy(update={"supplements": {"surface": sup}})
+    models = cfg.models.model_copy(
+        update={"supplements": {**cfg.models.supplements, "surface": sup}}
+    )
     return cfg.model_copy(update={"models": models})
+
+
+def trained(cfg: Config) -> Config:
+    """The project's supplements as if each had its ONNX export (they are trained after the code is in place)."""
+    sups = {
+        n: s.model_copy(update={"onnx_weights": f"{n}.onnx", "onnx_sha256": "0" * 64})
+        for n, s in cfg.models.supplements.items()
+    }
+    return cfg.model_copy(update={"models": cfg.models.model_copy(update={"supplements": sups})})
 
 
 def test_supplement_covers_its_classes(cfg: Config) -> None:
     c = with_supplements(cfg)
-    assert detector_roles(c) == ["A", "B", "surface"]
+    roles = detector_roles(c)
+    assert roles[:2] == ["A", "B"] and "surface" in roles  # every supplement with an ONNX export runs
     blind = blind_classes(c, "mapillary")
     assert "ravelling" not in blind and "patch" not in blind and "edge_break" in blind
-    # the project's own surface model is switched off on NH-48 (ADR-017 addendum), so both classes stay blind
+    # without such a supplement, Model A's untrained classes stay blind
     assert {"ravelling", "patch"} <= blind_classes(cfg, "mapillary")
 
 
@@ -174,8 +187,9 @@ def test_merge_supplements_replaces_the_parent_classes(cfg: Config) -> None:
 
 def test_vehicle_mask_drops_boxes_inside_vehicles() -> None:
     vm = VehicleMask(
-        licence_tier="poc", classes=["bus", "truck"], conf=0.4, min_inside=0.6, roles=["A", "B"]
-    )
+        onnx_weights="v.onnx", onnx_sha256="0" * 64, imgsz=576, licence_tier="production",
+        classes=["bus", "truck"], conf=0.4, min_inside=0.6, roles=["A", "B"],
+    )  # fmt: skip
     det = det_rows([
         ("A", "pothole", 0, 0.8, (110, 410, 150, 440)),   # on the lorry's tyre: inside
         ("A", "pothole", 0, 0.8, (500, 600, 540, 640)),   # on the road
@@ -266,8 +280,9 @@ def test_upload_checks_types_and_starts_one_worker(
     assert ok.status_code == 202, ok.text
     job = ok.json()
     cmd = started[0]
-    assert cmd[cmd.index("--video") + 1].endswith(
-        f"{job['id']}/video.mp4"
+    assert Path(cmd[cmd.index("--video") + 1]).parts[-2:] == (
+        job["id"],
+        "video.mp4",
     )  # the client's file name is never used
     assert cmd[cmd.index("--ref") + 1] == "SH 12" and "--delete-inputs" in cmd
     busy = client.post(
@@ -286,12 +301,13 @@ def test_upload_checks_types_and_starts_one_worker(
 
 
 def test_weak_supplement_classes_are_dropped(cfg: Config) -> None:
+    c = with_supplements(cfg, untrained=["ravelling", "patch"])
     det = det_rows([
         ("surface", "ravelling", 0, 0.9, (0, 0, 10, 10)),  # configured as untrained in the surface model
         ("surface", "patch", 1, 0.6, (5, 5, 20, 20)),  # also switched off
         ("delineator", "delineator", 0, 0.7, (5, 5, 9, 30)),
     ])  # fmt: skip
-    out = merge_supplements(det, cfg)
+    out = merge_supplements(det, c)
     assert list(out["class_name"]) == ["delineator"] and list(out["model"]) == ["B"]
 
 
@@ -337,7 +353,7 @@ def test_ingest_frames_places_each_frame_at_its_time_and_keeps_bytes(tmp_path: P
 
 
 def test_supplement_switched_off_for_an_imagery_kind() -> None:
-    c = load_config(default_config_dir())
+    c = trained(load_config(default_config_dir()))
     s = c.models.supplements["delineator"]
     assert "video_gpx" in s.skip_imagery
     det = pd.DataFrame({
@@ -350,25 +366,26 @@ def test_supplement_switched_off_for_an_imagery_kind() -> None:
 
 
 def test_skipping_unused_supplements_changes_no_box(cfg: Config) -> None:
-    """On dashcam video three detectors run for nothing (every box they make is dropped); not running them must give
-    exactly the boxes S03 reports when they do run, including the parent's own delineator boxes they suppress."""
+    """On dashcam video the delineator detector runs for nothing (every box it makes is dropped); not running it must
+    give exactly the boxes S03 reports when it does run, including the parent's own delineator boxes it suppresses."""
     from raasta.models.registry import skippable_supplements
 
+    cfg = trained(cfg)
     skip = skippable_supplements(cfg, "video_gpx")
-    assert skip == {"surface", "wear", "delineator"}  # barrier is used on video
+    assert skip == {"delineator"}  # markings and barrier are used on video
     parent = [
         ("B", "traffic_sign", 0, 0.8, (0, 0, 10, 10)),
-        ("B", "delineator", 3, 0.9, (30, 0, 34, 40)),  # Model B's own: the delineator supplement suppresses it
+        (
+            "B",
+            "delineator",
+            3,
+            0.9,
+            (30, 0, 34, 40),
+        ),  # Model B's own: the delineator supplement suppresses it
         ("A", "pothole", 0, 0.7, (5, 5, 20, 20)),
         ("barrier", "crash_barrier", 0, 0.6, (50, 50, 90, 70)),
     ]
-    dropped_anyway = [
-        ("surface", "patch", 1, 0.6, (5, 5, 20, 20)),
-        ("surface", "ravelling", 0, 0.7, (5, 5, 20, 20)),
-        ("wear", "ravelling", 0, 0.7, (6, 6, 30, 30)),
-        ("wear", "edge_break", 1, 0.7, (6, 6, 30, 30)),
-        ("delineator", "delineator", 0, 0.7, (5, 5, 9, 30)),
-    ]
+    dropped_anyway = [("delineator", "delineator", 0, 0.7, (5, 5, 9, 30))]
     full = merge_supplements(det_rows(parent + dropped_anyway), cfg, "video_gpx")
     fast = merge_supplements(det_rows(parent), cfg, "video_gpx", skip)
     cols = ["model", "class_name", "class_id", "score", "x1", "y1", "x2", "y2"]
