@@ -1,0 +1,594 @@
+{
+  "cpu_threads": 20,
+  "evaluations": [
+    "india_test",
+    "all_test"
+  ],
+  "incumbent": {
+    "name": "old:model_a_v3",
+    "version": "old-09da4508",
+    "imgsz": 640,
+    "eval": {
+      "india_test": {
+        "overall": {
+          "ap50": 0.45627180171890974,
+          "ap50_95": 0.19700555836114614,
+          "classes_with_ground_truth": 4
+        },
+        "per_class": {
+          "pothole": {
+            "n_gt": 341,
+            "ap50": 0.49071846312582035,
+            "ap50_95": 0.1679440695279395,
+            "ap50_95_by_size": {
+              "small": 0.17413433506703377,
+              "medium": 0.1618126711292288,
+              "large": 0.18852944187139392
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.6621004566210046,
+              "recall": 0.4252199413489736,
+              "n_pred": 219,
+              "n_tp": 145
+            },
+            "best_f1": {
+              "threshold": 0.24141323566436768,
+              "precision": 0.6493506493506493,
+              "recall": 0.4398826979472141,
+              "f1": 0.5244755244755245
+            }
+          },
+          "alligator_crack": {
+            "n_gt": 192,
+            "ap50": 0.6248790146395148,
+            "ap50_95": 0.2872538634412167,
+            "ap50_95_by_size": {
+              "small": null,
+              "medium": 0.03990582119209874,
+              "large": 0.30564575468489097
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.6666666666666666,
+              "recall": 0.5208333333333334,
+              "n_pred": 150,
+              "n_tp": 100
+            },
+            "best_f1": {
+              "threshold": 0.17410430312156677,
+              "precision": 0.601010101010101,
+              "recall": 0.6197916666666666,
+              "f1": 0.6102564102564102
+            }
+          },
+          "longitudinal_crack": {
+            "n_gt": 156,
+            "ap50": 0.45633872315157686,
+            "ap50_95": 0.20267955574683852,
+            "ap50_95_by_size": {
+              "small": 0.01569852007825217,
+              "medium": 0.15077939300601653,
+              "large": 0.2717767179610976
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.6373626373626373,
+              "recall": 0.3717948717948718,
+              "n_pred": 91,
+              "n_tp": 58
+            },
+            "best_f1": {
+              "threshold": 0.18450942635536194,
+              "precision": 0.536,
+              "recall": 0.42948717948717946,
+              "f1": 0.4768683274021352
+            }
+          },
+          "transverse_crack": {
+            "n_gt": 7,
+            "ap50": 0.2531510059587269,
+            "ap50_95": 0.13014474472858978,
+            "ap50_95_by_size": {
+              "small": null,
+              "medium": 0.04328147100424327,
+              "large": 0.1767318594427255
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.6666666666666666,
+              "recall": 0.2857142857142857,
+              "n_pred": 3,
+              "n_tp": 2
+            },
+            "best_f1": {
+              "threshold": 0.27298471331596375,
+              "precision": 0.6666666666666666,
+              "recall": 0.2857142857142857,
+              "f1": 0.4
+            }
+          },
+          "ravelling": null,
+          "patch": null,
+          "edge_break": null
+        },
+        "n_images": 352,
+        "n_boxes": 696,
+        "protocol": "pycocotools bbox, maxDets 300, score floor 0.001, area 'all'"
+      },
+      "all_test": {
+        "overall": {
+          "ap50": 0.5856725704356343,
+          "ap50_95": 0.30489327346370076,
+          "classes_with_ground_truth": 5
+        },
+        "per_class": {
+          "pothole": {
+            "n_gt": 715,
+            "ap50": 0.5135124568704171,
+            "ap50_95": 0.21009303306059063,
+            "ap50_95_by_size": {
+              "small": 0.21332696429059544,
+              "medium": 0.21123739642925982,
+              "large": 0.21370938391724897
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.6526104417670683,
+              "recall": 0.45454545454545453,
+              "n_pred": 498,
+              "n_tp": 325
+            },
+            "best_f1": {
+              "threshold": 0.20855814218521118,
+              "precision": 0.5909849749582637,
+              "recall": 0.4951048951048951,
+              "f1": 0.5388127853881278
+            }
+          },
+          "alligator_crack": {
+            "n_gt": 1101,
+            "ap50": 0.6593286197246322,
+            "ap50_95": 0.3522444647422552,
+            "ap50_95_by_size": {
+              "small": 0.07886138613861386,
+              "medium": 0.1800805001506308,
+              "large": 0.3851876314571285
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.642390289449113,
+              "recall": 0.6248864668483197,
+              "n_pred": 1071,
+              "n_tp": 688
+            },
+            "best_f1": {
+              "threshold": 0.2939208745956421,
+              "precision": 0.6911764705882353,
+              "recall": 0.59763851044505,
+              "f1": 0.6410131514856309
+            }
+          },
+          "longitudinal_crack": {
+            "n_gt": 3033,
+            "ap50": 0.5948110289278866,
+            "ap50_95": 0.33091695988179387,
+            "ap50_95_by_size": {
+              "small": 0.11596544139133784,
+              "medium": 0.2814188582910296,
+              "large": 0.45296181737496344
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.6329844821364129,
+              "recall": 0.5783053082756346,
+              "n_pred": 2771,
+              "n_tp": 1754
+            },
+            "best_f1": {
+              "threshold": 0.2602398991584778,
+              "precision": 0.6473664549869257,
+              "recall": 0.5713814704912628,
+              "f1": 0.6070052539404553
+            }
+          },
+          "transverse_crack": {
+            "n_gt": 1503,
+            "ap50": 0.5636996544321984,
+            "ap50_95": 0.26884590368272315,
+            "ap50_95_by_size": {
+              "small": 0.0809207304330648,
+              "medium": 0.23530358733837523,
+              "large": 0.3961499499063463
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.6015736766809728,
+              "recall": 0.5595475715236194,
+              "n_pred": 1398,
+              "n_tp": 841
+            },
+            "best_f1": {
+              "threshold": 0.24474719166755676,
+              "precision": 0.5977575332866153,
+              "recall": 0.5675316034597472,
+              "f1": 0.5822525597269624
+            }
+          },
+          "ravelling": null,
+          "patch": {
+            "n_gt": 964,
+            "ap50": 0.5970110922230365,
+            "ap50_95": 0.362366005951141,
+            "ap50_95_by_size": {
+              "small": 0.13895119160524708,
+              "medium": 0.39040332101396186,
+              "large": 0.5132583170227082
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.5942028985507246,
+              "recall": 0.5954356846473029,
+              "n_pred": 966,
+              "n_tp": 574
+            },
+            "best_f1": {
+              "threshold": 0.3108505606651306,
+              "precision": 0.6859296482412061,
+              "recall": 0.5663900414937759,
+              "f1": 0.6204545454545455
+            }
+          },
+          "edge_break": null
+        },
+        "n_images": 3362,
+        "n_boxes": 7316,
+        "protocol": "pycocotools bbox, maxDets 300, score floor 0.001, area 'all'"
+      }
+    },
+    "cpu": {
+      "n": 100,
+      "median_ms": 71.32400000409689,
+      "mean_ms": 74.93820200048503,
+      "p90_ms": 99.01419999368954,
+      "images_per_s": 13.344328704250572
+    }
+  },
+  "candidate": {
+    "name": "new:model_a_rfdetr_s_v1",
+    "version": "new-8f907c71",
+    "imgsz": 640,
+    "eval": {
+      "india_test": {
+        "overall": {
+          "ap50": 0.5336299529004804,
+          "ap50_95": 0.2375559431104423,
+          "classes_with_ground_truth": 4
+        },
+        "per_class": {
+          "pothole": {
+            "n_gt": 341,
+            "ap50": 0.5409048305952983,
+            "ap50_95": 0.2004793662990063,
+            "ap50_95_by_size": {
+              "small": 0.15941398537518076,
+              "medium": 0.1943564705416541,
+              "large": 0.2358868812291537
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.43973214285714285,
+              "recall": 0.5777126099706745,
+              "n_pred": 448,
+              "n_tp": 197
+            },
+            "best_f1": {
+              "threshold": 0.33909499645233154,
+              "precision": 0.6532258064516129,
+              "recall": 0.4750733137829912,
+              "f1": 0.5500848896434634
+            }
+          },
+          "alligator_crack": {
+            "n_gt": 192,
+            "ap50": 0.5921045554991834,
+            "ap50_95": 0.28863664750652945,
+            "ap50_95_by_size": {
+              "small": null,
+              "medium": 0.06057169638109285,
+              "large": 0.30735980116490574
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.48014440433212996,
+              "recall": 0.6927083333333334,
+              "n_pred": 277,
+              "n_tp": 133
+            },
+            "best_f1": {
+              "threshold": 0.2893798351287842,
+              "precision": 0.5763546798029556,
+              "recall": 0.609375,
+              "f1": 0.5924050632911393
+            }
+          },
+          "longitudinal_crack": {
+            "n_gt": 156,
+            "ap50": 0.47677252831759187,
+            "ap50_95": 0.2155674759631332,
+            "ap50_95_by_size": {
+              "small": 0.0015150287867619593,
+              "medium": 0.16773451717357052,
+              "large": 0.2963815669237306
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.3551020408163265,
+              "recall": 0.5576923076923077,
+              "n_pred": 245,
+              "n_tp": 87
+            },
+            "best_f1": {
+              "threshold": 0.3448711335659027,
+              "precision": 0.5806451612903226,
+              "recall": 0.46153846153846156,
+              "f1": 0.5142857142857143
+            }
+          },
+          "transverse_crack": {
+            "n_gt": 7,
+            "ap50": 0.5247378971898481,
+            "ap50_95": 0.24554028267310032,
+            "ap50_95_by_size": {
+              "small": null,
+              "medium": 0.20380801793193204,
+              "large": 0.3479608780384392
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.4166666666666667,
+              "recall": 0.7142857142857143,
+              "n_pred": 12,
+              "n_tp": 5
+            },
+            "best_f1": {
+              "threshold": 0.2979798913002014,
+              "precision": 0.5555555555555556,
+              "recall": 0.7142857142857143,
+              "f1": 0.6250000000000001
+            }
+          },
+          "ravelling": null,
+          "patch": null,
+          "edge_break": null
+        },
+        "n_images": 352,
+        "n_boxes": 696,
+        "protocol": "pycocotools bbox, maxDets 300, score floor 0.001, area 'all'"
+      },
+      "all_test": {
+        "overall": {
+          "ap50": 0.6528374507058533,
+          "ap50_95": 0.3418141802292279,
+          "classes_with_ground_truth": 5
+        },
+        "per_class": {
+          "pothole": {
+            "n_gt": 715,
+            "ap50": 0.5942618115673269,
+            "ap50_95": 0.25042218385872916,
+            "ap50_95_by_size": {
+              "small": 0.2151981989851924,
+              "medium": 0.2504788014695075,
+              "large": 0.30628271936715135
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.4955555555555556,
+              "recall": 0.6237762237762238,
+              "n_pred": 900,
+              "n_tp": 446
+            },
+            "best_f1": {
+              "threshold": 0.33909499645233154,
+              "precision": 0.671957671957672,
+              "recall": 0.5328671328671328,
+              "f1": 0.5943837753510139
+            }
+          },
+          "alligator_crack": {
+            "n_gt": 1101,
+            "ap50": 0.6867321315452675,
+            "ap50_95": 0.3784498223356773,
+            "ap50_95_by_size": {
+              "small": 0.1063209397862863,
+              "medium": 0.16842060793991212,
+              "large": 0.4168960052195844
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.5036945812807881,
+              "recall": 0.742960944595822,
+              "n_pred": 1624,
+              "n_tp": 818
+            },
+            "best_f1": {
+              "threshold": 0.3722013831138611,
+              "precision": 0.7171824973319103,
+              "recall": 0.6103542234332425,
+              "f1": 0.6594700686947988
+            }
+          },
+          "longitudinal_crack": {
+            "n_gt": 3033,
+            "ap50": 0.6502438292475757,
+            "ap50_95": 0.3509383103104351,
+            "ap50_95_by_size": {
+              "small": 0.12808504033320828,
+              "medium": 0.28584546619314954,
+              "large": 0.4974507404975309
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.4869445716903344,
+              "recall": 0.7009561490273657,
+              "n_pred": 4366,
+              "n_tp": 2126
+            },
+            "best_f1": {
+              "threshold": 0.3981432616710663,
+              "precision": 0.7369803063457331,
+              "recall": 0.555225848994395,
+              "f1": 0.6333207972922151
+            }
+          },
+          "transverse_crack": {
+            "n_gt": 1503,
+            "ap50": 0.6427222773053496,
+            "ap50_95": 0.31232364008455527,
+            "ap50_95_by_size": {
+              "small": 0.11169475093492612,
+              "medium": 0.2658325301299826,
+              "large": 0.4610065447519099
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.4715341156019122,
+              "recall": 0.7218895542248835,
+              "n_pred": 2301,
+              "n_tp": 1085
+            },
+            "best_f1": {
+              "threshold": 0.353768914937973,
+              "precision": 0.6659226190476191,
+              "recall": 0.5954757152361942,
+              "f1": 0.6287319985950123
+            }
+          },
+          "ravelling": null,
+          "patch": {
+            "n_gt": 964,
+            "ap50": 0.6902272038637471,
+            "ap50_95": 0.4169369445567425,
+            "ap50_95_by_size": {
+              "small": 0.13485325313220423,
+              "medium": 0.44935604591734307,
+              "large": 0.5991315601569507
+            },
+            "operating": {
+              "threshold": 0.25,
+              "precision": 0.5924006908462867,
+              "recall": 0.7116182572614108,
+              "n_pred": 1158,
+              "n_tp": 686
+            },
+            "best_f1": {
+              "threshold": 0.41955703496932983,
+              "precision": 0.7981029810298103,
+              "recall": 0.6109958506224067,
+              "f1": 0.6921269095182139
+            }
+          },
+          "edge_break": null
+        },
+        "n_images": 3362,
+        "n_boxes": 7316,
+        "protocol": "pycocotools bbox, maxDets 300, score floor 0.001, area 'all'"
+      }
+    },
+    "cpu": {
+      "n": 100,
+      "median_ms": 388.14005000313045,
+      "mean_ms": 397.1432730005472,
+      "p90_ms": 506.0310999979265,
+      "images_per_s": 2.5179829748711926
+    }
+  },
+  "verdict": {
+    "passed": false,
+    "failures": [
+      "india_test/alligator_crack: AP50 0.592 against 0.625",
+      "CPU median 5.44x the incumbent's (limit 1.5x)"
+    ],
+    "ap50": [
+      {
+        "set": "india_test",
+        "class": "pothole",
+        "incumbent_ap50": 0.49071846312582035,
+        "candidate_ap50": 0.5409048305952983,
+        "diff": 0.05018636746947791
+      },
+      {
+        "set": "india_test",
+        "class": "alligator_crack",
+        "incumbent_ap50": 0.6248790146395148,
+        "candidate_ap50": 0.5921045554991834,
+        "diff": -0.03277445914033139
+      },
+      {
+        "set": "india_test",
+        "class": "longitudinal_crack",
+        "incumbent_ap50": 0.45633872315157686,
+        "candidate_ap50": 0.47677252831759187,
+        "diff": 0.020433805166015007
+      },
+      {
+        "set": "india_test",
+        "class": "transverse_crack",
+        "incumbent_ap50": 0.2531510059587269,
+        "candidate_ap50": 0.5247378971898481,
+        "diff": 0.2715868912311212
+      },
+      {
+        "set": "all_test",
+        "class": "pothole",
+        "incumbent_ap50": 0.5135124568704171,
+        "candidate_ap50": 0.5942618115673269,
+        "diff": 0.0807493546969098
+      },
+      {
+        "set": "all_test",
+        "class": "alligator_crack",
+        "incumbent_ap50": 0.6593286197246322,
+        "candidate_ap50": 0.6867321315452675,
+        "diff": 0.027403511820635273
+      },
+      {
+        "set": "all_test",
+        "class": "longitudinal_crack",
+        "incumbent_ap50": 0.5948110289278866,
+        "candidate_ap50": 0.6502438292475757,
+        "diff": 0.05543280031968911
+      },
+      {
+        "set": "all_test",
+        "class": "transverse_crack",
+        "incumbent_ap50": 0.5636996544321984,
+        "candidate_ap50": 0.6427222773053496,
+        "diff": 0.0790226228731512
+      },
+      {
+        "set": "all_test",
+        "class": "patch",
+        "incumbent_ap50": 0.5970110922230365,
+        "candidate_ap50": 0.6902272038637471,
+        "diff": 0.09321611164071064
+      }
+    ],
+    "cpu_slowdown": 5.441927681857937,
+    "ap_tolerance": 0.0,
+    "max_slowdown": 1.5
+  },
+  "eval_sets": [
+    [
+      "india_test",
+      "data\\datasets\\model_a_v3\\india\\model_a",
+      "test"
+    ],
+    [
+      "all_test",
+      "data\\datasets\\model_a_v3\\all\\model_a",
+      "test"
+    ]
+  ]
+}

@@ -2,7 +2,7 @@
 
 ## 1. Introduction
 
-Somewhere on a highway right now, a curve has no warning sign, and a crack is quietly becoming a pothole. India recorded one lakh seventy-seven thousand road deaths in 2024, over a third on National Highways, and crash audits keep finding the same cause: something missing. A sign, a marking, a barrier. This is Raasta. From one dashcam drive, it tells you what is wrong, what is missing, what will fail next, and what to fix with your budget.
+Raasta. From one dashcam drive, it tells you what is wrong, what is missing, what will fail next, and what to fix with your budget.
 
 ## 2. Ingestion
 

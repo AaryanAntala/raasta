@@ -35,18 +35,26 @@ api = [
     "ortools>=9.10",
     "python-multipart>=0.0.9",
 ]
-# Batch/GPU side only.
+# Batch/GPU side only: training, export and evaluation (RF-DETR, DINOv2, EgoBlur), all Apache 2.0.
 ml = [
     "mapbox-vector-tile>=2.0",
     "torch>=2.3",
-    "ultralytics>=8.3",
+    "torchvision>=0.18",
+    "rfdetr[onnx]==1.11.2",
+    "transformers>=4.44",
+    "pycocotools>=2.0.8",
+    "pillow>=10.3",
     "onnx>=1.16",
     "onnxruntime>=1.18",
     "opencv-python-headless>=4.9",
 ]
+# An uploaded video on this machine: the ONNX detectors and EgoBlur (TorchScript, so PyTorch and torchvision).
 video = [
     "onnxruntime>=1.18",
     "opencv-python-headless>=4.9",
+    "pillow>=10.3",
+    "torch>=2.3",
+    "torchvision>=0.18",
 ]
 
 [project.scripts]

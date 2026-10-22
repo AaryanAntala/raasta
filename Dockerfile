@@ -1,6 +1,7 @@
 # Hosted Raasta (task E5): one container serving the API (and the web app once built) over precomputed runs.
-# Serving dependencies plus what an uploaded video needs on a CPU: ONNX Runtime, OpenCV and ffmpeg. No ultralytics,
-# no PyTorch; the API process itself imports no detector library (tests/unit/test_no_detector_imports.py).
+# Serving dependencies plus what an uploaded video needs on a CPU: ONNX Runtime (the RF-DETR and DINOv2 exports),
+# PyTorch (EgoBlur's face and plate blur), OpenCV and ffmpeg. The API process itself imports no model library
+# (tests/unit/test_no_detector_imports.py).
 # Build after `raasta api pack --corridor <id> --out serve/data`; see docs/runbook_hosting.md.
 FROM python:3.11-slim AS app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1

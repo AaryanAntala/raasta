@@ -80,13 +80,18 @@ def yolo_line(b: Box, class_id: int, width: int, height: int) -> str:
 
 
 def _place(src: Path, dst: Path, link: bool) -> None:
+    """Copy ``src`` to ``dst``, or with ``link`` share its bytes: a symbolic link, or on Windows a hard link (a
+    symbolic link there needs administrator rights or developer mode; a hard link needs neither, but both files must
+    be on the same volume)."""
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists() or dst.is_symlink():
         dst.unlink()
-    if link:
-        os.symlink(src.resolve(), dst)
-    else:
+    if not link:
         shutil.copy2(src, dst)
+    elif os.name == "nt":
+        os.link(src.resolve(), dst)
+    else:
+        os.symlink(src.resolve(), dst)
 
 
 def _write_resized(src: Path, dst: Path, max_side: int) -> None:

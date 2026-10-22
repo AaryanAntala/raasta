@@ -69,9 +69,17 @@ def test_blur_boxes_changes_only_the_box() -> None:
 
 
 # ------------------------------------------------------------------ the job with fake detectors
+SIZES = {"A": 640, "B": 960}  # the size each fake detector was "exported" at
+
+
 class FakeDet:
     def __init__(self, role: str, classes: list[str]) -> None:
-        self.name, self.version, self.classes, self.imgsz = role, f"{role}-test", classes, 0
+        self.name, self.version, self.classes, self.imgsz = (
+            role,
+            f"{role}-test",
+            classes,
+            SIZES[role],
+        )
 
     def predict(self, paths: list[Path], conf: dict[str, float]) -> list[list[Detection]]:
         assert set(conf.values()) == {batch_job.RAW_FLOOR}
@@ -100,7 +108,7 @@ def test_run_job_writes_small_results(
     monkeypatch.setattr(
         batch_job,
         "load_detector",
-        lambda role, c, w, **kw: FakeDet(role, registry.expected_classes(role, cfg)),
+        lambda role, c, w: FakeDet(role, registry.expected_classes(role, cfg)),
     )
     privacy = lambda img: [("face", 0.9, (1.0, 1.0, 20.0, 20.0))]  # noqa: E731
     m = run_job(
@@ -110,21 +118,19 @@ def test_run_job_writes_small_results(
         get=lambda u: body,
         privacy=privacy,
         privacy_engine="egoblur_gen2",
-        detector_sizes={"A": [640, 1280], "B": [960]},
     )
     det = pd.read_parquet(tmp_path / "out" / "detections_raw.parquet")
-    assert len(det) == 2 * 3 and sorted(det.groupby(["model", "imgsz"]).size().index) == [
+    assert len(det) == 2 * 2 and sorted(det.groupby(["model", "imgsz"]).size().index) == [
         ("A", 640),
-        ("A", 1280),
         ("B", 960),
-    ]
+    ]  # each detector at its own export size
     assert (
         m["n_downloaded"] == 2
         and m["privacy_engine"] == "egoblur_gen2"
         and m["n_privacy_boxes"] == 2
     )
     assert (
-        m["detectors"]["A"] == {"version": "A-test", "imgsz": [640, 1280], "band": False}
+        m["detectors"]["A"] == {"version": "A-test", "imgsz": [640], "band": False}
         and m["bundle"]["run"] == "r1"
     )
 
@@ -187,6 +193,7 @@ def test_select_detections_applies_size_thresholds_and_bonnet() -> None:
 def test_bundle_and_import_refuse_mismatches(cfg: Config, tmp_path: Path) -> None:
     from raasta.core.artefacts import write_artefact
     from raasta.gpu_bundle import build_bundle, import_result, model_version
+    from raasta.models.egoblur import blur_version
 
     data = tmp_path / "data"
     run = data / "runs" / "r1"
@@ -222,23 +229,46 @@ def test_bundle_and_import_refuse_mismatches(cfg: Config, tmp_path: Path) -> Non
         listing / "listing_1.parquet"
     )
     weights: dict[str, Any] = {}
-    for role in ("A", "B", "C"):  # C has weights configured, so it travels in the bundle
-        p = data / "weights" / f"{role}.pt"
+    for role in ("A", "B", "C"):  # C has an ONNX export configured, so it travels in the bundle
+        p = data / "weights" / f"{role}.onnx"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(role.encode())
         weights[role] = cfg.models.registry[role].model_copy(
-            update={"weights": f"{role}.pt", "sha256": hashlib.sha256(role.encode()).hexdigest()}
+            update={
+                "onnx_weights": f"{role}.onnx",
+                "onnx_sha256": hashlib.sha256(role.encode()).hexdigest(),
+            }
         )  # type: ignore[index]
     cfg2 = cfg.model_copy(
         update={
             "models": cfg.models.model_copy(update={"registry": {**cfg.models.registry, **weights}})
         }
     )
+    with pytest.raises(ValueError, match="blur_face"):  # the EgoBlur files travel in the bundle too
+        build_bundle(run, cfg2, data, tmp_path / "b")
+    blur = cfg.models.blur
+    for kind, part in (("face", blur.face), ("plate", blur.plate)):
+        p = data / "weights" / "egoblur" / f"{kind}.jit"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(kind.encode())
+        fake = part.model_copy(
+            update={
+                "weights": f"egoblur/{kind}.jit",
+                "sha256": hashlib.sha256(kind.encode()).hexdigest(),
+            }
+        )
+        blur = blur.model_copy(update={kind: fake})
+    cfg2 = cfg2.model_copy(update={"models": cfg2.models.model_copy(update={"blur": blur})})
     m = build_bundle(run, cfg2, data, tmp_path / "b", "me/bundle-c1")
     assert (
         m["corridor"] == "c1"
         and m["n_frames"] == 1
-        and (tmp_path / "b" / "weights" / "A.pt").exists()
+        and (tmp_path / "b" / "weights" / "A.onnx").exists()
+    )
+    assert (tmp_path / "b" / "weights" / "egoblur" / "plate.jit").exists()
+    assert (
+        m["privacy"] == blur_version(cfg2)
+        and m["weights"]["blur_face"]["path"] == "egoblur/face.jit"
     )
     assert json.loads((tmp_path / "b" / "dataset-metadata.json").read_text())["isPrivate"] is True
     res = tmp_path / "res"
@@ -248,6 +278,7 @@ def test_bundle_and_import_refuse_mismatches(cfg: Config, tmp_path: Path) -> Non
     good = {
         "bundle": {"run": "r1"},
         "detectors": {r: {"version": model_version(r, cfg2)} for r in ("A", "B")},
+        "privacy_version": blur_version(cfg2),
     }
     (res / "job_manifest.json").write_text(json.dumps(good))
     import_result(res, data, "c1", run, cfg2)
@@ -259,6 +290,9 @@ def test_bundle_and_import_refuse_mismatches(cfg: Config, tmp_path: Path) -> Non
         json.dumps({**good, "detectors": {"A": {"version": "A-old"}, "B": good["detectors"]["B"]}})
     )
     with pytest.raises(ValueError, match="model A"):
+        import_result(res, data, "c1", run, cfg2)
+    (res / "job_manifest.json").write_text(json.dumps({**good, "privacy_version": None}))
+    with pytest.raises(ValueError, match="blurred with None"):
         import_result(res, data, "c1", run, cfg2)
     (res / "job_manifest.json").write_text(json.dumps(good))
     pd.DataFrame({"image_id": ["zzz"]}).to_parquet(res / "detections_raw.parquet")
@@ -343,15 +377,16 @@ def test_run_job_band_and_classifier(
     monkeypatch.setattr(
         batch_job,
         "load_detector",
-        lambda role, c, w, **kw: FakeBandDet(role, registry.expected_classes(role, cfg)),
+        lambda role, c, w: FakeBandDet(role, registry.expected_classes(role, cfg)),
     )
-    monkeypatch.setattr(batch_job, "load_classifier", lambda role, c, w, **kw: FakeClf())
+    monkeypatch.setattr(batch_job, "load_classifier", lambda role, c, w: FakeClf())
     m = run_job(
         bundle,
         cfg,
         tmp_path / "out",
         get=lambda u: body,
-        detector_sizes={"A": [640], "B": [960]},
+        privacy=lambda img: [],
+        privacy_engine="egoblur_gen2",
         band_roles=("A",),
         classify=True,
     )
@@ -375,7 +410,8 @@ def test_run_job_band_and_classifier(
             cfg,
             tmp_path / "out2",
             get=lambda u: body,
-            detector_sizes={"A": [640]},
+            privacy=lambda img: [],
+            privacy_engine="egoblur_gen2",
             band_roles=("A",),
         )
 

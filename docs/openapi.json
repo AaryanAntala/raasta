@@ -1,6 +1,20 @@
 {
   "components": {
     "schemas": {
+      "Body_analyse_bridge_analyse_post": {
+        "properties": {
+          "photo": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Photo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "photo"
+        ],
+        "title": "Body_analyse_bridge_analyse_post",
+        "type": "object"
+      },
       "Body_post_upload_uploads_post": {
         "properties": {
           "bonnet_frac": {
@@ -311,6 +325,66 @@
           }
         },
         "summary": "Get Audit Log"
+      }
+    },
+    "/bridge/analyse": {
+      "post": {
+        "operationId": "analyse_bridge_analyse_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyse_bridge_analyse_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Analyse Bridge Analyse Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analyse"
+      }
+    },
+    "/bridge/config": {
+      "get": {
+        "operationId": "bridge_config_bridge_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Bridge Config Bridge Config Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Bridge Config"
       }
     },
     "/corridors": {

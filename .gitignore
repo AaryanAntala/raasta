@@ -35,3 +35,24 @@ reports/
 serve/
 
 web/data/
+# model files of any kind (they live under data/weights)
+*.jit
+*.safetensors
+# temporary files of `raasta train register`
+configs/models.yaml.lock
+configs/models.yaml.new
+configs/models.yaml.bak
+
+# local data and tooling
+.impeccable/
+/data.yaml
+data/*.zip
+data/night_signs.parquet
+data/uploads/
+data/corridors/nh352test_*.yaml
+data/corridors/rohtak_*.yaml
+
+# Local inputs and archives (large; never commit)
+data/demo_inputs/
+demo_inputs.zip
+weights.zip

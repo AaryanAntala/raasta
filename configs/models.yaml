@@ -1,143 +1,137 @@
-# Model registry (PLAN §0 rule 8, §5.2.5). Weights are never committed; paths point into data/weights/.
-# licence_tier: poc = fine for the challenge demo, needs replacement before commercial use (Appendix C).
+# Model registry (PLAN §0 rule 8, §5.2.5; commercial rebuild plan). Weights are never committed; paths point into
+# data/weights/. Every model is licensed for commercial use and trained only on commercially usable data
+# (docs/licences.md). The app runs the ONNX exports (onnx_weights); weights are the native PyTorch files they were
+# exported from, kept for provenance. A role without onnx_weights is not trained yet and cannot be loaded.
+# Thresholds (default_conf, class_conf) are each class's best-F1 score on its model's validation split, set when the
+# model is registered (training/register.py), never tuned on the held-out corridors.
 registry:
-  A:
+  A:   # potholes and cracks: RF-DETR Small (Apache 2.0) on RDD2022 + SVRDD (CC BY 4.0)
     task: detect
-    backend: ultralytics
-    # v2 (ADR-017): RDD2022 street-level countries (CC BY 4.0), India test AP50 0.47 against v1's 0.42 (same split)
-    weights: model_a_v3/model_a_v3.pt   # under data/weights/; never committed
-    sha256: 0b5f5998d46e9f41edc4d223d7c3a899696df84ac1a586c3020a53ff7ef819b4
-    default_conf: 0.25
-    # Raised from 0.25 where the NH-48 field audits (metrics/field_audit.json, Mapillary and dashcam runs) showed
-    # wrong boxes scoring lower than right ones; NH-352 is kept out of tuning as the held-out check.
-    class_conf: {alligator_crack: 0.30, transverse_crack: 0.30}
+    backend: rfdetr
+    weights: model_a_rfdetr_s/model_a_rfdetr_s_v1.pth
+    sha256: bc033c0c7fd9b512036133d97564b3f648519fa443c7439d019eba2c02bbd552
+    onnx_weights: model_a_rfdetr_s/model_a_rfdetr_s_v1.onnx
+    onnx_sha256: 8f907c7161bae80c69cb9ba20cff9b2dca0195c20a5757c844863bffcbc27bcf
+    default_conf: 0.323
+    class_conf: {pothole: 0.323, alligator_crack: 0.343, longitudinal_crack: 0.357, transverse_crack: 0.369, patch: 0.375}
     recall_target: {pothole: 0.85}
-    licence_tier: poc
-    # Model A v3 (RDD2022 + SVRDD, ADR-022) also learned patches (AP50 0.62 on SVRDD's held-out district), but NH-352 gave only
-    # 2 boxes (both plausible repair strips): too few to trust, so patching stays not assessed. Ravelling and edge break
-    # failed the field audit.
+    licence_tier: production
+    # Patch is learned from SVRDD but not field-checked (2 boxes on NH-352); ravelling and edge break have no
+    # commercially usable training data.
     untrained_classes: [ravelling, patch, edge_break]
-    imgsz: 640   # trained at 640; field fine-tuning will move this (PLAN §9.3)
-    onnx_weights: model_a_v3/model_a_v3.onnx
-    onnx_sha256: 09da4508f0ac3c1d41aa28c1695566cdf5c6147a4cdd66dc2bf9d08afda330a6
-  B:
+    imgsz: 640
+  B:   # traffic signs: RF-DETR Medium on Mapillary detections on Indian highways (CC BY-SA 4.0) + DORIE (CC BY 4.0)
     task: detect
-    backend: ultralytics
-    weights: model_b/out/model_b_v1.pt   # under data/weights/; never committed
-    sha256: 967687d00abec45f9352acac10f555d1a06bc04e439ede735ca5828f211b346e
-    default_conf: 0.25
-    class_conf: {}
-    # Human audit 8 Oct 2026: signs were right only 14 of 31 judged boxes; the 6 wrong boxes wider than twice their height
-    # (shop boards, gantry strips) were all wrong and no right box was that wide. Warning and regulatory signs are not.
+    backend: rfdetr
+    weights: signs/signs_rfdetr_m_v1.pth
+    sha256: 0217a821c6802211665025349aeff44433db3a3acdca822d35a7aef1815bd888
+    onnx_weights: signs/signs_rfdetr_m_v1.onnx
+    onnx_sha256: 84e1c12fa78cd8dd7e9467fb61ac2a6dea0debad24a39a3a19a26491f5794609
+    default_conf: 0.200
+    class_conf: {traffic_sign: 0.200}
+    # Human audit 8 Oct 2026: every judged sign box wider than twice its height was a shop board or a gantry strip.
     max_aspect: {traffic_sign: 2.0}
     recall_target: {traffic_sign: 0.85, crash_barrier: 0.85, delineator: 0.85}
-    licence_tier: poc
-    untrained_classes: [crash_barrier, delineator]   # no labels yet: their requirements are not assessable
-    imgsz: 960   # trained at 960 (signs from MTSD downscaled to 1280, faded lines from RDD)
-    onnx_weights: model_b/out/model_b_v1.onnx
-    onnx_sha256: 158108d71c7acd913f13deb7821128aa5519573b0904ac45c36da3c5cbec9862
-  C:
+    licence_tier: production
+    # B detects signs only; faded markings, barriers and delineators come from their own detectors (supplements).
+    untrained_classes: [marking_faded, crash_barrier, delineator]
+    imgsz: 1024
+  C:   # sign type: DINOv2-Small (Apache 2.0) + linear layer on Mapillary map-feature crops and synthetic crops
     task: classify
-    backend: ultralytics
-    weights: classifier_c/out/classifier_c_v1.pt   # under data/weights/; never committed
-    sha256: 5dc78a982aff7474e793eefeeccd8b79a848c5b94bb7cc3973e7f2aca34a22ff
+    backend: dinov2
+    weights: classifier_c/classifier_c_dinov2_v1.pth
+    sha256: ab4475f04a42a5385fdcf4cb02b70868623c34872f09eb38dac4e272e54a3790
+    onnx_weights: classifier_c/classifier_c_dinov2_v1.onnx
+    onnx_sha256: 8eddb85e711437dcd8d761c1802b57315fb6b69650fa75eb00ba9fe91999cba9
     labels: null   # sign_types from taxonomy.yaml
     default_conf: 0.0
-    licence_tier: poc
-    imgsz: 128   # square sign crops (models/crops.py)
-    onnx_weights: classifier_c/out/classifier_c_v1.onnx
-    onnx_sha256: ed3608f520b8126b23e257c69ef04bb5dee3eaaee0d4d7aafa812f850bdaa209
-  D:
+    licence_tier: production
+    imgsz: 224
+  D:   # sign and barrier condition: no commercially usable training data yet
     task: classify
-    backend: ultralytics
-    weights: null
-    sha256: null
+    backend: dinov2
     labels: null   # sign_condition / barrier_condition from taxonomy.yaml
     default_conf: 0.0
-    licence_tier: poc
-  E:
+    licence_tier: production
+    imgsz: 224
+  E:   # drainage: no commercially usable training data yet
     task: classify
-    backend: ultralytics
-    weights: null
-    sha256: null
+    backend: dinov2
     labels: null   # drainage_labels from taxonomy.yaml
     default_conf: 0.0
-    licence_tier: poc
-# Supplementary detectors (ADR-017): classes of Model A or B learned from an open dataset that labels exactly those.
-# Weights are filled in once the Kaggle job (notebooks/kaggle/run_supplements.py) has run and the result is checked.
+    licence_tier: production
+    imgsz: 224
+# Detectors for single classes of Model B (ADR-017): their boxes are reported as B's and replace B's own boxes of
+# those classes.
 supplements:
-  surface:   # Attain (CC BY 4.0), Tehran dashcam; test AP50 patch 0.52, ravelling 0.07
-    adds_to: A
-    classes: [patch]   # ravelling moved to the wear model (ADR-021); this model's ravelling output is dropped
-    model_classes: [ravelling, patch]
-    # Switched off: on NH-48 frames every sampled "patch" was a skid mark, a lane line, a footbridge or sky
-    # (ADR-017 addendum). The model still runs so its boxes stay inspectable.
-    untrained_classes: [patch]
+  markings:   # faded lane markings: RF-DETR Small on RDD2022 D44 (CC BY 4.0)
+    adds_to: B
+    classes: [marking_faded]
     task: detect
-    backend: ultralytics
-    weights: supplements/supp_surface_v1.pt
-    sha256: dd25a0e97eca9d8c25c8d0572774b7a04def312aa7e57be0caede8c86ae4c2f2
-    onnx_weights: supplements/supp_surface_v1.onnx
-    onnx_sha256: 7f2f2d91a3207a041e4768fa265bad98db9db9bf1d89a9abdbb6b2d7e22afb8d
-    default_conf: 0.25
+    backend: rfdetr
+    weights: markings/markings_rfdetr_s_v1.pth
+    sha256: 268fc7ed627df5c38ad8da37ff024d228906c5866e543297567fb522f67e0f27
+    onnx_weights: markings/markings_rfdetr_s_v1.onnx
+    onnx_sha256: 275e0b60bc47f3beea666c8e4e0cd0d0898d633f5c5859d128d630cd20077371
+    default_conf: 0.364
+    class_conf: {marking_faded: 0.364}
     licence_tier: production
     imgsz: 640
-  wear:   # Attain (CC BY 4.0): raveling + weathering as ravelling, lane/shoulder drop-off as edge_break (ADR-021)
-    adds_to: A
-    classes: [ravelling, edge_break]
-    # Both switched off after the NH-352 field audit: ravelling 0 right of 11 clear verdicts (trees, grass, sand; 5
-    # doubtful texture boxes), edge break 0 of 3. Test AP50 was 0.30 and 0.58 on Attain's own images.
-    untrained_classes: [ravelling, edge_break]
-    task: detect
-    backend: ultralytics
-    weights: supplements/supp_wear_v1.pt
-    sha256: fc3d512c227fc0c6d1ec6eaa9bb6d3c0db5f24e4fb5665ad9e53cb23aa72190a
-    onnx_weights: supplements/supp_wear_v1.onnx
-    onnx_sha256: bf77af5625a4b09b90b07e92e2adb55251dd45f787f5804f5d8f7768a2f567a0
-    default_conf: 0.25
-    licence_tier: production
-    imgsz: 640
-  barrier:   # crash barriers, trained on Mapillary's own segmentation of Indian highway images (ADR-021, distilled labels)
+  barrier:   # crash barriers: RF-DETR Small on Mapillary detections (CC BY-SA 4.0) + DORIE guardrails (CC BY 4.0)
     adds_to: B
     classes: [crash_barrier]
-    model_classes: [crash_barrier, drain]   # "drain" (75 training boxes) is too weak to use and is dropped
     task: detect
-    backend: ultralytics
-    weights: supplements/barrier_v2.pt
-    sha256: 97467c23abe49d4683aa87a3e614dfa340dc32525860bbf76ba113580386c89a
-    onnx_weights: supplements/barrier_v2.onnx
-    onnx_sha256: 9c9e13c8d4589c4a45b23c4f3fcad581d48a8a689c8d1e5b89eb0aade95e6bb3
-    default_conf: 0.25
-    licence_tier: poc   # Mapillary imagery and detections are CC BY-SA 4.0
-    imgsz: 960
-  delineator:   # AHRV (CC BY 4.0), Austrian motorway roadworks; test AP50 0.85
+    backend: rfdetr
+    weights: barrier/barrier_rfdetr_s_v1.pth
+    sha256: ba87d0673e0fd9121c992707268e68817ff8d2b106ab3fdf50abaef001032e70
+    onnx_weights: barrier/barrier_rfdetr_s_v1.onnx
+    onnx_sha256: 9e26064fd8c439e42755481bd79584f3d1a1e507bc783fd9c46fa76b72b4d7f5
+    default_conf: 0.395
+    class_conf: {crash_barrier: 0.395}
+    licence_tier: production
+    imgsz: 640
+  delineator:   # roadside posts: RF-DETR Small on AHRV + DORIE (CC BY 4.0)
     adds_to: B
     classes: [delineator]
     task: detect
-    backend: ultralytics
-    weights: supplements/supp_delineator_v1.pt
-    sha256: bce653985a623d231f9025f3478554739c8e7291d1f2ced36e1cbde669714219
-    onnx_weights: supplements/supp_delineator_v1.onnx
-    onnx_sha256: 7e7350ef58b798387e9d07f2aa1984738be556823038dfc421523e05926b6ad9
-    default_conf: 0.40   # NH-48 field audits: right posts scored >= 0.36, most poles and pylons below 0.35
+    backend: rfdetr
+    weights: delineator/delineator_rfdetr_s_v1.pth
+    sha256: d0e4835496de786c4026ee4f7cc2f035ceb8a7b546cad24029cafbb4babafb3d
+    onnx_weights: delineator/delineator_rfdetr_s_v1.onnx
+    onnx_sha256: 6b56050d96e6cc107424210cc41adaa4076c2aa69e125cadd7674859a475f050
+    default_conf: 0.438
+    class_conf: {delineator: 0.438}
     skip_imagery: [video_gpx]   # field audits: 0 right of 25 judged on two dashcam drives (poles, pylons, kerbs)
     licence_tier: production
-    imgsz: 1280   # delineator posts are small; trained at 1280
-# COCO detector whose vehicle boxes remove damage and sign boxes lying on vehicles (ADR-017), and whose person and
-# vehicle boxes are the privacy blur of uploaded videos until EgoBlur is available (ADR-018).
+    imgsz: 1024   # delineator posts are small
+# RF-DETR Nano with Roboflow's released COCO weights (Apache 2.0): its vehicle boxes remove damage and sign boxes lying on
+# vehicles (ADR-017). Against the retired YOLOv8s at 960 px on 2,000 COCO val2017 images: vehicle AP50 0.756 against
+# 0.709, 84 ms against 142 ms per frame on the CPU (metrics/contest_vehicle_mask_nano.json).
 vehicle_mask:
-  backend: ultralytics
-  weights: coco/yolov8s.pt   # Ultralytics YOLOv8s COCO release
-  sha256: 1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a
-  onnx_weights: coco/yolov8s.onnx
-  onnx_sha256: 08f2a25335389a61339868e6400beb3a096c84fbc1a51983902589770a5caad7
-  licence_tier: poc
-  imgsz: 960
+  backend: rfdetr
+  weights: coco/rf-detr-nano.pth
+  sha256: d8d6b9ee57d4d0ed2b1f305163624712a0532cb7bce0c747317984fc5457440d
+  onnx_weights: coco/rfdetr_nano_coco_384.onnx
+  onnx_sha256: abfb300b431b25b5358d79026648961fc1483245e5e7087f46f145b5321b7d78
+  licence_tier: production
+  imgsz: 384
   classes: [car, bus, truck, motorcycle, bicycle, train]
   conf: 0.4
   min_inside: 0.6
   roles: [A, B]
+# Meta EgoBlur Gen2 (Apache 2.0), face and licence-plate detectors as TorchScript files (models/egoblur.py). It blurs
+# every served frame, from Mapillary or from an uploaded video. Thresholds are low on purpose: a missed face costs
+# more than a blurred patch of road (PLAN §8.3). Meta's own camera-rgb defaults are 0.674 (face) and 0.745 (plate).
 blur:
   engine: egoblur_gen2
-  face_conf: 0.2    # low = recall-biased (PLAN §8.3)
-  plate_conf: 0.2
+  licence_tier: production
+  face:
+    weights: egoblur/ego_blur_face_gen2.jit
+    sha256: 2ba183ff74a66752f6457846efb4379b351727d1c9eaef461ed4be8db18cc2e8
+    conf: 0.2
+  plate:
+    weights: egoblur/ego_blur_lp_gen2.jit
+    sha256: 1d6b3fc37fce4158d3b7d4a364290cfeeccc86a9cd84a376c443d560f11497f4
+    conf: 0.2
+  nms_iou: 0.5
+  resize: 1200

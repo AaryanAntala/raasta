@@ -150,3 +150,19 @@ datasets:
       "Electrical Box": {model: drop}
       Chair: {model: drop}
       "Bicycle Rack": {model: drop}
+  dorie:
+    source: "DORIE: Dataset of Road Infrastructure Elements, Zenodo record 17277466 (MDPI Sensors 25(21):6653, 2025)"
+    licence: CC-BY-4.0
+    licence_tier: production
+    note: "GoPro HERO13 on a patrol vehicle, A2 motorway, Spain; 5568 x 4872 frames, official splits. The label files carry ids only and the record lists the classes in another order: ids read from box shapes and checked on crops 2026-10-21 (0 bollard, 1 delineator, 2 prohibitory, 3 danger, 4 mandatory, 5 other sign, 6 car, 7 truck, 8 guardrail, 9 road). Bollards are flexible lane-separation posts, not IRC delineators. Guardrails are boxed as one long strip per run."
+    class_map:
+      bollard: {model: drop}
+      delineator: {model: B, cls: delineator}
+      prohibitory_sign: {model: B, cls: traffic_sign}
+      danger_sign: {model: B, cls: traffic_sign}
+      mandatory_sign: {model: B, cls: traffic_sign}
+      other_sign: {model: B, cls: traffic_sign}
+      car: {model: drop}
+      truck: {model: drop}
+      guardrail: {model: B, cls: crash_barrier}
+      road: {model: drop}

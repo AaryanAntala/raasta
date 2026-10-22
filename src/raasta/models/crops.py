@@ -1,5 +1,5 @@
-"""The crop given to the sign classifier (Classifier C). Training (``training/convert/sign_crops.py``) and the GPU
-job both call ``square_crop``, so the model sees at inference exactly what it saw in training."""
+"""The crop given to the sign classifier (Classifier C). Training data (``training/convert/mapillary_data.py``,
+``training/convert/synthetic_signs.py``) and the GPU job both call ``square_crop``, so the model sees at inference exactly what it saw in training."""
 
 from __future__ import annotations
 

@@ -81,10 +81,17 @@ def select_detections(
     return out[[*(c.name for c in columns("detections")), "raw_id"]]
 
 
-def merge_supplements(det: pd.DataFrame, cfg: Config, imagery: str | None = None) -> pd.DataFrame:
+def merge_supplements(
+    det: pd.DataFrame,
+    cfg: Config,
+    imagery: str | None = None,
+    skipped: frozenset[str] = frozenset(),
+) -> pd.DataFrame:
     """Report supplementary detectors' boxes as their parent model's (ADR-017): the parent's own boxes of the
-    classes a supplement covers are dropped, and the supplement's rows take the parent's model id and class id."""
-    sups = {n: s for n, s in cfg.models.supplements.items() if n in set(det["model"])}
+    classes a supplement covers are dropped, and the supplement's rows take the parent's model id and class id.
+    ``skipped``: detectors the job did not run because all their boxes would be dropped here anyway; they still
+    count as present, so the parent's boxes of their classes are dropped exactly as if they had run."""
+    sups = {n: s for n, s in cfg.models.supplements.items() if n in set(det["model"]) | skipped}
     if not sups:
         return det
     ids = {"A": cfg.taxonomy.model_a.ids(), "B": cfg.taxonomy.model_b.ids()}
@@ -169,7 +176,7 @@ class Detect(Stage):
             ctx.write("detections", det[det["image_id"].isin(known)])
             ctx.write("crop_labels", crops[crops["image_id"].isin(known)])
             return
-        gpu_manifest(ctx)
+        skipped = frozenset(gpu_manifest(ctx).get("skipped_roles", []))
         blur = ctx.read("blur_log")
         raw = pd.read_parquet(gpu_file(ctx, "detections_raw.parquet"))
         raw = raw[raw["image_id"].isin(set(blur["image_id"]))]
@@ -177,7 +184,7 @@ class Detect(Stage):
         entries = {
             r: ctx.cfg.models.supplements.get(r) or ctx.cfg.models.registry[r] for r in roles
         }  # type: ignore[index]
-        missing = [r for r in roles[2:] if not (raw["model"] == r).any()]
+        missing = [r for r in roles[2:] if r not in skipped and not (raw["model"] == r).any()]
         if (
             missing
         ):  # a configured supplement that did not run would turn its classes into false "absent"
@@ -191,7 +198,7 @@ class Detect(Stage):
         det = select_detections(
             raw, thr, size, images[["image_id", "width", "height"]], ctx.corridor.camera, modes
         )
-        det = merge_supplements(det, ctx.cfg, ctx.corridor.imagery)
+        det = merge_supplements(det, ctx.cfg, ctx.corridor.imagery, skipped)
         det = drop_wide_boxes(det, {r: e.max_aspect for r, e in entries.items() if e.max_aspect})
         vm = ctx.cfg.models.vehicle_mask
         vpath = gpu_dir(ctx) / "vehicles_raw.parquet"

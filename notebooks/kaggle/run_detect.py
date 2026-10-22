@@ -1,10 +1,9 @@
 """Kaggle script: the GPU part of the pipeline for one corridor run (tasks B5, C8).
 
 Inputs (private Kaggle datasets): the project code (`raasta-code`) and the bundle written by
-`raasta gpu bundle` (frame list with download links and hashes, Model A and B weights). It downloads the frames
-from Mapillary's public image links, checks every hash, blurs faces and plates if an EgoBlur Gen2 model is
-attached (not yet: the founder must request the weights), runs Model A at 640 and 1280 px on the whole frame and on native-resolution tiles of the road band, Model B at
-960 px, and Classifier C on every sign box when its weights are in the bundle,
+`raasta gpu bundle` (frame list with download links and hashes, the detector weights and EgoBlur's two TorchScript
+files). It downloads the frames, checks every hash, blurs faces and plates with EgoBlur Gen2 on the GPU, runs every RF-DETR detector (Model A, Model B and the supplements) on the whole frame at the size it was
+exported at, and Classifier C on every sign box when it is in the bundle,
 and writes small result files to /kaggle/working/out. Frames are deleted at the end. Ends when done.
 """
 
@@ -14,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "ultralytics"], check=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "onnxruntime-gpu"], check=True)
 
 
 def find(pattern: str, up: int = 0) -> Path:
@@ -33,6 +32,7 @@ import httpx  # noqa: E402
 
 from raasta.core.config import load_config  # noqa: E402
 from raasta.models.batch_job import run_job  # noqa: E402
+from raasta.models.egoblur import ENGINE, load_egoblur  # noqa: E402
 
 BUNDLE = find("bundle_manifest.json", 1)
 OUT = Path("/kaggle/working/out")
@@ -98,18 +98,23 @@ try:
     import pandas as pd
 
     prefetch_hftar(pd.read_parquet(BUNDLE / "frames.parquet"))
+    cfg = load_config(CODE / "configs")
+    blur = load_egoblur(
+        cfg, BUNDLE / "weights", device="cuda"
+    )  # checks both files against their sha256
+    if bm.get("privacy") != blur.version:
+        raise ValueError(
+            f"the bundle asks for blur {bm.get('privacy')!r}, the code loads {blur.version}"
+        )
     m = run_job(
         BUNDLE,
-        load_config(CODE / "configs"),
+        cfg,
         OUT,
         get=get,
-        detector_sizes=None,  # every configured detector (A, B and the supplements) at its own size
         band_roles=(),  # band tiles were rejected (ADR-016 addendum 2: they pick up vehicle tyres)
         classify=has_c,
-        privacy_from_coco=bm.get("privacy_from_coco"),
-        privacy_engine="coco_person_vehicle"
-        if bm.get("privacy_from_coco")
-        else "mapillary_source_only",
+        privacy=blur,
+        privacy_engine=ENGINE,
     )
     print(
         "job",

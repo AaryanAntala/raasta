@@ -24,7 +24,6 @@ def add_supplement(
     weights_dir: Path,
     role: str,
     *,
-    onnx: bool = False,
     progress: Callable[[float], None] | None = None,
 ) -> int:
     """Detect with ``role`` on every kept frame of the run; returns the number of boxes added."""
@@ -32,7 +31,7 @@ def add_supplement(
     ids = list(qc.loc[qc["keep"], "image_id"])
     frames = run_dir / "S02_blur" / "images_blurred"
     paths = [frames / f"{i}.jpg" for i in ids]
-    det = load_detector(role, cfg, weights_dir, onnx=onnx)
+    det = load_detector(role, cfg, weights_dir)
     floor = dict.fromkeys(det.classes, RAW_FLOOR)
     rows = []
     for b0 in range(0, len(paths), 64):
@@ -61,7 +60,6 @@ def add_supplement(
         frames,
         cfg,
         weights_dir,
-        onnx,
         raw_path.with_name("crop_labels_raw.parquet"),
         set(all_raw["raw_id"]),
     )
@@ -73,7 +71,6 @@ def _classify_signs(
     frames: Path,
     cfg: Config,
     weights_dir: Path,
-    onnx: bool,
     path: Path,
     live: set[str],
 ) -> None:
@@ -86,7 +83,7 @@ def _classify_signs(
     signs = new[new["class_name"] == "traffic_sign"]
     if signs.empty:
         return
-    clf = load_classifier("C", cfg, weights_dir, onnx=onnx)
+    clf = load_classifier("C", cfg, weights_dir)
     rows = []
     for image_id, g in signs.groupby("image_id", sort=True):
         img = cv2.imread(str(frames / f"{image_id}.jpg"))

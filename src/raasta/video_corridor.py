@@ -5,9 +5,9 @@
 under ``<data dir>/corridors/``. ``process_video_corridor``: stages up to S01, then the GPU job's work on the CPU
 (``batch_job.process_frames`` with the ONNX exports), then every remaining stage.
 
-Privacy: video frames carry no blur at all (unlike Mapillary's), and EgoBlur is not available yet, so every person
-and every vehicle class of the vehicle mask that the COCO detector finds is blurred whole, at a recall-biased
-threshold, before any frame is stored for serving. Engine name in the blur log: ``coco_person_vehicle``.
+Privacy: video frames carry no blur at all (unlike Mapillary's), so EgoBlur Gen2 (``models/egoblur.py``) finds faces
+and licence plates in every frame, at its recall-biased thresholds, and they are blurred before any model sees the
+frame or any frame is stored for serving. EgoBlur runs on the GPU when PyTorch sees one, else on the CPU.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import json
 import re
 import shutil
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -26,8 +27,6 @@ from raasta.core.config import load_config
 from raasta.core.run import RunManager
 from raasta.video import read_track, video_dir
 
-PRIVACY_CONF = 0.2  # recall first: a missed face costs more than a blurred tree
-PRIVACY_ENGINE = "coco_person_vehicle"
 Progress = Callable[[str, float], None]
 
 
@@ -107,17 +106,20 @@ def create_video_corridor(
     if cid in cfg.corridors and not (data_dir / "corridors" / f"{cid}.yaml").exists():
         raise ValueError(f"corridor id {cid} is already used by a configured corridor")
     tell("frames", 0.0)
-    if video is not None:
-        m = ingest_video(video, track, cid, data_dir, hfov_deg=hfov_deg, offset_s=offset_s,
-                         progress=lambda step, f: tell("frames", f))  # fmt: skip
-    else:
-        assert frames_index is not None
-        m = ingest_frames(frames_index, track, cid, data_dir, hfov_deg=hfov_deg, offset_s=offset_s,
-                          progress=lambda step, f: tell("frames", f))  # fmt: skip
-    tell("road", 0.0)
     fixes = read_track(track)
     pts = [(f.lon, f.lat) for f in fixes]
-    osm, hclass = infer_road(pts, cfg, data_dir / "cache" / "osm", ref=road_ref or None)
+    # the road comes from the GPS track alone, so the OpenStreetMap lookup (a network wait) runs while frames are cut
+    with ThreadPoolExecutor(1) as pool:
+        road = pool.submit(infer_road, pts, cfg, data_dir / "cache" / "osm", ref=road_ref or None)
+        if video is not None:
+            m = ingest_video(video, track, cid, data_dir, hfov_deg=hfov_deg, offset_s=offset_s,
+                             progress=lambda step, f: tell("frames", f))  # fmt: skip
+        else:
+            assert frames_index is not None
+            m = ingest_frames(frames_index, track, cid, data_dir, hfov_deg=hfov_deg, offset_s=offset_s,
+                              progress=lambda step, f: tell("frames", f))  # fmt: skip
+        tell("road", 0.0)
+        osm, hclass = road.result()
     start, end = osm.start_lonlat, osm.end_lonlat
     assert start is not None and end is not None  # infer_road always sets both
     frames = sorted((video_dir(data_dir, cid) / "frames").glob("*.jpg"))
@@ -155,6 +157,8 @@ def process_video_corridor(
     """Run the whole pipeline for a video corridor on this machine; returns the run id. ``stop_after_ingest``:
     stop once the frames are placed and checked (S01), so detection can run on a GPU (``raasta gpu bundle``)."""
     from raasta.models.batch_job import process_frames
+    from raasta.models.egoblur import ENGINE, load_egoblur
+    from raasta.models.registry import skippable_supplements
     from raasta.stages import build_registry
 
     tell = progress or (lambda step, frac: None)
@@ -182,8 +186,8 @@ def process_video_corridor(
     manifest = process_frames(
         files, cfg, weights, work,
         bundle_manifest={"run": run_dir.name, "corridor": corridor_id, "band": None, "weights": {}},
-        privacy_from_coco=PRIVACY_CONF, privacy_engine=PRIVACY_ENGINE, classify=has_c, onnx=True,
-        progress=tell,
+        privacy=load_egoblur(cfg, weights), privacy_engine=ENGINE, classify=has_c,
+        progress=tell, skip_roles=skippable_supplements(cfg, "video_gpx"),
     )  # fmt: skip
     gpu = data_dir / "gpu" / corridor_id
     gpu.mkdir(parents=True, exist_ok=True)

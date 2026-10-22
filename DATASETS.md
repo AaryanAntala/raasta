@@ -1,24 +1,32 @@
 # Datasets: where to get them and what they are used for
 
 **To run the app you need none of these.** You need the trained weights and finished results (`data/weights`, `data/runs`,
-`data/corridors`, about 1.5 GB, not in git: ask the team for the folder). The datasets below are only for retraining or
-re-checking. Data, weights and tokens are never committed.
+`data/corridors`, not in git: ask the team for the folder). The datasets below are only for retraining or re-checking.
+Data, weights and tokens are never committed. Every training dataset here allows commercial use (`docs/licences.md`).
 
 ## Training data
 | Dataset | Get it | Used for |
 |---|---|---|
-| RDD2022 (official, 13 GB) | https://figshare.com/articles/dataset/21431547 · direct: https://ndownloader.figshare.com/files/38030910 | Model A: potholes, cracks; faded markings for Model B. CC BY 4.0 |
-| RDD2022 India only | https://www.kaggle.com/datasets/hafsaesam/rdd2022-india | the India split used for the first models and the India test numbers |
-| SVRDD (Beijing street view) | https://zenodo.org/records/10100129 (`SVRDD_YOLO.zip`) | Model A v3: more cracks, potholes, patches. CC BY 4.0. Class ids: 0 longitudinal crack, 1 transverse crack, 2 alligator, 3 pothole, 4 manhole cover, 5 and 6 patches |
-| MTSD, Mapillary signs | https://www.kaggle.com/datasets/senyakirilovich/mtsd4rfdetr (original https://www.mapillary.com/dataset/trafficsign) | Model B (signs) and Classifier C (sign type). CC BY-NC-SA 4.0, non-commercial |
+| RDD2022 (official, 13 GB) | https://figshare.com/articles/dataset/21431547 · direct: https://ndownloader.figshare.com/files/38030910 | Model A (potholes, cracks) and the faded-marking detector (class D44). CC BY 4.0. Unpack to `data/raw/rdd2022/countries/<country>` |
+| SVRDD (Beijing street view) | https://zenodo.org/records/10100129 (`SVRDD_YOLO.zip`) | Model A: more cracks, potholes, patches. CC BY 4.0. Class ids: 0 longitudinal crack, 1 transverse crack, 2 alligator, 3 pothole, 4 manhole cover (dropped), 5 and 6 patches |
+| DORIE (Austrian roads) | https://zenodo.org/records/17277466 | signs, guardrails and delineators. CC BY 4.0. Unpack to `data/raw/dorie/DORIE` |
 | AHRV (Austrian roadworks) | https://zenodo.org/records/22914618 (`ahrv_dataset_v100.zip`) | delineator detector. CC BY 4.0 |
-| Mapillary Vistas | register at https://www.mapillary.com/dataset/vistas | crash-barrier detector (guard rails). Research terms; each person registers for their own link |
-| Mapillary's own detections | the Mapillary API (needs a free token): `uv run raasta data mapillary-distill` | crash-barrier labels from Indian highways (2,212 images). CC BY-SA 4.0 |
-| Attain (Tehran) | https://data.mendeley.com/datasets/nykrzdm74f/1 | ravelling and edge-break models, both switched off after the field check. CC BY 4.0 |
+| Mapillary detections, images and map features | the Mapillary API (free token in `.env` as `MAPILLARY_TOKEN`): `uv run raasta data mapillary-collect` | traffic signs and crash barriers on Indian highways (Mapillary's own detections as labels) and sign-type crops (mapped signs). CC BY-SA 4.0 |
+| Indian road-sign drawings | Wikimedia Commons, fetched by `training/convert/synthetic_signs.py` | synthetic sign-type crops. Public domain or CC0 files only |
 
-## Evaluation and demonstration data (never trained on)
+Building the training sets:
+
+    uv run raasta data model-a                 # Model A: RDD2022 street-level countries + SVRDD, and the India test split
+    uv run raasta data commercial              # markings, delineator, DORIE signs and guardrails
+    uv run raasta data mapillary-collect       # Mapillary images, detections, sign-type crops (network)
+    uv run raasta data mapillary-build --class traffic_sign --out data/datasets/commercial_v1/mly_signs
+    uv run raasta data mapillary-build --class crash_barrier --out data/datasets/commercial_v1/mly_barrier
+    uv run python scripts/train_commercial.py  # train, register and judge every model
+
+## Evaluation data (never trained on)
 | Dataset | Get it | Used for |
 |---|---|---|
+| COCO 2017 validation | http://images.cocodataset.org/zips/val2017.zip and `annotations_trainval2017.zip` | choosing the vehicle-mask model. Annotations CC BY 4.0 |
 | ThirdEye Labs Indian Road Driving Dataset | https://huggingface.co/datasets/thirdeyelabs/indian-road-dataset (open copy: https://huggingface.co/datasets/addu1209/indian-road-dataset) | the NH-352 and NH-48 dashcam drives and the night drive; the held-out field checks. CC BY 4.0. 208 GB in all: take only the shards you need |
 | `Raasta/demo_inputs/` (3 drives as video + GPX) | shared by the team (about 580 MB) | upload in the app's "Add a video" |
 | NH-48 Mapillary imagery | the Mapillary API, from the corridor file in `configs/corridors/` | the 25 km NH-48 corridor |
@@ -32,4 +40,5 @@ Tamil Nadu Highways Schedule of Rates 2024-25 (https://www.tnhighways.net/pdf/SO
 MoSPI GDP press note (https://www.mospi.gov.in/sites/default/files/press_release/NAD_PR_30may2025.pdf), MoRTH Road Accidents in India 2022
 (https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1973295): unit rates, GDP per capita and the crash baseline in `configs/`.
 
-Which model used what, with counts: `docs/datasets_trained_on.md`. Licences: `docs/licences.md`.
+No longer used (non-commercial terms): MTSD and Mapillary Vistas. Which model used what, with counts:
+`docs/datasets_trained_on.md`. Licences: `docs/licences.md`.

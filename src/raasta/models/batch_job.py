@@ -2,7 +2,7 @@
 
 A bundle (``gpu_bundle.py``) holds the list of selected frames with their download links and hashes, and the
 weights of Models A and B laid out as in ``data/weights``. ``run_job`` downloads the frames, checks every hash,
-blurs faces and licence plates when a blur model is available (EgoBlur Gen2, task B5), runs the detectors on
+blurs faces and licence plates with EgoBlur Gen2 (task B5), runs the detectors (RF-DETR ONNX exports) on
 the blurred pixels at a low score floor, and writes three small files: ``detections_raw.parquet`` (every box
 above the floor, so operating thresholds can be chosen later without a GPU), ``privacy_boxes.parquet`` and
 ``job_manifest.json``. Images never leave the GPU box; the laptop re-applies the privacy boxes itself.
@@ -114,19 +114,19 @@ def merge_tile_hits(
 VEHICLE_COLUMNS = ["image_id", "class_name", "score", "x1", "y1", "x2", "y2", "model_version"]
 
 
+Privacy = Callable[[Any], list[tuple[str, float, tuple[float, float, float, float]]]]
+
+
 def run_job(
     bundle: Path,
     cfg: Config,
     out_dir: Path,
     *,
     get: Callable[[str], bytes],
-    privacy: Callable[[Any], list[tuple[str, float, tuple[float, float, float, float]]]]
-    | None = None,
-    privacy_engine: str = "mapillary_source_only",
-    detector_sizes: dict[str, list[int]] | None = None,
+    privacy: Privacy,
+    privacy_engine: str,
     band_roles: tuple[str, ...] = (),
     classify: bool = False,
-    privacy_from_coco: float | None = None,
 ) -> dict[str, Any]:
     """Download the bundle's frames, check their hashes and run ``process_frames`` on them (GPU box)."""
     frames = pd.read_parquet(bundle / "frames.parquet")
@@ -134,8 +134,7 @@ def run_job(
     files = download_frames(frames, out_dir / "frames", get)
     manifest = process_frames(
         files, cfg, bundle / "weights", out_dir, bundle_manifest=bundle_manifest, privacy=privacy,
-        privacy_engine=privacy_engine, detector_sizes=detector_sizes, band_roles=band_roles, classify=classify,
-        privacy_from_coco=privacy_from_coco,
+        privacy_engine=privacy_engine, band_roles=band_roles, classify=classify,
     )  # fmt: skip
     manifest.update(n_frames=len(frames), missing=sorted(set(frames["image_id"]) - set(files)))
     (out_dir / "job_manifest.json").write_text(json.dumps(manifest, indent=2))
@@ -149,46 +148,39 @@ def process_frames(
     out_dir: Path,
     *,
     bundle_manifest: dict[str, Any],
-    privacy: Callable[[Any], list[tuple[str, float, tuple[float, float, float, float]]]]
-    | None = None,
-    privacy_engine: str = "mapillary_source_only",
-    detector_sizes: dict[str, list[int]] | None = None,
+    privacy: Privacy,
+    privacy_engine: str,
     band_roles: tuple[str, ...] = (),
     classify: bool = False,
-    onnx: bool = False,
-    privacy_from_coco: float | None = None,
     progress: Callable[[str, float], None] | None = None,
+    skip_roles: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """Blur, detect and classify local frames ``{image_id: path}``; writes the result files and the manifest.
 
-    ``detector_sizes``: full-frame inference sizes per detector (default: each one's configured size; supplements
-    with weights included). ``band_roles``: also run on native-resolution tiles of the road band. ``classify``:
-    Classifier C on every sign box. ``onnx``: the ONNX exports on ONNX Runtime (CPU) instead of the native weights.
-    ``privacy_from_coco``: blur every person and vehicle the vehicle-mask (COCO) model finds at this score or
-    above, instead of calling ``privacy`` (uploaded videos, which have no source blur; ADR-018).
-    The COCO model runs once, on the unblurred frames, before anything else: a vehicle blurred first could no
-    longer be found for the vehicle mask. ``progress(step, fraction)`` is called as the work advances."""
+    ``privacy``: the face and plate detector whose boxes are blurred before any model sees a frame (EgoBlur,
+    ``models/egoblur.py``). Every detector runs on the whole frame at the size it was exported at; ``band_roles``
+    also run on native-resolution tiles of the road band. ``classify``: Classifier C on every sign box.
+    ``skip_roles``: detectors not run because S03 would drop every box they make (``skippable_supplements``);
+    recorded in the manifest as ``skipped_roles`` so S03 still applies their effect on the parent model.
+    The vehicle mask runs first, on the unblurred frames: a blurred plate must not hide a vehicle from it.
+    ``progress(step, fraction)`` is called as the work advances."""
     import cv2
 
     started = time.time()
     tell = progress or (lambda step, frac: None)
-    sizes = detector_sizes or {r: [_entry_imgsz(r, cfg)] for r in detector_roles(cfg)}
-    detectors = {role: load_detector(role, cfg, weights_dir, onnx=onnx) for role in sizes}
+    detectors = {
+        role: load_detector(role, cfg, weights_dir)
+        for role in detector_roles(cfg)
+        if role not in skip_roles
+    }
     vehicle_rows: list[dict[str, Any]] = []
-    coco_boxes: dict[str, list[tuple[str, float, tuple[float, float, float, float]]]] = {}
     vehicle_version = None
     vm = cfg.models.vehicle_mask
-    if privacy_from_coco is not None and (
-        vm is None or not (vm.onnx_weights if onnx else vm.weights)
-    ):
-        raise ValueError("the privacy blur from COCO needs the vehicle-mask model")
-    if vm is not None and (vm.onnx_weights if onnx else vm.weights):
-        vdet = load_vehicle_mask(cfg, weights_dir, onnx=onnx)
+    if vm is not None:
+        vdet = load_vehicle_mask(cfg, weights_dir)
         vehicle_version = vdet.version
         vehicles = set(vm.classes)
-        blur_classes = {"person", *vehicles} if privacy_from_coco is not None else set()
-        cut = min(vm.conf, privacy_from_coco if privacy_from_coco is not None else 1.0)
-        floor = {c: (cut if c in vehicles | blur_classes else 1.01) for c in vdet.classes}
+        floor = {c: (vm.conf if c in vehicles else 1.01) for c in vdet.classes}
         raw_ids = sorted(files)
         for b0 in range(0, len(raw_ids), 64):
             ids = raw_ids[b0 : b0 + 64]
@@ -197,17 +189,8 @@ def process_frames(
             ):
                 for d in dets:
                     x1, y1, x2, y2 = d.box_xyxy
-                    if d.class_name in vehicles:
-                        vehicle_rows.append({"image_id": image_id, "class_name": d.class_name, "score": d.score,
-                                             "x1": x1, "y1": y1, "x2": x2, "y2": y2, "model_version": vdet.version})  # fmt: skip
-                    if (
-                        privacy_from_coco is not None
-                        and d.class_name in blur_classes
-                        and d.score >= privacy_from_coco
-                    ):
-                        # the blur log counts faces and plates: a person is counted as a face, a vehicle as a plate
-                        kind = "face" if d.class_name == "person" else "plate"
-                        coco_boxes.setdefault(image_id, []).append((kind, d.score, d.box_xyxy))
+                    vehicle_rows.append({"image_id": image_id, "class_name": d.class_name, "score": d.score,
+                                         "x1": x1, "y1": y1, "x2": x2, "y2": y2, "model_version": vdet.version})  # fmt: skip
             tell("vehicles", (b0 + len(ids)) / max(1, len(raw_ids)))
     blurred_dir = out_dir / "blurred"
     blurred_dir.mkdir(parents=True, exist_ok=True)
@@ -217,11 +200,7 @@ def process_frames(
         img = cv2.imread(str(path))
         if img is None:
             raise OSError(f"cannot read {path}")
-        hits = (
-            coco_boxes.get(image_id, [])
-            if privacy_from_coco is not None
-            else (privacy(img) if privacy else [])
-        )
+        hits = privacy(img)
         for kind, score, (x1, y1, x2, y2) in hits:
             priv_rows.append(
                 {
@@ -252,20 +231,18 @@ def process_frames(
         })  # fmt: skip
 
     for role, det in detectors.items():
-        for imgsz in sizes[role]:
-            det.imgsz = imgsz  # type: ignore[attr-defined]
-            floor = dict.fromkeys(det.classes, RAW_FLOOR)
-            for b0 in range(0, len(paths), 256):
-                for dets in det.predict(paths[b0 : b0 + 256], floor):
-                    for d in dets:
-                        add(d, role, "full", imgsz, det.version)
-                tell(f"detect {role}", min(1.0, (b0 + 256) / max(1, len(paths))))
+        imgsz = int(det.imgsz)  # type: ignore[attr-defined]
+        floor = dict.fromkeys(det.classes, RAW_FLOOR)
+        for b0 in range(0, len(paths), 256):
+            for dets in det.predict(paths[b0 : b0 + 256], floor):
+                for d in dets:
+                    add(d, role, "full", imgsz, det.version)
+            tell(f"detect {role}", min(1.0, (b0 + 256) / max(1, len(paths))))
     band = bundle_manifest.get("band")
     if band_roles and not band:
         raise ValueError("band inference needs the corridor's camera geometry in the bundle")
     for role in band_roles:
         det = detectors[role]
-        det.imgsz = TILE_PX  # type: ignore[attr-defined]
         floor = dict.fromkeys(det.classes, RAW_FLOOR)
         for path in paths:
             frame = cv2.imread(str(path))
@@ -288,11 +265,11 @@ def process_frames(
                     Detection(path.stem, role, c, det.classes[c], sc, b),
                     role,
                     "band",
-                    TILE_PX,
+                    int(det.imgsz),  # type: ignore[attr-defined]
                     det.version,
                 )
     crop_rows: list[dict[str, Any]] = []
-    clf = load_classifier("C", cfg, weights_dir, onnx=onnx) if classify else None
+    clf = load_classifier("C", cfg, weights_dir) if classify else None
     if clf is not None:
         signs = [r for r in det_rows if r["class_name"] == "traffic_sign"]
         by_image: dict[str, list[dict[str, Any]]] = {}
@@ -324,17 +301,14 @@ def process_frames(
         "bundle": bundle_manifest,
         "n_frames": len(files), "n_downloaded": len(files), "missing": [],
         "privacy_engine": privacy_engine, "n_privacy_boxes": len(priv_rows),
-        "detectors": {r: {"version": d.version, "imgsz": sizes[r], "band": r in band_roles} for r, d in detectors.items()},
+        "privacy_version": getattr(privacy, "version", None),
+        "detectors": {r: {"version": d.version, "imgsz": [int(d.imgsz)], "band": r in band_roles}  # type: ignore[attr-defined]
+                      for r, d in detectors.items()},
         "classifiers": {"C": clf.version} if clf is not None else {},
         "vehicle_mask": vehicle_version,
-        "backend": "onnx" if onnx else "native",
+        "backend": "onnx", "skipped_roles": sorted(skip_roles),
         "n_crop_labels": len(crop_rows), "n_vehicles": len(vehicle_rows),
         "raw_floor": RAW_FLOOR, "n_detections": len(det_rows), "seconds": round(time.time() - started, 1),
     }  # fmt: skip
     (out_dir / "job_manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest
-
-
-def _entry_imgsz(role: str, cfg: Config) -> int:
-    e = cfg.models.supplements.get(role) or cfg.models.registry[role]  # type: ignore[index]
-    return int(e.imgsz)

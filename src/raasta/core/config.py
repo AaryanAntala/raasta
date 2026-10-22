@@ -261,9 +261,14 @@ class TaxonomyConfig(_Strict):
 # --------------------------------------------------------------------------------------------
 class ModelEntry(_Strict):
     task: Literal["detect", "classify"]
-    backend: Literal["ultralytics", "rfdetr", "onnx"]
+    #: rfdetr: RF-DETR detector (Apache 2.0); dinov2: DINOv2 crop classifier (Apache 2.0). Both run as ONNX.
+    backend: Literal["rfdetr", "dinov2"]
+    #: native PyTorch weights the ONNX file was exported from, recorded for provenance (not loaded by the app)
     weights: str | None = None
     sha256: str | None = None
+    #: the ONNX export the app runs, under data/weights/
+    onnx_weights: str | None = None
+    onnx_sha256: str | None = None
     labels: list[str] | None = None
     default_conf: float = Field(ge=0, le=1)
     class_conf: dict[str, float] = Field(default_factory=dict)
@@ -275,15 +280,17 @@ class ModelEntry(_Strict):
     max_aspect: dict[str, float] = Field(default_factory=dict)
     #: whole frame, or native-resolution tiles of the road band (corridor camera geometry)
     inference: Literal["full", "band"] = "full"
-    # Inference settings (Ultralytics defaults for NMS; they are fixed so results are reproducible).
-    imgsz: int = Field(default=960, gt=0)
-    nms_iou: float = Field(default=0.7, gt=0, le=1)
+    #: square input size of the ONNX export (checked against the file when it is loaded)
+    imgsz: int = Field(default=640, gt=0)
     max_det: int = Field(default=300, gt=0)
-    batch: int = Field(default=16, gt=0)
-    half: bool = True  # fp16 when a GPU is present
-    #: ONNX export of the same weights, for CPU inference (uploaded videos; ADR-018)
-    onnx_weights: str | None = None
-    onnx_sha256: str | None = None
+
+    @model_validator(mode="after")
+    def _backend_fits_task(self) -> ModelEntry:
+        if (self.backend, self.task) not in {("rfdetr", "detect"), ("dinov2", "classify")}:
+            raise ValueError(f"backend {self.backend} cannot serve {self.task} models")
+        if self.onnx_weights and not self.onnx_sha256:
+            raise ValueError(f"{self.onnx_weights}: onnx_sha256 is required with onnx_weights")
+        return self
 
 
 class SupplementEntry(ModelEntry):
@@ -304,15 +311,16 @@ class SupplementEntry(ModelEntry):
 
 
 class VehicleMask(_Strict):
-    """A COCO detector whose vehicle boxes remove damage and sign boxes lying on vehicles (ADR-017)."""
+    """A COCO detector whose vehicle boxes remove damage and sign boxes lying on vehicles (ADR-017): RF-DETR with its
+    released COCO weights, as ONNX."""
 
-    backend: Literal["ultralytics", "onnx"] = "ultralytics"
-    weights: str | None = None
+    backend: Literal["rfdetr"] = "rfdetr"
+    weights: str | None = None  # the released PyTorch weights (provenance)
     sha256: str | None = None
-    onnx_weights: str | None = None
-    onnx_sha256: str | None = None
+    onnx_weights: str
+    onnx_sha256: str
     licence_tier: LicenceTier
-    imgsz: int = Field(default=960, gt=0)
+    imgsz: int = Field(gt=0)
     classes: list[str] = Field(min_length=1)  # COCO class names that count as vehicles
     conf: float = Field(default=0.4, ge=0, le=1)
     #: share of a detection box's area inside one vehicle box from which the detection is dropped
@@ -320,11 +328,32 @@ class VehicleMask(_Strict):
     roles: list[Literal["A", "B"]] = ["A", "B"]
 
 
+class BlurModel(_Strict):
+    """One EgoBlur Gen2 TorchScript file and the score above which its boxes are blurred."""
+
+    weights: str  # under data/weights/
+    sha256: str
+    conf: float = Field(ge=0, le=1)
+
+
+class BlurConfig(_Strict):
+    """Face and licence-plate blur with Meta's EgoBlur Gen2 (``models/egoblur.py``)."""
+
+    engine: Literal["egoblur_gen2"]
+    licence_tier: LicenceTier
+    face: BlurModel
+    plate: BlurModel
+    nms_iou: float = Field(default=0.5, gt=0, le=1)  # Meta's demo default
+    resize: int = Field(
+        default=1200, gt=0
+    )  # short side, capped on the long side (Meta's Gen2 resize)
+
+
 class ModelsConfig(_Strict):
     registry: dict[Literal["A", "B", "C", "D", "E"], ModelEntry]
     supplements: dict[str, SupplementEntry] = Field(default_factory=dict)
     vehicle_mask: VehicleMask | None = None
-    blur: Mapping[str, Any]
+    blur: BlurConfig
 
     @model_validator(mode="after")
     def _all_roles(self) -> ModelsConfig:
