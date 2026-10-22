@@ -27,7 +27,6 @@ from raasta.verify.__main__ import main
 from raasta.verify.survey import Survey
 
 C = "synthetic"
-PLAN = "plan_standard_150140"  # the top budget: every justified work
 
 
 @pytest.fixture(scope="module")
@@ -56,6 +55,18 @@ def run_dir(data_dir: Path) -> Path:
 @pytest.fixture
 def survey(run_dir: Path, cfg: Config) -> Survey:
     return load_survey(run_dir, cfg)
+
+
+@pytest.fixture(scope="module")
+def plan(run_dir: Path, cfg: Config) -> str:
+    """The top-budget standard plan: every justified work. Its id carries the budget, which follows the unit rates
+    in ``configs/``, so it is looked up rather than written here."""
+    plans = load_survey(run_dir, cfg).plans
+    assert plans is not None
+    return max(
+        (p for p in plans["plan_id"] if p.startswith("plan_standard_")),
+        key=lambda p: int(p.rsplit("_", 1)[1]),
+    )
 
 
 def tree_hash(d: Path) -> str:
@@ -135,14 +146,14 @@ def later_survey(survey: Survey, run_dir: Path, cfg: Config) -> Survey:
 # --------------------------------------------------------------------------------------------
 # tests
 # --------------------------------------------------------------------------------------------
-def test_load_survey(survey: Survey, run_dir: Path) -> None:
+def test_load_survey(survey: Survey, run_dir: Path, plan: str) -> None:
     assert survey.corridor_id == C and survey.name == run_dir.name
     assert survey.length_m == pytest.approx(2200, abs=1)
     assert survey.blind == frozenset()  # the fixture's detections cover every class
     assert survey.sign_types_known
     assert survey.captured_from is not None and survey.captured_from <= survey.captured_to
     assert set(survey.interventions) == {"standard", "pre_monsoon"}
-    assert survey.plans is not None and PLAN in set(survey.plans["plan_id"])
+    assert survey.plans is not None and plan in set(survey.plans["plan_id"])
 
 
 def test_load_survey_rejects_a_folder_that_is_not_a_run(tmp_path: Path, cfg: Config) -> None:
@@ -159,14 +170,15 @@ def test_config_values_come_from_the_pipeline(cfg: Config, vcfg: VerifyConfig) -
     assert VerifyConfig.from_config(cfg, max_offset_m=5.0).max_offset_m == 5.0
 
 
-def test_works_from_plan(survey: Survey, vcfg: VerifyConfig) -> None:
-    w = works_from_plan(survey, PLAN, vcfg).set_index("work_id")
+def test_works_from_plan(survey: Survey, vcfg: VerifyConfig, plan: str) -> None:
+    w = works_from_plan(survey, plan, vcfg).set_index("work_id")
     assert survey.plans is not None
-    plan = survey.plans.set_index("plan_id").loc[PLAN]
-    assert list(w.index) == sorted(plan["selected_iv_ids"])
+    chosen = survey.plans.set_index("plan_id").loc[plan]
+    assert list(w.index) == sorted(chosen["selected_iv_ids"])
     iv = survey.interventions["standard"].set_index("iv_id")
     assert w["amount_inr"].sum() == pytest.approx(iv.loc[list(w.index), "cost_inr"].sum())
-    # works carry the requirement's window, side and sign type
+    # works carry the requirement's window, side and sign type (all works: a plan holds what its budget buys)
+    w = works_from_interventions(survey, None, "standard", vcfg).set_index("work_id")
     r = w.loc["iv_00002"]
     assert (r["ref_ch_from_m"], r["ref_ch_to_m"], r["side"], r["sign_type"]) == (
         155.0,
@@ -204,7 +216,7 @@ def test_drain_works_take_the_blocked_side(survey: Survey, vcfg: VerifyConfig) -
 
 
 def test_unknown_plan_and_works(survey: Survey, vcfg: VerifyConfig) -> None:
-    with pytest.raises(KeyError, match=r"stored plans: .*plan_standard_15014"):
+    with pytest.raises(KeyError, match=r"stored plans: .*plan_standard_"):
         works_from_plan(survey, "plan_nope", vcfg)
     with pytest.raises(KeyError, match="iv_99999"):
         works_from_interventions(survey, ["iv_00000", "iv_99999"], "standard", vcfg)
@@ -229,8 +241,11 @@ def test_a_survey_never_confirms_its_own_works(
 
 
 def test_simulated_works(survey: Survey, run_dir: Path, cfg: Config, vcfg: VerifyConfig) -> None:
+    # the works are named, not taken from a stored plan: which works a budget buys follows the unit rates
     after = later_survey(survey, run_dir, cfg)
-    res = verify_works(works_from_plan(survey, PLAN, vcfg), survey, after, vcfg)
+    res = verify_works(
+        works_from_interventions(survey, sorted(EXPECTED), "standard", vcfg), survey, after, vcfg
+    )
     got = dict(zip(res.table["work_id"], res.table["verdict"], strict=True))
     assert got == EXPECTED, res.table[
         ["work_id", "treatment_code", "verdict", "reason"]
@@ -263,7 +278,7 @@ def write_later_run(data_dir: Path, run_dir: Path) -> str:
 
 
 def test_command_line_on_two_runs(
-    data_dir: Path, run_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    data_dir: Path, run_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], plan: str
 ) -> None:
     later_id = write_later_run(data_dir, run_dir)
     before_hash = (tree_hash(run_dir), tree_hash(data_dir / "runs" / later_id))
@@ -277,25 +292,33 @@ def test_command_line_on_two_runs(
             "--after",
             later_id,
             "--plan",
-            PLAN,
+            plan,
             "--out",
             str(out),
         ]
     )
     assert code == 0
+    csv = pd.read_csv(out / "work_verification.csv")
+    assert set(csv["work_id"]) <= set(
+        EXPECTED
+    )  # the plan's works are some of the synthetic road's works
+    want = {k: EXPECTED[k] for k in csv["work_id"]}
+    n = {
+        v: sum(x == v for x in want.values())
+        for v in ("done", "partly_done", "not_done", "not_assessable")
+    }
     printed = capsys.readouterr()
     assert (
-        "15 works: 7 done, 1 partly done, 6 not done, 0 already present, 1 not assessable"
-        in printed.out
+        f"{len(want)} works: {n['done']} done, {n['partly_done']} partly done, {n['not_done']} not done, "
+        f"0 already present, {n['not_assessable']} not assessable" in printed.out
     )
     assert (
         "not after the earlier survey" in printed.err
     )  # the copied run keeps the earlier capture dates
-    csv = pd.read_csv(out / "work_verification.csv")
-    assert dict(zip(csv["work_id"], csv["verdict"], strict=True)) == EXPECTED
+    assert dict(zip(csv["work_id"], csv["verdict"], strict=True)) == want
     assert csv.set_index("work_id").loc["iv_00002", "evidence_image_ids"] == "later_n_rb"
     doc = json.loads((out / "work_verification.json").read_text(encoding="utf-8"))
-    assert doc["summary"]["by_verdict"]["done"] == 7 and len(doc["works"]) == 15
+    assert doc["summary"]["by_verdict"]["done"] == n["done"] and len(doc["works"]) == len(want)
     assert doc["works"][0]["evidence_image_ids"] is not None
     json.dumps(doc, allow_nan=False)  # strict JSON: no NaN
     # verification only reads the runs
@@ -335,4 +358,15 @@ def test_command_line_with_claims(
 
 def test_command_line_unknown_run(data_dir: Path) -> None:
     with pytest.raises(SystemExit, match="run not found"):
-        main(["--data-dir", str(data_dir), "--before", "nope", "--after", "nope", "--plan", PLAN])
+        main(
+            [
+                "--data-dir",
+                str(data_dir),
+                "--before",
+                "nope",
+                "--after",
+                "nope",
+                "--plan",
+                "plan_standard_1",
+            ]
+        )
