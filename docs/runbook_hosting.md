@@ -10,6 +10,21 @@ and 20 GB of writable disk for frames and uploads (the size limit is 2 GB per vi
 needs outbound internet: the analysis calls OpenStreetMap (Overpass) to find the road and the Copernicus Climate Data Store for rainfall.
 Set `RAASTA_ALLOW_UPLOADS=0` to switch uploads off.
 
+## 0. Deploy from the release (no re-run needed)
+The model files and the packed NH-48 run are kept as assets of the GitHub release `data-v1` (private, like the
+repository; checksums in the release notes). Anyone with repository access deploys the current version with:
+```
+git pull origin main
+gh release download data-v1 -p raasta-serve-v1.zip -D .     # needs `gh auth login` once
+rm -rf serve/data && unzip -q raasta-serve-v1.zip && rm raasta-serve-v1.zip   # -> serve/data/ (runs + weights)
+(cd web && npm ci && npm run build)
+uv run --with boto3 python notebooks/aws/host.py update     # `up` if no server is running (section 5)
+```
+`.env` must hold `CDSAPI_KEY` (see `.env.example`): `host.py` passes it to the server for the rainfall of uploaded
+videos and stops if it is missing. `raasta-weights-v1.zip` in the same release holds the model files alone; unzip it
+in the repository root (`data/weights/`) to run the app or the pipeline locally. After new models or a new run, pack
+as in section 1, zip `serve/data` and `data/weights` the same way and publish them as the next release (`data-v2`).
+
 ## 1. Pack the runs to serve
 ```
 uv run raasta api pack --corridor nh48_delhi_manesar --corridor synthetic --out serve/data
