@@ -30,6 +30,27 @@ class TunnelConfig:
         3  # a lit lamp has this many pixels at spot_min_luminance or above in its box
     )
     lamp_merge_px: float = 10.0  # boxes whose brightest pixels are this close are one lamp
+    # -- rows and gaps without the camera's pose (gaps.py) --------------------------------------------
+    row_plane_tol_deg: float = (
+        0.3  # a lamp is on a row's great circle within 3 sigma plus this (lens distortion)
+    )
+    gap_cost: float = 9.0  # chi-squared a gap must explain before one is called (3 sigma); its size is then fitted
+    #: lamps are above the camera's eye level: lights lower than this share of the image height (emergency cabinets,
+    #: reflectors, headlights) are left out of rows. Allows a camera tilted about 10 degrees either way.
+    row_max_v_perspective: float = 0.75  # the horizon of a camera tilted 10 degrees up, focal 0.85
+    row_max_v_spherical: float = 0.6
+    gap_step_precision: float = 0.15  # a step is judged when known to this share of the spacing
+    row_max_fit: float = 9.0  # chi-squared per step above this: not a straight, evenly spaced row
+    # -- combining photos along a drive (drive.py) ----------------------------------------------------
+    drive_min_calls: int = (
+        2  # photos that must call a lamp missing at one place before it is reported
+    )
+    drive_min_share: float = 0.5  # and this share of the photos that measured that place
+    drive_merge: float = 0.5  # calls within this share of the lamp spacing are the same lamp
+    drive_min_move_m: float = 0.5  # photo pairs closer than this give no scale
+    drive_vanish_window: int = 10  # photos either side whose vanishing directions are pooled
+    #: a row's plane must hold the drive's vanishing direction this closely to use it
+    vanish_plane_tol_deg: float = 2.0
     # -- rows and gaps -------------------------------------------------------------------------------
     min_lights: int = 4
     min_row_lights: int = 4

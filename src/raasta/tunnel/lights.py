@@ -185,6 +185,7 @@ def analyse(
     cfg: TunnelConfig,
     focal: float | None = None,
     axis_az: float | None = None,
+    spots: list[Light] | None = None,
 ) -> ImageLights:
     """Lights, rows and gaps in one tunnel image. ``camera`` is ``spherical`` or ``perspective`` (then ``focal``,
     relative to the larger side, is needed). ``axis_az`` is the tunnel axis's azimuth in the image; when not given
@@ -193,9 +194,13 @@ def analyse(
     Each light's position along the tunnel is uncertain by about ``centroid_px`` x (angle of one pixel) x
     (1 + cot² elevation) in units of its height: small for near lights, large for far ones. Rows are formed from
     the well-measured lights, the rest joined to the nearest row; a gap is judged only between two lights both
-    known to ``gap_precision`` of the row's spacing."""
+    known to ``gap_precision`` of the row's spacing.
+
+    ``spots`` are the lit lights when already found (``raasta.tunnel.lamps`` from the trained detector); by default
+    they are the image's bright compact spots."""
     h, w = np.asarray(rgb).shape[:2]
-    spots = find_spots(rgb, cfg)
+    if spots is None:
+        spots = find_spots(rgb, cfg)
     us, vs = np.array([s.u for s in spots]), np.array([s.v for s in spots])
     if camera == "spherical":
         az, el = equirect_directions(us, vs, w, h)

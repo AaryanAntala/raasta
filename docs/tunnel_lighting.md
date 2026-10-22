@@ -1,4 +1,4 @@
-# Tunnel lighting audit: lamp detector
+# Tunnel lighting audit: lamps found, lamps out
 
 Finds tunnel lamps in survey images, says which are lit, and gives a measured accuracy on real tunnel images.
 Code: `src/raasta/tunnel/` (dataset, evaluate, baselines, review) and `notebooks/gpu/tunnel_lamps.py` (training and
@@ -42,7 +42,7 @@ first. A second box on the same lamp is a false alarm.
 
 | Method | Recall | Precision | F1 |
 |---|---|---|---|
-| **Trained detector + lit-lamp checks** (`raasta.tunnel.lamps`) | **0.79** | **0.75** | **0.77** |
+| **Trained detector + lit-lamp checks** (`raasta.tunnel.lamps`) | **0.79** | **0.76** | **0.78** |
 | Mapillary's own street-light boxes | 0.63 | 0.82 | 0.72 |
 | Trained detector alone, best score threshold | 0.79 | 0.51 | 0.62 |
 | Bright compact spots (`find_spots`), best threshold | 0.65 | 0.14 | 0.23 |
@@ -61,6 +61,52 @@ first. A second box on the same lamp is a false alarm.
 - **What it does not do:** Mapillary is still more precise (82 % against 75 %). Mapillary's boxes exist only for
   Mapillary imagery, so for our own dashcam surveys the detector is the only option. Unlit lamps are not scored (see
   above).
+
+## Lamps out
+
+Code: `raasta.tunnel.gaps` (one photo) and `raasta.tunnel.drive` (a whole drive).
+Tests: `tests/tunnel/test_gaps.py`, `tests/tunnel/test_drive.py`.
+
+**One photo, whatever the camera's tilt.** A straight row of lamps and the camera lie in one plane. In that plane,
+a lamp seen at angle alpha from the row's vanishing direction has cot(alpha) = distance along the row / distance of
+the row from the camera. So evenly spaced lamps give evenly spaced cot(alpha), whatever the camera's tilt, roll or
+height. Only the mapping from pixel to direction is needed: a 360° image, or the focal length that Mapillary gives
+for ordinary photos.
+- **Calling a lamp out:** a step of about twice the usual one is a lamp missing.
+- **Looking before calling:** before a lamp is called out, the place where it should be is looked at. A bright
+  core there is a lit lamp the detector missed.
+- **What gets left out:** lights below eye level (emergency cabinets, reflectors, headlights), two detections on
+  one two-tube fitting, glare at portals, and curved rows.
+
+**A whole drive.** One photo measures only its nearest 4 or 5 lamps precisely enough. Driving on, each lamp passes
+through that zone in several photos.
+- **Vanishing direction:** it is pooled over neighbouring photos, since the camera is fixed to the car, and each
+  photo is refitted with it fixed.
+- **Placing calls along the tunnel:** each call is placed at the photo's position plus its distance ahead, in lamp
+  spacings. The spacing in metres comes from how far the lamps shift between consecutive photos.
+- **Reporting:** a lamp is reported out only when at least 2 photos call it missing at the same place, and at
+  least half of the photos that measured that place do.
+
+| Test | Result |
+|---|---|
+| Single photos of the test set (all marked lamps lit) | 35 of 68 photos usable; 5 missing lamps called, none on a lit lamp. One comes from a row that mixed ceiling lamps with a lit emergency cabinet; the others are unverified. |
+| **Eidet tunnel, a complete daylight drive** (225 photos about 3.5 m apart, every lamp lit) | 207 photos usable, lamp spacing 6.2 m, 132 lamps over 806 m. **0 lamps reported out**; 2 single-photo calls set aside. |
+| **The same drive with 15 real lamps switched off** (removed from every photo and painted out in the image) | **14 of 15 found at the right place** (missing in 2 to 6 photos each), **0 other lamps wrongly reported** |
+
+**How we got here.** The first version (`lights.analyse`) placed lamps in 3-D from a camera assumed level.
+- On real photos it failed: only 11 of 68 were usable, and most gaps were in the wrong place, because dashcams and
+  phones are tilted a few degrees.
+- The tilt-free version fixed placement. On single photos it found only about 1 in 3 lamps switched off, since a
+  photo measures so few lamps.
+- Combining photos along the drive gave 1 of 15 at first: each photo's own vanishing direction could absorb a lamp
+  out next to the nearest lamp.
+- Pooling the vanishing direction over neighbouring photos gave 14 of 15.
+
+**Limits.**
+- No tunnel in our data had a lamp really out, so lamps out are tested by switching real lamps off in the photos.
+- The drive check needs photos closer together than the lamp spacing, which video gives. Many Mapillary drives
+  are about 20 m apart, too far for it.
+- Curved stretches are not judged.
 
 ## Training (GPU machine)
 
