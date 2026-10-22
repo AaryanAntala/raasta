@@ -545,3 +545,9 @@ a.attention-item:hover { background: var(--hover); text-decoration: none; }
 .head-actions { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* feature pages: a label, its input and a unit on one line */
+.field.inline.row-field { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+.field.inline.row-field select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.field.inline.row-field input[type="checkbox"] { width: auto; }
+.field.inline.row-field input[type="file"] { width: auto; max-width: 100%; }

@@ -1,0 +1,46 @@
+{
+  "cache_key": "d93128abbc740569b3bbebab132e873ebfd3023c667ec8e6dc47aeac80a64bfa",
+  "code_version": "810e91106cf2eede",
+  "config_sections": {
+    "forecast": "f68208ce64d196b6c5f8a3efe5a99d2e7af716a9744690f5fbf61db83c72b7d6",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "safety": "8e1786a7b7a6425231ecad911c9d11320a5e9d5233c5afb3936bee473a9e02f2"
+  },
+  "finished_at": "2026-10-21T14:01:06+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "21ea4d3"
+  },
+  "inputs": {
+    "interventions": "b194319861916cb352eae16db8a3e02fcc50096a9a628fb9ab88a9107e0a8f0a",
+    "interventions_monsoon": "ffb97194f64bbc4639488cff9726803e5c8d64cd720bf4505b4ce090bb460e3d",
+    "segments": "f70de9da5f14366efddcf036da22933e8f190c664ae93bf934ccb65ffaa71ad3"
+  },
+  "name": "plans",
+  "outputs": {
+    "frontier": {
+      "file": "frontier.parquet",
+      "kind": "artefact",
+      "rows": 50,
+      "sha256": "e46c81d844140d3d425809893db5b5e9e0f0c0eeda15e8b98469a281eb8597b1"
+    },
+    "plans": {
+      "file": "plans.parquet",
+      "kind": "artefact",
+      "rows": 8,
+      "sha256": "8173a4685f178464051a024956a4acb7555575cd000d98acc39aa7caaab87c84"
+    },
+    "sensitivity": {
+      "file": "sensitivity.parquet",
+      "kind": "artefact",
+      "rows": 12,
+      "sha256": "52f826d9b47cada1eb03015305d2fec56cd59ef1fc8d93d81b2b2dd0beb8eaba"
+    }
+  },
+  "seconds": 0.7367,
+  "stage_id": "S15",
+  "started_at": "2026-10-21T14:01:06+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

@@ -20,6 +20,7 @@ advice.
 | Classifier C | sign type (16 IRC types) | Apache-2.0 (DINOv2-Small, Meta) + our linear layer | DINOv2 (Apache-2.0) | Mapillary map-feature crops, synthetic crops from public-domain sign drawings |
 | Vehicle mask | vehicles under detections | Apache-2.0 (RF-DETR) | released COCO weights, used as is | none (COCO pretraining by Roboflow) |
 | Face and plate blur | privacy | Apache-2.0 (EgoBlur Gen2, Meta) | released weights, used as is | none |
+| Tunnel lamp detector | tunnel lamps | Apache-2.0 (RF-DETR Small) | RF-DETR COCO weights | Open Images V7 (Street light, Lamp, Light bulb boxes) |
 
 RF-DETR sizes XL and 2XL (and Atto, Femto, Pico) are under Roboflow's PML licence and are refused by the training code
 (`training/train_rfdetr.py` checks the licence of every model it loads). Ultralytics YOLO (AGPL-3.0) is no longer used:
@@ -41,6 +42,10 @@ the retired YOLOv8 exports are read only by `training/incumbent.py` to score the
 | ERA5 (Copernicus Climate Change Service), Climate Data Store | CC BY 4.0 ("Contains modified Copernicus Climate Change Service information") | rainfall |
 | MoRTH, MoSPI, state Schedules of Rates | public government documents | crash baseline, GDP, unit rates |
 | OpenFreeMap / OpenMapTiles | ODbL / CC BY 4.0 | basemap |
+| Open Images V7 (Google) | boxes CC BY 4.0; photos CC BY 2.0, checked per photo (authors in `ATTRIBUTION.csv` with the data) | tunnel lamp detector training |
+| Mapillary photos of Norwegian road tunnels | CC BY-SA 4.0, © Mapillary contributors (per photo in `demo/tunnel_lighting/inputs/ATTRIBUTION.csv`) | tunnel lighting test set and drive |
+| Vänersborg Bridge monitoring data (Leander et al., Data in Brief 51:109729, Zenodo 8300495) | CC BY 4.0 | bridge monitoring tests and demo |
+| Route 345 Bridge data (Whelan, Gangone, Janoyan; Zenodo 13737790) | CC BY 4.0 | bridge monitoring tests and demo |
 
 No longer used: MTSD (CC BY-NC-SA 4.0) and Mapillary Vistas (research terms). Mapillary detections
 are model output, not human labels; the share-alike term of CC BY-SA applies to the data, and the attribution above

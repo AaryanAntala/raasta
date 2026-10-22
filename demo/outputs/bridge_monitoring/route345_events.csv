@@ -1,0 +1,26 @@
+record_id,event,time,state,faults,baseline,score,unusual,alarm,top_sensors,explanation
+baseline_1/test_1,0,2008-06-09 13:01:58+00:00,baseline_1,,True,4.06,False,False,A17z~A11z,
+baseline_1/test_2,0,2008-06-09 13:04:22+00:00,baseline_1,,True,5.43,False,False,A21y~A15y,
+baseline_1/test_3,0,2008-06-09 13:06:34+00:00,baseline_1,,True,3.3,False,False,A24y~A18y,
+baseline_2/test_1,0,2008-06-09 13:50:33+00:00,baseline_2,,True,3.91,False,False,A14y~A08y,
+baseline_2/test_2,0,2008-06-09 13:52:46+00:00,baseline_2,,True,3.03,False,False,A26y~A20y,
+baseline_2/test_3,0,2008-06-09 13:54:54+00:00,baseline_2,,True,3.4,False,False,A14y~A08y,
+damage_1/test_1,0,2008-06-09 13:19:48+00:00,damage_1,,False,18.34,True,False,"A14y~A08y,A20y~A14y",A14y vibrates 257% more relative to A08y (30-50 Hz); A20y vibrates 72% less relative to A14y (30-50 Hz)
+damage_1/test_2,0,2008-06-09 13:22:20+00:00,damage_1,,False,14.16,True,True,"A11y~A05y,A17y~A11y,A18y~A12y",A11y vibrates 38% more relative to A05y (30-50 Hz); A17y vibrates 25% less relative to A11y (30-50 Hz); A18y vibrates 20% less relative to A12y (30-50 Hz)
+damage_1/test_3,0,2008-06-09 13:24:41+00:00,damage_1,,False,14.86,True,True,"A11y~A05y,A17y~A11y,A18y~A12y",A11y vibrates 41% more relative to A05y (30-50 Hz); A17y vibrates 28% less relative to A11y (30-50 Hz); A18y vibrates 24% less relative to A12y (30-50 Hz)
+damage_2/test_1,0,2008-06-09 13:37:20+00:00,damage_2,,False,34.05,True,True,"A14y~A08y,A20y~A14y,A17z~A11z",A14y vibrates 306% more relative to A08y (30-50 Hz); A20y vibrates 83% less relative to A14y (30-50 Hz); A17z vibrates 53% less relative to A11z (30-50 Hz)
+damage_2/test_2,0,2008-06-09 13:39:29+00:00,damage_2,,False,51.48,True,True,"A20y~A14y,A08y~A02y,A11y~A05y",A20y vibrates 88% less relative to A14y (30-50 Hz); A08y vibrates 204% more relative to A02y (30-50 Hz); A11y vibrates 224% more relative to A05y (30-50 Hz)
+damage_2/test_3,0,2008-06-09 13:41:47+00:00,damage_2,,False,41.71,True,True,"A14y~A08y,A20y~A14y",A14y vibrates 567% more relative to A08y (30-50 Hz); A20y vibrates 89% less relative to A14y (30-50 Hz)
+damage_3/test_1,0,2008-06-09 14:27:03+00:00,damage_3,,False,6.29,False,False,A24z~A18z,
+damage_3/test_2,0,2008-06-09 14:29:07+00:00,damage_3,,False,7.46,True,False,"A29y~A23y,A24z~A18z,A12z~A06z",A29y vibrates 23% less relative to A23y (30-50 Hz); A24z vibrates 15% less relative to A18z (15-30 Hz); A12z vibrates 12% less relative to A06z (15-30 Hz)
+damage_3/test_3,0,2008-06-09 14:31:15+00:00,damage_3,,False,6.97,False,False,A24z~A18z,
+damage_4/test_1,0,2008-06-09 14:45:17+00:00,damage_4,,False,10.29,True,False,"A15y~A09y,A13y~A07y,A24y~A18y",A15y vibrates 34% less relative to A09y (30-50 Hz); A13y vibrates 28% less relative to A07y (30-50 Hz); A24y vibrates 34% more relative to A18y (15-30 Hz)
+damage_4/test_2,0,2008-06-09 14:47:25+00:00,damage_4,,False,10.19,True,True,"A15y~A09y,A09y~A03y,A10y~A04y",A15y vibrates 27% less relative to A09y (30-50 Hz); A09y vibrates 33% more relative to A03y (30-50 Hz); A10y vibrates 24% less relative to A04y (5-15 Hz)
+damage_4/test_3,0,2008-06-09 14:49:28+00:00,damage_4,,False,6.39,False,False,A09y~A03y,
+damage_5/test_1,0,2008-06-09 15:08:47+00:00,damage_5,,False,11.28,True,False,"A28y~A22y,A21y~A15y,A24y~A18y",A28y vibrates 32% less relative to A22y (15-30 Hz); A21y vibrates 29% less relative to A15y (30-50 Hz); A24y vibrates 38% more relative to A18y (15-30 Hz)
+damage_5/test_2,0,2008-06-09 15:10:53+00:00,damage_5,,False,12.71,True,True,"A21y~A15y,A28y~A22y,A22y~A16y",A21y vibrates 36% less relative to A15y (30-50 Hz); A28y vibrates 36% less relative to A22y (15-30 Hz); A22y vibrates 45% more relative to A16y (15-30 Hz)
+damage_5/test_3,0,2008-06-09 15:15:30+00:00,damage_5,,False,10.51,True,True,"A21y~A15y,A22y~A16y,A24y~A18y",A21y vibrates 42% less relative to A15y (30-50 Hz); A22y vibrates 34% less relative to A16y (30-50 Hz); A24y vibrates 39% less relative to A18y (30-50 Hz)
+damage_6/test_1,0,2008-06-09 15:53:41+00:00,damage_6,A14y: flat: no output; A14z: flat: no output,False,10.55,True,True,"A22y~A16y,A18y~A12y,A21y~A15y",A22y vibrates 46% less relative to A16y (30-50 Hz); A18y vibrates 43% less relative to A12y (15-30 Hz); A21y vibrates 42% less relative to A15y (30-50 Hz)
+damage_6/test_2,0,2008-06-09 15:55:46+00:00,damage_6,A14y: flat: no output; A14z: flat: no output,False,10.42,True,True,"A22y~A16y,A24y~A18y,A21y~A15y",A22y vibrates 46% less relative to A16y (30-50 Hz); A24y vibrates 47% less relative to A18y (30-50 Hz); A21y vibrates 42% less relative to A15y (30-50 Hz)
+damage_6/test_3,0,2008-06-09 15:58:31+00:00,damage_6,A14y: flat: no output; A14z: flat: no output,False,45.6,True,True,"A25z~A19z,A26z~A20z,A21y~A15y",A25z vibrates 195% more relative to A19z (5-15 Hz); A26z vibrates 195% more relative to A20z (5-15 Hz); A21y vibrates 200% more relative to A15y (15-30 Hz)
+damage_6/test_4,0,2008-06-09 16:02:52+00:00,damage_6,A14y: flat: no output; A14z: flat: no output,False,10.18,True,True,"A22y~A16y,A21y~A15y,A24y~A18y",A22y vibrates 45% less relative to A16y (30-50 Hz); A21y vibrates 41% less relative to A15y (30-50 Hz); A24y vibrates 44% less relative to A18y (30-50 Hz)

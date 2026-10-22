@@ -27,6 +27,7 @@ from slowapi.util import get_remote_address
 from raasta import __version__
 from raasta.api.audit import SessionStore
 from raasta.api.bridge import add_bridge_routes
+from raasta.api.features import add_feature_routes
 from raasta.api.uploads import add_upload_routes
 from raasta.core.config import Config
 from raasta.db.repo import INTERNAL_KEYS, FileRepo, NotFoundError, plain
@@ -395,6 +396,7 @@ def create_app(
     add_upload_routes(app, data_dir, allowed=allow_uploads, max_video_bytes=max_upload_mb << 20,
                       on_done=_register, config_dir=config_dir)  # fmt: skip
     add_bridge_routes(app, data_dir, limiter)
+    add_feature_routes(app, data_dir, limiter, lambda cid: repo(cid).run_dir, config_dir)
 
     # -- reviews and the audit log -----------------------------------------------------------------
     def _check_item(r: FileRepo, item_type: str, item_id: str) -> None:

@@ -1,0 +1,48 @@
+{
+  "detectors": {
+    "A": {
+      "version": "A-0b5f5998-onnx09da4508",
+      "imgsz": [
+        640
+      ],
+      "band": false
+    },
+    "B": {
+      "version": "B-967687d0-onnx158108d7",
+      "imgsz": [
+        960
+      ],
+      "band": false
+    },
+    "surface": {
+      "version": "surface-dd25a0e9-onnx7f2f2d91",
+      "imgsz": [
+        640
+      ],
+      "band": false
+    },
+    "wear": {
+      "version": "wear-fc3d512c-onnxbf77af56",
+      "imgsz": [
+        640
+      ],
+      "band": false
+    },
+    "barrier": {
+      "version": "barrier-97467c23-onnx9c9e13c8",
+      "imgsz": [
+        960
+      ],
+      "band": false
+    },
+    "delineator": {
+      "version": "delineator-bce65398-onnx7e7350ef",
+      "imgsz": [
+        1280
+      ],
+      "band": false
+    }
+  },
+  "backend": "onnx",
+  "seconds": 614.5
+}

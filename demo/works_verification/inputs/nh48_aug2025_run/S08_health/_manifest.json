@@ -1,0 +1,34 @@
+{
+  "cache_key": "1410cbc4cde842e10bd64710d3d5661c5312d45bac5f757da41723f492d9c8b0",
+  "code_version": "fd28329f2bb48219",
+  "config_sections": {
+    "irc82": "d285c4da0256c008bee793bce8c4820988bbf30c7dacaf48ac425bdb2cd9dacc",
+    "models": "0a745a5af3c5d01f127252f9a6e6a770403b847fb6e79b5719e726c7ddf36317",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "taxonomy": "232c34316ba9e0e95bde50085acaaa652fc6a408b61d23a68a5c72f1e38e7cae"
+  },
+  "finished_at": "2026-10-08T05:54:28+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "491ed41"
+  },
+  "inputs": {
+    "observations": "ddc8bb5e3b506b176c16932c686feb9e4a4732434c3439dea2ac79ab8213fbf1",
+    "segments": "dc9de974652384259d26fc965c1acf0bbc84c3461ed8bc34454496fcb424661c"
+  },
+  "name": "health",
+  "outputs": {
+    "segment_distress": {
+      "file": "segment_distress.parquet",
+      "kind": "artefact",
+      "rows": 249,
+      "sha256": "43e4997756644867df14c9b77da8bb7e571e2782f89227b93857b8bc5cbe6b87"
+    }
+  },
+  "seconds": 0.2135,
+  "stage_id": "S08",
+  "started_at": "2026-10-08T05:54:28+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

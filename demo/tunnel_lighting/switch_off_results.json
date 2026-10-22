@@ -1,0 +1,127 @@
+{
+ "targets": 15,
+ "found": 14,
+ "others": 0,
+ "lamps": [
+  {
+   "at_m": 52.1,
+   "photos_switched_off_in": 8,
+   "found": true,
+   "missing_in": 5,
+   "measured_by": 5,
+   "others_reported": 0
+  },
+  {
+   "at_m": 71.1,
+   "photos_switched_off_in": 9,
+   "found": true,
+   "missing_in": 4,
+   "measured_by": 4,
+   "others_reported": 0
+  },
+  {
+   "at_m": 90.3,
+   "photos_switched_off_in": 7,
+   "found": true,
+   "missing_in": 3,
+   "measured_by": 4,
+   "others_reported": 0
+  },
+  {
+   "at_m": 129.7,
+   "photos_switched_off_in": 8,
+   "found": true,
+   "missing_in": 3,
+   "measured_by": 5,
+   "others_reported": 0
+  },
+  {
+   "at_m": 169.4,
+   "photos_switched_off_in": 8,
+   "found": true,
+   "missing_in": 3,
+   "measured_by": 3,
+   "others_reported": 0
+  },
+  {
+   "at_m": 225.7,
+   "photos_switched_off_in": 9,
+   "found": true,
+   "missing_in": 4,
+   "measured_by": 4,
+   "others_reported": 0
+  },
+  {
+   "at_m": 266.5,
+   "photos_switched_off_in": 10,
+   "found": true,
+   "missing_in": 4,
+   "measured_by": 4,
+   "others_reported": 0
+  },
+  {
+   "at_m": 392.9,
+   "photos_switched_off_in": 4,
+   "found": true,
+   "missing_in": 2,
+   "measured_by": 2,
+   "others_reported": 0
+  },
+  {
+   "at_m": 452.1,
+   "photos_switched_off_in": 10,
+   "found": true,
+   "missing_in": 5,
+   "measured_by": 5,
+   "others_reported": 0
+  },
+  {
+   "at_m": 490.7,
+   "photos_switched_off_in": 9,
+   "found": true,
+   "missing_in": 2,
+   "measured_by": 4,
+   "others_reported": 0
+  },
+  {
+   "at_m": 548.3,
+   "photos_switched_off_in": 11,
+   "found": true,
+   "missing_in": 5,
+   "measured_by": 7,
+   "others_reported": 0
+  },
+  {
+   "at_m": 567.5,
+   "photos_switched_off_in": 12,
+   "found": true,
+   "missing_in": 6,
+   "measured_by": 6,
+   "others_reported": 0
+  },
+  {
+   "at_m": 625.3,
+   "photos_switched_off_in": 9,
+   "found": false,
+   "missing_in": 0,
+   "measured_by": 0,
+   "others_reported": 0
+  },
+  {
+   "at_m": 672.1,
+   "photos_switched_off_in": 7,
+   "found": true,
+   "missing_in": 2,
+   "measured_by": 2,
+   "others_reported": 0
+  },
+  {
+   "at_m": 845.6,
+   "photos_switched_off_in": 9,
+   "found": true,
+   "missing_in": 4,
+   "measured_by": 4,
+   "others_reported": 0
+  }
+ ]
+}

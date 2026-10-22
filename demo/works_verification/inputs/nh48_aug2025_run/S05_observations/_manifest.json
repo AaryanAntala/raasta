@@ -1,0 +1,34 @@
+{
+  "cache_key": "fe7f26a3e15446bd590441b3f720d327ac773ff8d599ea48d63f46ffd36244dc",
+  "code_version": "67006ff2dd752076",
+  "config_sections": {
+    "corridors": "61a292bdd052f74661d26bade0ecc227466df1c1f71c19ada264c1c88240974e",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "taxonomy": "232c34316ba9e0e95bde50085acaaa652fc6a408b61d23a68a5c72f1e38e7cae"
+  },
+  "finished_at": "2026-10-08T05:54:28+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "491ed41"
+  },
+  "inputs": {
+    "crop_labels": "c33b7d299693e28531c41df4c40c48930fe7b8f8d39941d9955fc1fa84e7b8dc",
+    "detections": "d0f22fa41f41144c6b6dc2fa0e6d993cc58c2718b5a2e9f0d26e84adb67616d0",
+    "projections": "83b53d9781502fb8b8b2117950806e1167b3a14d18d379669799da82a9fa66fd"
+  },
+  "name": "observations",
+  "outputs": {
+    "observations": {
+      "file": "observations.geoparquet",
+      "kind": "artefact",
+      "rows": 1812,
+      "sha256": "ddc8bb5e3b506b176c16932c686feb9e4a4732434c3439dea2ac79ab8213fbf1"
+    }
+  },
+  "seconds": 2.4168,
+  "stage_id": "S05",
+  "started_at": "2026-10-08T05:54:25+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

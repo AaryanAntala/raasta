@@ -1,0 +1,33 @@
+{
+  "cache_key": "9347a8b85f2a57e856e9951dd3004aa0bb114b20e4635db624e0d96d774b49a6",
+  "code_version": "33473590298a2997",
+  "config_sections": {
+    "forecast": "f68208ce64d196b6c5f8a3efe5a99d2e7af716a9744690f5fbf61db83c72b7d6",
+    "taxonomy": "232c34316ba9e0e95bde50085acaaa652fc6a408b61d23a68a5c72f1e38e7cae"
+  },
+  "finished_at": "2026-10-21T14:01:00+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "21ea4d3"
+  },
+  "inputs": {
+    "crop_labels": "c46c8b17263ebb7677448b8a60ba3b259dce94bc8d3de2df57d4ba3e51211401",
+    "images_qc": "2574ac05a6320f87f8d307de831b2a109502fa3941bc45517021ad76b99f0d8d",
+    "segments": "f70de9da5f14366efddcf036da22933e8f190c664ae93bf934ccb65ffaa71ad3"
+  },
+  "name": "drainage",
+  "outputs": {
+    "segment_drainage": {
+      "file": "segment_drainage.parquet",
+      "kind": "artefact",
+      "rows": 94,
+      "sha256": "ede48b8ab829751274f328426dddc629d30dc9292405eefb9a30ae02f859da8d"
+    }
+  },
+  "seconds": 0.0712,
+  "stage_id": "S09",
+  "started_at": "2026-10-21T14:01:00+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

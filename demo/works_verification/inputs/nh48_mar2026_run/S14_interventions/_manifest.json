@@ -1,0 +1,48 @@
+{
+  "cache_key": "7d80440721de6fe9bd04e27f9d7c696dea79bb030af78d2cd9fbb9758739b3b7",
+  "code_version": "7863da574d901d09",
+  "config_sections": {
+    "costs": "940346f02c888aee150fd8d74f191437990c90cce36a18944703a7f8df5b2afa",
+    "forecast": "f68208ce64d196b6c5f8a3efe5a99d2e7af716a9744690f5fbf61db83c72b7d6",
+    "irc82": "d285c4da0256c008bee793bce8c4820988bbf30c7dacaf48ac425bdb2cd9dacc",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "safety": "8e1786a7b7a6425231ecad911c9d11320a5e9d5233c5afb3936bee473a9e02f2",
+    "treatments": "21746518d3d43dc985849299b7c90fab244d301ad6ce5949b5c9431c9d4e6f3d"
+  },
+  "finished_at": "2026-10-21T14:01:06+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "21ea4d3"
+  },
+  "inputs": {
+    "centreline": "4fb730f7f5f25f3c32a845e8a3bccef74fcf6db42697c0c21b4316de675bf0e3",
+    "findings": "a90db7fce51ab670747ec542e62165d7b919b7d912f8165461a3e3f18d569b36",
+    "geometry_features": "925d1681a454f3251deeb2d4f0406b87c1d637e7d3ff8de014239214ba1aeea1",
+    "observations": "73e256b1ca4edaeafd4bbbcb8e700365489c0ff7ae0900576902419e18b6e8b1",
+    "requirements": "2114e039980b2c90e3f8061bab8a07835af10cee1e13d50877ad305450033774",
+    "segment_distress": "2662e4b65ae0199094a2a9e3530a51e8e49ecd77331d06773512dd8e66cbd8f0",
+    "segment_drainage": "ede48b8ab829751274f328426dddc629d30dc9292405eefb9a30ae02f859da8d",
+    "segments": "f70de9da5f14366efddcf036da22933e8f190c664ae93bf934ccb65ffaa71ad3"
+  },
+  "name": "interventions",
+  "outputs": {
+    "interventions": {
+      "file": "interventions.parquet",
+      "kind": "artefact",
+      "rows": 39,
+      "sha256": "b194319861916cb352eae16db8a3e02fcc50096a9a628fb9ab88a9107e0a8f0a"
+    },
+    "interventions_monsoon": {
+      "file": "interventions_monsoon.parquet",
+      "kind": "artefact",
+      "rows": 39,
+      "sha256": "ffb97194f64bbc4639488cff9726803e5c8d64cd720bf4505b4ce090bb460e3d"
+    }
+  },
+  "seconds": 1.3441,
+  "stage_id": "S14",
+  "started_at": "2026-10-21T14:01:04+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

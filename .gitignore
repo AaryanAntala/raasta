@@ -3,6 +3,7 @@ data/cache/*
 data/raw/*
 data/labels/*
 data/runs/*
+data/tunnel_jobs/
 data/weights/*
 data/datasets/
 data/gpu/

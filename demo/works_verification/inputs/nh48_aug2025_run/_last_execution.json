@@ -1,0 +1,89 @@
+{
+  "actions": {
+    "S01": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S02": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S03": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S04": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S05": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S06": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S07": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S08": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S09": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S10": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S11": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S12": {
+      "action": "skipped",
+      "reason": "not selected",
+      "seconds": 0.0
+    },
+    "S13": {
+      "action": "ran",
+      "reason": "",
+      "seconds": 0.2613
+    },
+    "S14": {
+      "action": "ran",
+      "reason": "",
+      "seconds": 3.0445
+    },
+    "S15": {
+      "action": "ran",
+      "reason": "",
+      "seconds": 1.6005
+    },
+    "S18": {
+      "action": "ran",
+      "reason": "",
+      "seconds": 0.1419
+    }
+  },
+  "finished_at": "2026-10-08T13:03:59+00:00",
+  "force": [],
+  "from": "S13",
+  "started_at": "2026-10-08T13:03:53+00:00",
+  "until": null
+}
