@@ -543,3 +543,5 @@ a.attention-item:hover { background: var(--hover); text-decoration: none; }
 .mix > span { display: block; height: 100%; }
 .badge.dim { opacity: 0.35; }
 .head-actions { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
