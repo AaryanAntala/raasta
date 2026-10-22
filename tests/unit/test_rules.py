@@ -369,6 +369,20 @@ def test_present_missing_and_tolerance(cfg: Config) -> None:
     assert match_requirements(req(), obs([far]), q, cfg)["finding_type"].tolist() == ["missing"]
 
 
+def test_barrier_seen_only_on_the_other_side_is_not_assessable(cfg: Config) -> None:
+    q = full_qc(60, 200)
+    rail = {"chainage_m": 130.0, "class_name": "crash_barrier", "side": "R"}
+    r = req(asset_type="crash_barrier", sign_type=None, side="L")
+    assert match_requirements(r, obs([rail]), q, cfg)["finding_type"].tolist() == ["not_assessable"]
+    assert match_requirements(r, obs([]), q, cfg)["finding_type"].tolist() == ["missing"]
+    assert match_requirements(r, obs([{**rail, "side": "L"}]), q, cfg)["finding_type"].tolist() == [
+        "present_ok"
+    ]
+    # signs keep the strict side rule: a sign on the wrong side is still "missing"
+    sign = {"chainage_m": 130.0, "sign_type": "curve_left", "side": "R"}
+    assert match_requirements(req(), obs([sign]), q, cfg)["finding_type"].tolist() == ["missing"]
+
+
 def test_wrong_sign_type_or_side_does_not_match(cfg: Config) -> None:
     q = full_qc(60, 200)
     wrong_type = {"chainage_m": 130.0, "sign_type": "curve_right"}
