@@ -32,7 +32,7 @@ Building the training sets:
 | NH-48 Mapillary imagery | the Mapillary API, from the corridor file in `configs/corridors/` | the 25 km NH-48 corridor |
 
 ## Inputs fetched at run time (no download)
-Road geometry from OpenStreetMap (Overpass) and rainfall from the Open-Meteo archive (ERA5): the code fetches and caches them.
+Road geometry from OpenStreetMap (Overpass) and rainfall from ERA5 in the Copernicus Climate Data Store (CC BY 4.0; needs a free account that has accepted the licence of `reanalysis-era5-single-levels-timeseries`, token in `.env` as `CDSAPI_KEY`): the code fetches and caches them.
 
 ## Costs and statistics
 Tamil Nadu Highways Schedule of Rates 2024-25 (https://www.tnhighways.net/pdf/SOR_2024_25.pdf), Mumbai MCGM Road Works 2023

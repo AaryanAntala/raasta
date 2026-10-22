@@ -34,6 +34,7 @@ api = [
     "httpx>=0.27",
     "ortools>=9.10",
     "python-multipart>=0.0.9",
+    "cdsapi>=0.7.7",
 ]
 # Batch/GPU side only: training, export and evaluation (RF-DETR, DINOv2, EgoBlur), all Apache 2.0.
 ml = [

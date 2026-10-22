@@ -1,104 +1,114 @@
 {
   "model": "Supplementary detectors",
-  "note": "Public-benchmark numbers on each dataset's own test split (Attain, Tehran dashcam; AHRV, Austrian motorway roadworks). Ravelling scored too low to use and stays not assessed.",
+  "note": "RF-DETR Small (Apache-2.0), one class each. Faded markings: RDD2022 D44 (CC BY 4.0), 640 px. Crash barriers: Mapillary barrier detections on Indian highways (CC BY-SA 4.0) and DORIE guardrails (CC BY 4.0), 640 px. Delineator posts: AHRV and DORIE (CC BY 4.0), 1024 px, used on Mapillary imagery only. Precision and recall at score 0.25; AP50 is COCO-style average precision at 50% box overlap (pycocotools).",
   "runs": {
-    "surface_attain": {
+    "markings_rfdetr_s_v1": {
       "test": {
         "overall": {
-          "precision": 0.48951171182084174,
-          "recall": 0.2609334349263617,
-          "ap50": 0.29418048927895757,
-          "ap50_95": 0.10359577100089143
+          "ap50": 0.8214578826275352,
+          "ap50_95": 0.4933078788265842
         },
         "per_class": {
-          "ravelling": {
-            "precision": 0.3999335371376525,
-            "recall": 0.0159973414855061,
-            "ap50": 0.07282566781376164,
-            "ap50_95": 0.022921120009339723
-          },
-          "patch": {
-            "precision": 0.5790898865040309,
-            "recall": 0.5058695283672172,
-            "ap50": 0.5155353107441535,
-            "ap50_95": 0.18427042199244315
+          "marking_faded": {
+            "precision": 0.6818181818181818,
+            "recall": 0.8367768595041323,
+            "ap50": 0.8214578826275352,
+            "ap50_95": 0.4933078788265842,
+            "n_gt": 484
           }
-        }
+        },
+        "n_images": 427,
+        "n_boxes": 484
       },
       "val": {
         "overall": {
-          "precision": 0.44466934823569104,
-          "recall": 0.31567437056364733,
-          "ap50": 0.3303174588460088,
-          "ap50_95": 0.14929400244072352
+          "ap50": 0.848813766573538,
+          "ap50_95": 0.5324732899627359
         },
         "per_class": {
-          "ravelling": {
-            "precision": 0.4078992104650359,
-            "recall": 0.03773584905660377,
-            "ap50": 0.048018520343853816,
-            "ap50_95": 0.018189608667456936
-          },
-          "patch": {
-            "precision": 0.48143948600634623,
-            "recall": 0.5936128920706909,
-            "ap50": 0.6126163973481639,
-            "ap50_95": 0.2803983962139901
+          "marking_faded": {
+            "precision": 0.7078825347758887,
+            "recall": 0.8560747663551402,
+            "ap50": 0.848813766573538,
+            "ap50_95": 0.5324732899627359,
+            "n_gt": 535
           }
-        }
+        },
+        "n_images": 458,
+        "n_boxes": 535
       }
     },
-    "delineator_ahrv": {
+    "barrier_rfdetr_s_v1": {
       "test": {
         "overall": {
-          "precision": 0.8782657014386109,
-          "recall": 0.7776276116095873,
-          "ap50": 0.8511305450265774,
-          "ap50_95": 0.5199789114040282
+          "ap50": 0.5627269724157788,
+          "ap50_95": 0.39125169530082915
         },
-        "per_class": {
-          "delineator": {
-            "precision": 0.8782657014386109,
-            "recall": 0.7776276116095873,
-            "ap50": 0.8511305450265774,
-            "ap50_95": 0.5199789114040282
-          }
-        }
-      },
-      "val": {
-        "overall": {
-          "precision": 0.869812613868039,
-          "recall": 0.7647058823529411,
-          "ap50": 0.7819469793421532,
-          "ap50_95": 0.4649324228962315
-        },
-        "per_class": {
-          "delineator": {
-            "precision": 0.869812613868039,
-            "recall": 0.7647058823529411,
-            "ap50": 0.7819469793421532,
-            "ap50_95": 0.4649324228962315
-          }
-        }
-      }
-    },
-    "barrier_v2_vistas_mapillary": {
-      "val": {
         "per_class": {
           "crash_barrier": {
-            "precision": 0.7429201627552265,
-            "recall": 0.41944847605224966,
-            "ap50": 0.46573284495429923
-          },
-          "drain": {
-            "precision": 0.5052659824530387,
-            "recall": 0.4838709677419355,
-            "ap50": 0.46903862695985116
+            "precision": 0.6444174757281553,
+            "recall": 0.5542797494780793,
+            "ap50": 0.5627269724157788,
+            "ap50_95": 0.39125169530082915,
+            "n_gt": 958
           }
-        }
+        },
+        "n_images": 571,
+        "n_boxes": 958
       },
-      "test": null,
-      "note": "Vistas guard rails and catch basins plus the Mapillary-distilled labels; validation = Vistas validation half plus held-out Mapillary areas. Drain is not used."
+      "val": {
+        "overall": {
+          "ap50": 0.5404190543889865,
+          "ap50_95": 0.36947888001128026
+        },
+        "per_class": {
+          "crash_barrier": {
+            "precision": 0.6698884758364312,
+            "recall": 0.5208092485549133,
+            "ap50": 0.5404190543889865,
+            "ap50_95": 0.36947888001128026,
+            "n_gt": 1730
+          }
+        },
+        "n_images": 1088,
+        "n_boxes": 1730
+      }
+    },
+    "delineator_rfdetr_s_v1": {
+      "test": {
+        "overall": {
+          "ap50": 0.705345582867477,
+          "ap50_95": 0.3633735636336559
+        },
+        "per_class": {
+          "delineator": {
+            "precision": 0.7433808553971487,
+            "recall": 0.6709558823529411,
+            "ap50": 0.705345582867477,
+            "ap50_95": 0.3633735636336559,
+            "n_gt": 544
+          }
+        },
+        "n_images": 285,
+        "n_boxes": 544
+      },
+      "val": {
+        "overall": {
+          "ap50": 0.6579651814922499,
+          "ap50_95": 0.3202128978837442
+        },
+        "per_class": {
+          "delineator": {
+            "precision": 0.7057356608478803,
+            "recall": 0.6373873873873874,
+            "ap50": 0.6579651814922499,
+            "ap50_95": 0.3202128978837442,
+            "n_gt": 444
+          }
+        },
+        "n_images": 207,
+        "n_boxes": 444
+      }
     }
   }
 }

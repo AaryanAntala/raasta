@@ -46,7 +46,7 @@ yax_prior:   # million axles (all motorised vehicles) per lane per year, HDM-4 Y
   trunk:     {lo: {value: 1.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 6.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
   secondary: {lo: {value: 0.5, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 3.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
   tertiary:  {lo: {value: 0.1, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}, hi: {value: 1.0, source: "PLACEHOLDER (Appendix B item 6)", status: provisional}}
-mmp_fallback_mm_per_month: {value: 100, source: "PLACEHOLDER used only when the rainfall climatology (sources/climate.py, ERA5 via Open-Meteo, 1995-2024) cannot be fetched", status: provisional}
+mmp_fallback_mm_per_month: {value: 100, source: "PLACEHOLDER used only when the rainfall climatology (sources/climate.py, ERA5 from the Copernicus Climate Data Store, 1995-2024) cannot be fetched", status: provisional}
 # Drainage factor DF (1 excellent .. 5 very poor) per drainage label (PLAN §8.5 S09).
 drainage_df:
   drain_clear:       {value: 1.5, source: "PLAN §8.5 provisional mapping", status: provisional}

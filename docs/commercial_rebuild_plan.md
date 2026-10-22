@@ -32,7 +32,7 @@ engineer accepts or rejects every item; the model never decides alone.
 | 4 | Place on the road | Puts each find at its km point (chainage); merges repeat sightings | Camera geometry, GeoPandas, Shapely, PyProj |
 | 5 | Grade every 100 m | Condition band from cracks and potholes | IRC:82-2015, as a rule file |
 | 6 | Check safety rules | Lists signs, barriers, markings the codes require but the photos do not show | IRC:67 / IRC:119 rules in YAML + rule engine |
-| 7 | Forecast wear | 3, 6, 12-month condition with a range | HDM-4 formulas, Monte Carlo (NumPy, SciPy), ERA5 rainfall via Open-Meteo |
+| 7 | Forecast wear | 3, 6, 12-month condition with a range | HDM-4 formulas, Monte Carlo (NumPy, SciPy), ERA5 rainfall from the Copernicus Climate Data Store |
 | 8 | Cost and plan | Prices repairs; picks the best set for a budget | State Schedules of Rates; Google OR-Tools CP-SAT |
 | 9 | Review and sign-off | Engineer decisions in a tamper-evident log | FastAPI, hash-chained log |
 | 10 | Web app | Map, strip chart, review queue, budget planner, video upload | React 19, Vite, TypeScript, MapLibre |

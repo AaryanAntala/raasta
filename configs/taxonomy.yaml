@@ -118,38 +118,6 @@ datasets:
       traffic_cone: {model: drop}
       traffic_sign: {model: drop}
       vehicle: {model: drop}
-  rod_obstacle:
-    source: "Real-Time Obstacle Detection (ROD) dataset, Amirkabir University, Hugging Face ty-li/Obstacle-Detection-Dataset-YOLO"
-    licence: MIT
-    licence_tier: poc   # MIT for the merged set, but part of it comes from Roboflow collections with their own terms
-    note: "Sidewalk-level views from Canadian and Iranian cities plus Roboflow collections; 'Guard rail' may include pedestrian railings. Only that class is used."
-    class_map:
-      "Guard rail": {model: B, cls: crash_barrier}
-      Bike: {model: drop}
-      Building: {model: drop}
-      Car: {model: drop}
-      Person: {model: drop}
-      Stairs: {model: drop}
-      "Traffic sign": {model: drop}
-      "Electrical Pole": {model: drop}
-      Road: {model: drop}
-      Motorcycle: {model: drop}
-      Dustbin: {model: drop}
-      Dog: {model: drop}
-      Manhole: {model: drop}
-      Tree: {model: drop}
-      "Pedestrian crosswalk": {model: drop}
-      Truck: {model: drop}
-      Bus: {model: drop}
-      Bench: {model: drop}
-      "Traffic Cone": {model: drop}
-      "Fire hydrant": {model: drop}
-      "Teraffic Barrel": {model: drop}
-      "Traffic Barrel": {model: drop}
-      "Plant Pot": {model: drop}
-      "Electrical Box": {model: drop}
-      Chair: {model: drop}
-      "Bicycle Rack": {model: drop}
   dorie:
     source: "DORIE: Dataset of Road Infrastructure Elements, Zenodo record 17277466 (MDPI Sensors 25(21):6653, 2025)"
     licence: CC-BY-4.0

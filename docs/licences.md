@@ -39,7 +39,7 @@ the retired YOLOv8 exports are read only by `training/incumbent.py` to score the
 | COCO 2017 (annotations CC BY 4.0) | evaluation only | vehicle-mask contest; never trained on by us |
 | ThirdEye Labs Indian Road Driving Dataset | CC BY 4.0 | dashcam corridors (credit shown in the application) |
 | OpenStreetMap | ODbL, © OpenStreetMap contributors | road geometry, junctions, bridges |
-| ERA5 (Copernicus) via Open-Meteo | CC BY 4.0 | rainfall |
+| ERA5 (Copernicus Climate Change Service), Climate Data Store | CC BY 4.0 ("Contains modified Copernicus Climate Change Service information") | rainfall |
 | MoRTH, MoSPI, state Schedules of Rates | public government documents | crash baseline, GDP, unit rates |
 | OpenFreeMap / OpenMapTiles | ODbL / CC BY 4.0 | basemap |
 
@@ -61,6 +61,7 @@ is kept wherever it is used.
 | React, Vite, TypeScript, MapLibre GL JS | MIT / BSD | web application |
 | GeoPandas, Shapely, PyProj, SciPy, pandas, NumPy, Pillow | BSD / HPND | geometry, numerics, images |
 | Google OR-Tools | Apache-2.0 | budget optimisation |
+| cdsapi (ECMWF) | Apache-2.0 | rainfall from the Copernicus Climate Data Store |
 | OpenCV | Apache-2.0 | frames, blur |
 
 ## Standards referenced

@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, type UploadStatus } from "../api";
 import { ErrorNote, Loading, useLoad } from "../components/Status";
 
-const ORDER = ["frames", "road", "ingest", "vehicles", "privacy", "detect A", "detect B", "detect surface",
-  "detect delineator", "detect barrier", "signs", "analysis"];
+const ORDER = ["frames", "road", "ingest", "vehicles", "privacy", "detect A", "detect B", "detect markings",
+  "detect barrier", "detect delineator", "signs", "analysis"];
 
 /** Add a corridor from a dashcam video and its GPS track; the server cuts frames and runs the whole analysis. */
 export default function AddCorridorView({ onAdded }: { onAdded: (corridorId: string) => void }) {
@@ -144,7 +144,7 @@ export default function AddCorridorView({ onAdded }: { onAdded: (corridorId: str
               <p><strong>What you need.</strong> A video from a camera facing forward through the windscreen, and the GPS
                 track of the same drive with a time on every point. The video's own recording time is matched to the
                 track; if the two clocks differ, set the offset under Advanced.</p>
-              <p><strong>Privacy.</strong> Every person and vehicle in the frames is blurred before anything is stored for
+              <p><strong>Privacy.</strong> Every face and number plate in the frames is blurred before anything is stored for
                 viewing. The video and the track are deleted once the frames are cut.</p>
               <p><strong>Time.</strong> On a laptop the analysis takes about 6 minutes per kilometre of road.</p>
             </div>

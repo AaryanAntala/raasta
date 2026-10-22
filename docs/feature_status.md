@@ -4,7 +4,7 @@ Checked 8 October 2026. A person judged random samples of detections and of NH-3
 
 | Feature | What it does | How it was checked | Honest status |
 |---|---|---|---|
-| Video and GPS ingestion | cuts frames, finds the road from GPS, blurs people and vehicles | worked end to end on 4 drives and a test upload | works; slow on a laptop (about 6 min per km) |
+| Video and GPS ingestion | cuts frames, finds the road from GPS, blurs faces and number plates (EgoBlur Gen2) | worked end to end on 4 drives and a test upload | works; slow on a laptop (about 6 min per km) |
 | Crack and pothole detection | Model A v3 | public test split; AI-assisted samples on 3 corridors | alligator and longitudinal good, transverse about 75% right, potholes too rare to judge (6 in 30 km). **Recall unmeasured.** |
 | Sign detection and type | Model B + Classifier C | **human audit:** 8 of 15 right on NH-352, 6 of 16 on NH-48; AI-assisted by night 8/10 | weak: about half the boxes are not real signs (on NH-352 I saw billboards and the camera watermark) |
 | Barrier detection | Barrier v2 | **human audit:** 16/16 on NH-352, 15/15 on NH-48 | good |
