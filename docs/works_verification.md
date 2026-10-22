@@ -65,6 +65,17 @@ box. The rest of `VerifyConfig` is a placeholder until a re-survey with known wo
 A re-drive of a corridor we already processed (NH-352 or NH-48 dashcam), after real works or with a hand-made list
 of what changed, so the verdicts can be audited the way the detectors were.
 
+## In the app
+
+The "Works verification" page (`#/verify`, `POST /verify`) runs this on any two analysed roads, including one added
+from the visitor's own dashcam video under "Analyse a new road". It checks every planned work of the earlier survey,
+one stored budget plan, or an uploaded claims CSV (the format above; a template is downloadable on the page).
+- **Results:** the verdict table, filtered by verdict and by type of work, and a map of the reference road with each
+  work as a dot coloured by its verdict.
+- **Each work** (a click on its row or its dot) opens the photos before and after side by side, with the detector's
+  boxes for that kind of work drawn bold, the quantities claimed, before and after, and Accept / Reject buttons.
+- **Decisions** are kept in the browser and added to the CSV download of all works.
+
 ## Wiring it into the application later
 The pipeline DAG runs one corridor survey at a time, while verification compares two runs. It fits next to
 `reporting/change.py` rather than as a stage:

@@ -108,6 +108,35 @@ through that zone in several photos.
   are about 20 m apart, too far for it.
 - Curved stretches are not judged.
 
+## In the app: any photo or video
+
+The "Tunnel lighting" page (`#/tunnel`) takes the visitor's own input.
+- **Photo** (`POST /tunnel/photo`, about 3 to 10 s on a CPU): lamps found and lit, the row of lamps, and lamps
+  missing from it, drawn on the photo.
+  - A 2:1 photo is treated as 360°.
+  - For other photos, the focal length comes from the EXIF (35 mm equivalent) or from the field of view given (90°
+    by default). A wrong focal length scales the evenly spaced values but keeps them evenly spaced, so it doesn't
+    move a missing lamp.
+- **Video** (`POST /tunnel/video`, then `GET /tunnel/jobs/{id}`): a frame every 3.5 m at the average speed given,
+  then the drive check. Lamps out are reported by time in the video (exact) and distance (as exact as the speed).
+  GPS is usually lost inside tunnels, so no track is asked for. About 2 to 4 s per frame on a CPU; one video at a
+  time; at most 600 frames.
+- **What the page shows and lets you do:**
+  - nothing runs until "Analyse photo" or "Start the analysis" is pressed; three sample photos and a 40 s sample
+    drive (Eidet tunnel, Mapillary CC BY-SA) can be tried with one click;
+  - a full-size viewer with zoom and layers that switch on and off: lit lamps (green), fittings seen but not lit
+    (orange dashed: a lamp box with no bright core, to check by eye), the row of lamps near to far (cyan, numbered)
+    and lamps missing from it (red crosses);
+  - for a video: a progress bar with the time left and a Cancel button; the drive strip (lamps placed, the stretch
+    judged, lamps out); a frame scrubber over every analysed frame with its detections; buttons that jump from a lamp
+    out to its frame; and the recent videos sent from this browser (`GET /tunnel/jobs?ids=...` lists only the ids a
+    browser holds, never other visitors' jobs);
+  - CSV downloads: the boxes of a photo, the lamps out of a video and the per-frame counts.
+- **Model:** `data/weights/lamps/lamps_rfdetr_s.onnx` (the trained RF-DETR exported with the team's exporter,
+  `training/train_rfdetr.export_onnx`). It is run by `python -m raasta.models.tunnel_lamps` in a separate process,
+  like the bridge-crack demo. `raasta api pack` copies it into the hosted data.
+- **Check:** on the 355 hand-checked lamps the ONNX model scores the same as the PyTorch one (F1 0.78).
+
 ## Training (GPU machine)
 
 ```

@@ -1,0 +1,6 @@
+work_id,treatment_code,qty,ch_from_m,ch_to_m,side,sign_type,amount_inr,description
+W-001,SIGN_INSTALL,1,1250,,L,speed_limit,"12,500",Speed limit sign at the school
+W-002,BARRIER_INSTALL,60,3400,3460,R,,"1,62,500",W-beam crash barrier on the embankment
+W-003,POTHOLE_PATCH,2.5,5100,5180,,,"8,000",Pothole patching
+W-004,MARKING_REPAINT,200,6000,6200,,,"24,000",Centre line repainting
+W-005,CHEVRON_SET,6,7300,7400,L,chevron,"36,000",Chevrons on the left-hand curve

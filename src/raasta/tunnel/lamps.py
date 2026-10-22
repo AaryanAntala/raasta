@@ -103,3 +103,39 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def unlit_fittings(
+    boxes: list[list[float]], rgb: np.ndarray, cfg: TunnelConfig, lit: list[Lamp]
+) -> list[tuple[float, float, float, float, float]]:
+    """Boxes the detector is fairly sure are fittings but that have no bright core: a lamp that is off, or something
+    that looks like one (a sign, a fan). Shown for a person to judge; not counted as lamps out (``gaps`` does that).
+
+    Kept: score at least ``lamp_min_score``, no lit lamp's centre inside, above the lower third of the frame, and
+    smaller than 2 % of it (large boxes are walls, portals, poles)."""
+    y = luminance(rgb)
+    h, w = y.shape
+    out: list[tuple[float, float, float, float, float]] = []
+    for b in sorted(boxes, key=lambda b: -b[4]):
+        x1, y1, x2, y2, s = (float(v) for v in b[:5])
+        if (
+            s < cfg.lamp_min_score
+            or (x2 - x1) * (y2 - y1) > 0.02 * w * h
+            or (y1 + y2) / 2 > 0.67 * h
+        ):
+            continue
+        if any(x1 - 4 <= k.u <= x2 + 4 and y1 - 4 <= k.v <= y2 + 4 for k in lit):
+            continue
+        patch = y[
+            max(0, int(y1)) : min(h, int(np.ceil(y2)) + 1),
+            max(0, int(x1)) : min(w, int(np.ceil(x2)) + 1),
+        ]
+        if patch.size == 0 or int((patch >= cfg.spot_min_luminance).sum()) >= cfg.lamp_core_min_px:
+            continue
+        if all(
+            abs((x1 + x2) / 2 - (o[0] + o[2]) / 2) > (x2 - x1)
+            or abs((y1 + y2) / 2 - (o[1] + o[3]) / 2) > (y2 - y1)
+            for o in out
+        ):
+            out.append((x1, y1, x2, y2, s))
+    return out

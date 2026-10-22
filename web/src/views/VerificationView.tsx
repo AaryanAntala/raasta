@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ErrorNote, Loading, useLoad } from "../components/Status";
 import { loadFeature, VERDICT_LABEL, type Verdict, type VerificationData, type Work } from "../features";
+import VerifyTry from "./VerifyTry";
 
 const VERDICT_CLASS: Record<Verdict, string> = {
   done: "ok",
@@ -17,7 +18,7 @@ const label = (code: string) => code.replace(/_/g, " ").toLowerCase().replace(/^
 /** Was the work on a plan or a contractor's bill actually done? Results of the verifier on real NH-48 surveys. */
 export default function VerificationView() {
   const [data, error] = useLoad(() => loadFeature<VerificationData>("verification"), []);
-  if (error) return <ErrorNote error={error} />;
+  if (error) return <div className="page"><VerifyTry /><ErrorNote error={error} /></div>;
   if (!data) return <Loading what="the verification results" />;
   const sim = data.simulated.draws;
   const right = sim.reduce((n, d) => n + d.right, 0);
@@ -36,6 +37,9 @@ export default function VerificationView() {
         </div>
       </header>
 
+      <VerifyTry />
+
+      <h2 style={{ margin: "8px 0" }}>How well it works: our tests</h2>
       <section className="home-grid" style={{ marginBottom: 16 }} aria-label="Results in short">
         <div className="panel">
           <span className="eyebrow">Simulated works on a real survey</span>
@@ -138,7 +142,7 @@ function RealTable({ data }: { data: VerificationData }) {
           <h2 id="real-heading">The real re-survey</h2>
           <p className="muted small">{data.real_pair.before} → {data.real_pair.after}. Every planned work of the August survey.</p>
         </div>
-        <label className="field inline">
+        <label className="field inline row-field">
           <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> show the {works.length - judged.length} it can't tell
         </label>
       </div>

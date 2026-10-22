@@ -1,5 +1,6 @@
 import { ErrorNote, Loading, useLoad } from "../components/Status";
 import { loadFeature, type BridgeDataset, type BridgeEvent, type MonitoringData } from "../features";
+import MonitorTry from "./MonitorTry";
 
 const fmtTime = (t: string) =>
   new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
@@ -7,7 +8,7 @@ const fmtTime = (t: string) =>
 /** Bridge structural health monitoring from strain and vibration sensors, on two public bridges with known damage. */
 export default function MonitoringView() {
   const [data, error] = useLoad(() => loadFeature<MonitoringData>("monitoring"), []);
-  if (error) return <ErrorNote error={error} />;
+  if (error) return <div className="page"><MonitorTry /><ErrorNote error={error} /></div>;
   if (!data) return <Loading what="the monitoring results" />;
   const v = data.vanersborg;
   const r = data.route345;
@@ -26,6 +27,9 @@ export default function MonitoringView() {
         </div>
       </header>
 
+      <MonitorTry />
+
+      <h2 style={{ margin: "8px 0" }}>How well it works: our tests</h2>
       <section className="home-grid" style={{ marginBottom: 16 }} aria-label="Results in short">
         <div className="panel">
           <span className="eyebrow">Real crack, Vänersborg Bridge (Sweden)</span>
@@ -104,7 +108,7 @@ function groups(events: BridgeEvent[]): [string, BridgeEvent[]][] {
 
 const colour = (e: BridgeEvent) => (e.baseline ? "var(--mut)" : e.state.startsWith("healthy") || e.state.startsWith("baseline") ? "var(--accent)" : "var(--poor)");
 
-function ScoreChart({ events, threshold, label, categorical = false }: { events: BridgeEvent[]; threshold: number; label: string; categorical?: boolean }) {
+export function ScoreChart({ events, threshold, label, categorical = false }: { events: BridgeEvent[]; threshold: number; label: string; categorical?: boolean }) {
   const W = 760, H = 220, L = 40, R = 12, T = 12, B = 34;
   const max = Math.max(threshold * 1.4, ...events.map((e) => e.score));
   const x = (i: number) => L + (i / Math.max(1, events.length - 1)) * (W - L - R);
@@ -142,7 +146,7 @@ function ScoreChart({ events, threshold, label, categorical = false }: { events:
   );
 }
 
-function Legend() {
+export function Legend() {
   const item = (c: string, t: string, filled = false) => (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginRight: 14 }}>
       <svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill={filled ? c : "none"} stroke={c} strokeWidth="1.6" /></svg>{t}

@@ -168,6 +168,28 @@ Tests: `tests/shm/`:
 - the dataset readers;
 - the two real datasets, marked slow and skipped when the data is not downloaded.
 
+## In the app: any bridge's sensor table
+
+The "Bridge monitoring (sensors)" page (`#/monitor`, `POST /monitor/analyse`) takes a CSV with one row per event
+(`raasta.shm.upload`).
+- **Columns:**
+  - `time` (optional);
+  - `healthy` (optional: 1 for events from the healthy bridge; otherwise the first rows are used);
+  - `temperature` (optional, a covariate);
+  - one column per sensor reading, with any names.
+- **Plain readings** are taken as shares of the event's load, so the load cancels. The healthy-pattern removal is
+  then switched off: shares already remove the common load. On simulated tables a gauge losing 15 % of its share
+  was found and named in 10 of 10 tables, 0 of 10 false alarms; a 7 % change was not found.
+- **Columns already in the monitor's feature names** (`strain|SG1|raise|60`, `shape|A05y`, ...) keep the full
+  method. Uploading the Vänersborg feature table gives the same alarm as the full run (10 March 17:37, SG10 and SG9).
+- **Healthy period:** the table's `healthy` column, else the first third; or, on the page, the first N rows, a date
+  range (`healthy_from`, `healthy_to`), or a stretch dragged across the chart (`healthy_rows`, first:last counted
+  from 0 in time order).
+- **What the page shows:** the score of each event over time (click an event, or an alarm's "show this event"),
+  the sensors that moved at that event as a bar chart, a heat map of every sensor at every event (the 24 that moved
+  most; click a cell to open that event), and CSV downloads of the event scores and the per-sensor scores.
+- **Samples** to try are in `web/public/features/samples/`; nothing runs until "Analyse" is pressed.
+
 ## Wiring it in later
 - **Input:** any logger's export becomes `Record`s (channels with kind, unit, location, position and axis). Each
   new bridge needs one reader and one channel list.

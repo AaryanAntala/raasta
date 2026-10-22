@@ -15,6 +15,45 @@
         "title": "Body_analyse_bridge_analyse_post",
         "type": "object"
       },
+      "Body_monitor_monitor_analyse_post": {
+        "properties": {
+          "healthy_events": {
+            "default": 0,
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Healthy Events",
+            "type": "integer"
+          },
+          "healthy_from": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Healthy From",
+            "type": "string"
+          },
+          "healthy_rows": {
+            "default": "",
+            "pattern": "^(\\d+:\\d+)?$",
+            "title": "Healthy Rows",
+            "type": "string"
+          },
+          "healthy_to": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Healthy To",
+            "type": "string"
+          },
+          "table": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Table",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table"
+        ],
+        "title": "Body_monitor_monitor_analyse_post",
+        "type": "object"
+      },
       "Body_post_upload_uploads_post": {
         "properties": {
           "bonnet_frac": {
@@ -67,6 +106,122 @@
           "name"
         ],
         "title": "Body_post_upload_uploads_post",
+        "type": "object"
+      },
+      "Body_tunnel_photo_tunnel_photo_post": {
+        "properties": {
+          "hfov_deg": {
+            "default": 90.0,
+            "maximum": 170.0,
+            "minimum": 30.0,
+            "title": "Hfov Deg",
+            "type": "number"
+          },
+          "photo": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Photo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "photo"
+        ],
+        "title": "Body_tunnel_photo_tunnel_photo_post",
+        "type": "object"
+      },
+      "Body_tunnel_video_tunnel_video_post": {
+        "properties": {
+          "hfov_deg": {
+            "default": 90.0,
+            "maximum": 170.0,
+            "minimum": 30.0,
+            "title": "Hfov Deg",
+            "type": "number"
+          },
+          "speed_kmh": {
+            "default": 60.0,
+            "maximum": 150.0,
+            "minimum": 5.0,
+            "title": "Speed Kmh",
+            "type": "number"
+          },
+          "video": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Video",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video"
+        ],
+        "title": "Body_tunnel_video_tunnel_video_post",
+        "type": "object"
+      },
+      "Body_verify_verify_post": {
+        "properties": {
+          "after": {
+            "maxLength": 80,
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "maxLength": 80,
+            "title": "Before",
+            "type": "string"
+          },
+          "chainage_offset_m": {
+            "default": 0.0,
+            "maximum": 10000000.0,
+            "minimum": -10000000.0,
+            "title": "Chainage Offset M",
+            "type": "number"
+          },
+          "claims": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claims"
+          },
+          "claims_on_after": {
+            "default": false,
+            "title": "Claims On After",
+            "type": "boolean"
+          },
+          "compare_across_cameras": {
+            "default": false,
+            "title": "Compare Across Cameras",
+            "type": "boolean"
+          },
+          "plan_id": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "scenario": {
+            "default": "standard",
+            "pattern": "^(standard|pre_monsoon)$",
+            "title": "Scenario",
+            "type": "string"
+          },
+          "works": {
+            "default": "all",
+            "pattern": "^(plan|all|claims)$",
+            "title": "Works",
+            "type": "string"
+          }
+        },
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "Body_verify_verify_post",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1799,6 +1954,46 @@
         "summary": "Health"
       }
     },
+    "/monitor/analyse": {
+      "post": {
+        "operationId": "monitor_monitor_analyse_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_monitor_monitor_analyse_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Monitor Monitor Analyse Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Monitor"
+      }
+    },
     "/reset-demo": {
       "post": {
         "operationId": "reset_demo_reset_demo_post",
@@ -1817,6 +2012,282 @@
           }
         },
         "summary": "Reset Demo"
+      }
+    },
+    "/tunnel/config": {
+      "get": {
+        "operationId": "tunnel_config_tunnel_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Tunnel Config Tunnel Config Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Tunnel Config"
+      }
+    },
+    "/tunnel/jobs": {
+      "get": {
+        "description": "The jobs named in ``ids`` (comma-separated) that still exist: a browser lists only the videos it sent,\nnever other visitors'.",
+        "operationId": "tunnel_jobs_tunnel_jobs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Ids",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Tunnel Jobs Tunnel Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tunnel Jobs"
+      }
+    },
+    "/tunnel/jobs/{job_id}": {
+      "get": {
+        "operationId": "tunnel_job_tunnel_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Tunnel Job Tunnel Jobs  Job Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tunnel Job"
+      }
+    },
+    "/tunnel/jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "tunnel_cancel_tunnel_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Tunnel Cancel Tunnel Jobs  Job Id  Cancel Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tunnel Cancel"
+      }
+    },
+    "/tunnel/jobs/{job_id}/frames/{name}": {
+      "get": {
+        "operationId": "tunnel_frame_tunnel_jobs__job_id__frames__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Tunnel Frame Tunnel Jobs  Job Id  Frames  Name  Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tunnel Frame"
+      }
+    },
+    "/tunnel/photo": {
+      "post": {
+        "operationId": "tunnel_photo_tunnel_photo_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_tunnel_photo_tunnel_photo_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Tunnel Photo Tunnel Photo Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tunnel Photo"
+      }
+    },
+    "/tunnel/video": {
+      "post": {
+        "operationId": "tunnel_video_tunnel_video_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_tunnel_video_tunnel_video_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Tunnel Video Tunnel Video Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tunnel Video"
       }
     },
     "/uploads": {
@@ -1939,6 +2410,46 @@
           }
         },
         "summary": "Get Upload"
+      }
+    },
+    "/verify": {
+      "post": {
+        "operationId": "verify_verify_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verify_verify_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Verify Verify Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify"
       }
     }
   }

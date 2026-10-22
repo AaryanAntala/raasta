@@ -1,10 +1,12 @@
 import { ErrorNote, Loading, useLoad } from "../components/Status";
 import { loadFeature, type TunnelData } from "../features";
+import TunnelTry from "./TunnelTry";
+import DriveStrip from "../components/DriveStrip";
 
 /** Tunnel lighting audit: lamps found in drive photos, and lamps out along a tunnel. */
 export default function TunnelView() {
   const [data, error] = useLoad(() => loadFeature<TunnelData>("tunnel"), []);
-  if (error) return <ErrorNote error={error} />;
+  if (error) return <div className="page"><TunnelTry /><ErrorNote error={error} /></div>;
   if (!data) return <Loading what="the tunnel results" />;
   const ours = data.lamps["Trained detector + lit-lamp checks"];
   const mly = data.lamps["Mapillary's own street-light boxes"];
@@ -23,6 +25,9 @@ export default function TunnelView() {
         </div>
       </header>
 
+      <TunnelTry />
+
+      <h2 style={{ margin: "8px 0" }}>How well it works: our tests</h2>
       <section className="home-grid" style={{ marginBottom: 16 }} aria-label="Results in short">
         <div className="panel">
           <span className="eyebrow">Lamps found, 355 hand-checked lamps</span>
@@ -50,7 +55,9 @@ export default function TunnelView() {
           {d.spacing_m.toFixed(1)} m); the shaded band is the stretch photos measured precisely enough to call a lamp out.
           {sw && " Below: the 15 real lamps switched off in the photos for the test, green where the report found them."}
         </p>
-        <Strip data={data} />
+        <DriveStrip lengthM={d.length_m} lampsAt={d.lamps_at} spans={d.measured_spans} outAt={d.out_at} suspectsAt={d.suspects_at}
+          markers={sw?.lamps.map((t) => ({ at_m: t.at_m, ok: t.found, title: `lamp at ${t.at_m} m switched off in ${t.photos_switched_off_in} photos: ${t.found ? `found (missing in ${t.missing_in} of ${t.measured_by} photos that measured it)` : "not found"}` }))}
+          markersLabel="switched off for the test:" />
       </section>
 
       <div className="two-col" style={{ marginBottom: 16 }}>
@@ -101,44 +108,6 @@ export default function TunnelView() {
           ))}
         </div>
       </section>
-    </div>
-  );
-}
-
-function Strip({ data }: { data: TunnelData }) {
-  const d = data.drive;
-  const sw = d.switch_off;
-  const W = 900, H = sw ? 120 : 76, L = 10, R = 10;
-  const len = Math.max(d.length_m, ...d.lamps_at, 1);
-  const x = (m: number) => L + (Math.max(0, Math.min(m, len)) / len) * (W - L - R);
-  const ticks = Array.from({ length: Math.floor(len / 100) + 1 }, (_, i) => i * 100);
-  return (
-    <div className="table-scroll">
-      <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={`Lamps placed along ${Math.round(len)} m of tunnel`} style={{ minWidth: 640 }}>
-        {d.measured_spans.map(([a, b]) => (
-          <rect key={a} x={x(a)} y={10} width={Math.max(1, x(b) - x(a))} height={34} className="chart-band" />
-        ))}
-        {d.lamps_at.map((m) => (
-          <line key={m} x1={x(m)} x2={x(m)} y1={16} y2={38} stroke="#d7a04a" strokeWidth={2}><title>{`lamp at ${m.toFixed(1)} m`}</title></line>
-        ))}
-        {d.out_at.map((m) => (
-          <text key={m} x={x(m)} y={10} textAnchor="middle" fill="var(--poor)" fontSize={14}>✕<title>{`lamp out at ${m} m`}</title></text>
-        ))}
-        {ticks.map((m) => (
-          <text key={m} x={x(m)} y={58} textAnchor="middle" className="axis num">{m} m</text>
-        ))}
-        {sw && (
-          <>
-            <text x={L} y={80} className="axis">switched off for the test:</text>
-            {sw.lamps.map((t) => (
-              <g key={t.at_m}>
-                <circle cx={x(t.at_m)} cy={100} r={7} fill="none" stroke={t.found ? "var(--good-ink)" : "var(--poor)"} strokeWidth={2.4} />
-                <title>{`lamp at ${t.at_m} m switched off in ${t.photos_switched_off_in} photos: ${t.found ? `found (missing in ${t.missing_in} of ${t.measured_by} photos that measured it)` : "not found"}`}</title>
-              </g>
-            ))}
-          </>
-        )}
-      </svg>
     </div>
   );
 }

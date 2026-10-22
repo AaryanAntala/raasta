@@ -434,6 +434,11 @@ def api_pack(
     if bridge.exists():
         (out / "weights").mkdir(parents=True, exist_ok=True)
         shutil.copy2(bridge, out / "weights" / bridge.name)
+    # the tunnel lamp detector (tunnel lighting page)
+    lamps = data / "weights" / "lamps" / "lamps_rfdetr_s.onnx"
+    if lamps.exists():
+        (out / "weights" / "lamps").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(lamps, out / "weights" / "lamps" / lamps.name)
     for cid in corridor:
         run_id = RunManager.latest_run(data, cid, finished=True)
         if run_id is None:

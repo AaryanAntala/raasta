@@ -13,8 +13,9 @@ bridge alarm reports and annotated tunnel photos.
 
 **In the web app:** the results also have their own pages, under "Works verification" (`#/verify`), "Bridge
 monitoring (sensors)" (`#/monitor`) and "Tunnel lighting" (`#/tunnel`). They read static files in
-`web/public/features/`, so they work wherever the app is served, with no API route. After a new demo run, refresh
-those files:
+`web/public/features/`, so they work wherever the app is served, with no API route. Each page also has a "Try it"
+panel that runs the feature on the visitor's own input through the API: two surveys and a claims CSV, a sensor table,
+or a tunnel photo or video (samples are one click away). After a new demo run, refresh the static files:
 
 ```bash
 uv run python demo/export_web.py
