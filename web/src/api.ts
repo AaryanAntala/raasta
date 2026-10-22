@@ -256,6 +256,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return (type.includes("json") ? res.json() : res.text()) as Promise<T>;
 }
 
+export interface BridgeResult {
+  crack_share_pct: number; regions: number; band: string; width: number; height: number; overlay_png_base64: string;
+}
+
 const c = (id: string) => `/corridors/${encodeURIComponent(id)}`;
 const post = (body: unknown): RequestInit => ({
   method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -292,6 +296,12 @@ export const api = {
     "/audit-log?verify=true"),
   resetDemo: () => call<{ reset: boolean }>("/reset-demo", { method: "POST" }),
   evalSummary: () => call<{ note: string; models: Record<string, { note?: string; runs: Record<string, unknown> }>; field?: Record<string, FieldAudit>; field_human?: Record<string, FieldAudit>; findings_human?: Record<string, FindingsAudit>; night?: Record<string, NightPass> }>("/eval/summary"),
+  bridgeConfig: () => call<{ available: boolean; max_mb: number; note: string }>("/bridge/config"),
+  bridgeAnalyse: (photo: File) => {
+    const form = new FormData();
+    form.append("photo", photo);
+    return call<BridgeResult>("/bridge/analyse", { method: "POST", body: form });
+  },
   uploadConfig: () => call<UploadConfig>("/uploads/config"),
   uploads: () => call<UploadStatus[]>("/uploads"),
   upload: (id: string) => call<UploadStatus>(`/uploads/${encodeURIComponent(id)}`),

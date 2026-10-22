@@ -430,6 +430,10 @@ def api_pack(
     for rel in rels:
         (out / "weights" / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(data / "weights" / rel, out / "weights" / rel)
+    bridge = data / "weights" / "bridge_crack.onnx"  # the bridge-crack demo model (surrogate)
+    if bridge.exists():
+        (out / "weights").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(bridge, out / "weights" / bridge.name)
     for cid in corridor:
         run_id = RunManager.latest_run(data, cid, finished=True)
         if run_id is None:

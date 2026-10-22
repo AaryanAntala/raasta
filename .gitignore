@@ -51,3 +51,8 @@ data/night_signs.parquet
 data/uploads/
 data/corridors/nh352test_*.yaml
 data/corridors/rohtak_*.yaml
+
+# Local inputs and archives (large; never commit)
+data/demo_inputs/
+demo_inputs.zip
+weights.zip

@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raasta hand labelling</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#16181d;--mut:#5f6673;--line:#dde1e7;--accent:#1d4ed8;--done:#15803d;--warn:#b45309}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111317;--panel:#1a1d23;--ink:#eef0f3;--mut:#9aa3b2;--line:#2c313a;--accent:#7aa2ff;--done:#4ade80;--warn:#fbbf24}}
+body{margin:0;font:14px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0 10px 0 0}
+button,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;padding:12px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+#stage{background:#000;border-radius:8px;min-height:320px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#empty{padding:40px;color:#ddd;text-align:center;max-width:560px}
+canvas{display:block;max-width:100%;cursor:crosshair;touch-action:none}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+.muted{color:var(--mut);font-size:12.5px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--done);width:0}
+.classes button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:2px 0;text-align:left;padding:5px 8px}
+.classes button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--mut)}
+#boxes{list-style:none;padding:0;margin:6px 0 0;max-height:170px;overflow:auto}
+#boxes li{display:flex;justify-content:space-between;gap:6px;padding:4px 6px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+#boxes li.on{background:var(--line)}
+.pill{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pill.done{color:var(--done);border-color:var(--done)}
+.pill.pred{color:var(--warn);border-color:var(--warn)}
+#msg{min-height:1.4em;color:var(--warn);font-size:13px}
+#guide{font-size:12.5px;color:var(--mut)}
+#guide b{color:var(--ink)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Raasta hand labelling</h1>
+  <button class="primary" id="addImgs">Add images</button>
+  <button id="addDir">Add folder</button>
+  <button id="loadPred">Load predictions</button>
+  <button id="loadProg">Open saved progress</button>
+  <span style="flex:1"></span>
+  <button id="expJson">Save progress (JSON)</button>
+  <button id="expCsv">Export CSV</button>
+  <input type="file" id="fi" accept="image/*" multiple hidden>
+  <input type="file" id="fd" webkitdirectory multiple hidden>
+  <input type="file" id="fj" accept=".json,application/json" hidden>
+  <input type="file" id="fm" accept=".onnx" hidden>
+</header>
+
+<main>
+  <section id="stage">
+    <div id="empty">
+      <p><b>Drop images or a folder anywhere on this page</b>, or use Add images.</p>
+      <p class="muted">Work is kept in this browser as you go. Use Save progress (JSON) to keep a copy or to move to another computer. Open it there and drop it on the page to carry on.</p>
+    </div>
+    <canvas id="cv" hidden></canvas>
+  </section>
+
+  <aside>
+    <div class="row">
+      <button id="prev">&larr; Prev</button>
+      <button id="next">Next &rarr;</button>
+      <button id="nextUn">Next unreviewed <kbd>U</kbd></button>
+    </div>
+    <div id="imgInfo" class="muted">No image loaded</div>
+    <div id="status" class="row"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div id="stats" class="muted"></div>
+
+    <div class="row">
+      <button class="primary" id="done">Done, next <kbd>Space</kbd></button>
+      <button id="none">Nothing here <kbd>E</kbd></button>
+    </div>
+    <div class="row">
+      <button id="accept">Accept predicted <kbd>A</kbd></button>
+      <button id="split">Holdout: off <kbd>H</kbd></button>
+    </div>
+    <div id="msg"></div>
+
+    <label class="muted">Notes for this frame
+      <input id="notes" style="width:100%;box-sizing:border-box" disabled>
+    </label>
+
+    <div>
+      <b>Assist</b>
+      <div class="muted">Load a YOLO model (.onnx) and it proposes boxes as dashed ones. You accept or correct them.</div>
+    </div>
+    <div class="row"><button id="loadModel">Load model (.onnx)</button></div>
+    <div id="modelInfo" class="muted">No model loaded: labelling by hand</div>
+    <div class="row">
+      <select id="mapSel"><option value="A">Model A: pavement (7 classes)</option><option value="B">Model B: signs and lines (4)</option></select>
+      <input id="imgsz" type="number" value="640" min="320" max="1536" step="32" style="width:76px" title="Input size the model was trained at">
+    </div>
+    <label class="muted">Confidence threshold <input id="thr" type="range" min="0.05" max="0.9" step="0.05" value="0.25"> <span id="thrV">0.25</span></label>
+    <div class="row">
+      <button id="suggest">Suggest for this frame <kbd>S</kbd></button>
+      <button id="suggestAll">Suggest for all unreviewed</button>
+    </div>
+
+    <div>
+      <b>Class</b>
+      <div class="muted">Press the number to pick a class. With a box selected, the key changes that box.</div>
+    </div>
+    <div class="classes" id="classes"></div>
+
+    <div>
+      <b>Boxes on this frame</b>
+      <ul id="boxes"></ul>
+    </div>
+
+    <div id="guide">
+      <p><b>How to label.</b> Draw a tight box around each distress or asset you can see. Click a box to select it, drag to move it, drag a corner to resize it, Delete to remove it. Dashed boxes are predictions: press A to accept them all, or delete the ones that are wrong.</p>
+      <p>If the frame is clear, press <b>E</b>. A frame marked clear counts as checked, and that is what lets us measure recall. Use <b>Done</b> only when every visible distress is boxed.</p>
+      <p><b>Arrows</b> move between frames, <b>Ctrl+Z</b> undoes, <b>H</b> marks the frame as part of the held-out stretch. Only mark a frame holdout if it is from the held-out stretch.</p>
+      <p><b>Classes.</b> <b>pothole</b>: bowl-shaped hole. <b>alligator_crack</b>: interconnected cracks like a net. <b>longitudinal_crack</b>: along the road. <b>transverse_crack</b>: across the road (not joints). <b>ravelling</b>, <b>patch</b>, <b>edge_break</b>: pilot classes. <b>traffic_sign</b>: box the whole sign. <b>marking_faded</b>: worn road marking. <b>crash_barrier</b>: barrier along the edge. <b>delineator</b>: roadside post with reflector.</p>
+      <p><b>Assist.</b> Load a YOLO .onnx model (drop it on the page or use Load model). Suggestions appear dashed; the model runs on this computer, and nothing is sent anywhere. Accept what is right, delete what is wrong, and remember that a model's boxes are not ground truth. Assisted frames are recorded as predicted, so the export shows which boxes a person accepted.</p>
+      <p>If you are unsure whether something is distress, leave it unboxed and write a note.</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+// Raasta hand labelling: one page, no server. Open it in a browser, drop images in, label, save progress.
+// Output: "Save progress (JSON)" (everything, for resuming) and "Export CSV" (one row per box; a frame with no boxes
+// still gets a row, so clear frames are recorded). Predictions can be loaded as a JSON file of the form
+//   { "image-name.jpg": [ { "cls": "pothole", "x1": 10, "y1": 20, "x2": 80, "y2": 90, "conf": 0.7 } ] }
+// and show as dashed boxes to accept or correct.
+
+const CLASSES = [
+  ['pothole', 'A', 'bowl-shaped hole in the surface'],
+  ['alligator_crack', 'A', 'interconnected cracks like a net'],
+  ['longitudinal_crack', 'A', 'crack running along the road'],
+  ['transverse_crack', 'A', 'crack running across the road (not joints)'],
+  ['ravelling', 'A', 'loose, worn surface (pilot)'],
+  ['patch', 'A', 'repaired area of different material (pilot)'],
+  ['edge_break', 'A', 'broken or crumbled road edge (pilot)'],
+  ['traffic_sign', 'B', 'any road sign: box the whole sign'],
+  ['marking_faded', 'B', 'road marking that has worn away'],
+  ['crash_barrier', 'B', 'barrier along the edge'],
+  ['delineator', 'B', 'roadside post with reflector'],
+];
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
+const LS = 'raasta-labels-v1';
+
+const $ = id => document.getElementById(id);
+const cv = $('cv');
+const ctx = cv.getContext('2d');
+
+let imgs = [];          // { name, w, h, el, split, reviewed, notes, boxes, saved }
+let cur = -1;
+let curCls = 0;
+let sel = -1;
+let undo = [];          // { i, snap }
+let store = {};         // records loaded from a progress file, keyed by name|w x h
+let preds = {};         // predictions keyed by image name
+let g = null;           // current pointer gesture
+let msgTimer = 0;
+
+const keyOf = im => im.name + '|' + im.w + 'x' + im.h;
+const isImg = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|bmp)$/i.test(f.name);
+const nameOf = f => f._path || f.webkitRelativePath || f.name;
+
+function flash(t) {
+  $('msg').textContent = t;
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => { $('msg').textContent = ''; }, 4000);
+}
+
+function readSaved(im) {
+  const k = keyOf(im);
+  if (store[k]) return store[k];
+  try {
+    const s = localStorage.getItem(LS + ':' + k);
+    return s ? JSON.parse(s) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeRec(rec) {
+  store[rec.name + '|' + rec.w + 'x' + rec.h] = rec;
+  try {
+    localStorage.setItem(LS + ':' + rec.name + '|' + rec.w + 'x' + rec.h, JSON.stringify(rec));
+  } catch (e) {
+    flash('Browser storage is full or off: use Save progress (JSON) to keep your work');
+  }
+}
+
+function persist(im) {
+  im.saved = true;
+  writeRec({ name: im.name, w: im.w, h: im.h, split: im.split, reviewed: im.reviewed, notes: im.notes, boxes: im.boxes });
+  updateSide();
+}
+
+function applyRec(im, rec) {
+  im.split = rec.split || 'train';
+  im.reviewed = !!rec.reviewed;
+  im.notes = rec.notes || '';
+  im.boxes = rec.boxes || [];
+  im.saved = true;
+}
+
+function predBoxes(name) {
+  return (preds[name] || []).map(p => ({
+    cls: typeof p.cls === 'number' ? CLASSES[p.cls][0] : p.cls,
+    x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, src: 'p',
+  }));
+}
+
+function loadImg(f) {
+  return new Promise(resolve => {
+    const el = new Image();
+    el.onload = () => {
+      const im = { name: nameOf(f), w: el.naturalWidth, h: el.naturalHeight, el, split: 'train', reviewed: false, notes: '', boxes: [], saved: false };
+      const rec = readSaved(im);
+      if (rec) applyRec(im, rec);
+      else if (preds[im.name]) im.boxes = predBoxes(im.name);
+      resolve(im);
+    };
+    el.onerror = () => resolve(null);
+    el.src = URL.createObjectURL(f);
+  });
+}
+
+async function addFiles(files) {
+  const arr = [...files].filter(isImg);
+  const names = new Set(imgs.map(i => i.name));
+  const fresh = arr.filter(f => !names.has(nameOf(f)));
+  const loaded = (await Promise.all(fresh.map(loadImg))).filter(Boolean);
+  const current = imgs[cur] && imgs[cur].name;
+  imgs.push(...loaded);
+  imgs.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  cur = current ? imgs.findIndex(i => i.name === current) : (imgs.length ? 0 : -1);
+  if (cur < 0 && imgs.length) cur = 0;
+  flash(`Added ${loaded.length} image(s)` + (arr.length > fresh.length ? `, ${arr.length - fresh.length} already loaded` : ''));
+  render();
+}
+
+function applyPreds() {
+  let n = 0;
+  for (const im of imgs) {
+    if (!im.saved && preds[im.name]) { im.boxes = predBoxes(im.name); n++; }
+  }
+  flash(`Predictions applied to ${n} loaded frame(s) without saved work`);
+  render();
+}
+
+function importProgress(d) {
+  let n = 0;
+  for (const r of Object.values(d.images || {})) {
+    const rec = {
+      name: r.name, w: r.w, h: r.h, split: r.split || 'train', reviewed: !!r.reviewed, notes: r.notes || '',
+      boxes: (r.boxes || []).map(b => ({ cls: b.cls, x1: b.x1, y1: b.y1, x2: b.x2, y2: b.y2, src: b.src || 'm' })),
+    };
+    writeRec(rec);
+    n++;
+    for (const im of imgs) if (im.name === rec.name && im.w === rec.w && im.h === rec.h) applyRec(im, rec);
+  }
+  flash(`Loaded progress for ${n} frame(s)`);
+  render();
+}
+
+function handleJson(f) {
+  return f.text().then(t => {
+    const d = JSON.parse(t);
+    if (d.images) importProgress(d);
+    else { preds = d; applyPreds(); }
+  }).catch(() => flash(`${f.name} is not a valid JSON file`));
+}
+
+// ---- drawing --------------------------------------------------------------------------------------------
+
+function colour(cls) {
+  const i = CLASSES.findIndex(c => c[0] === cls);
+  return `hsl(${(Math.max(i, 0) * 47) % 360} 85% 55%)`;
+}
+
+function render() {
+  const im = imgs[cur];
+  $('empty').hidden = !!im;
+  cv.hidden = !im;
+  if (im) {
+    const maxW = Math.max(200, $('stage').clientWidth - 16);
+    const maxH = Math.max(300, window.innerHeight * 0.75);
+    const s = Math.min(maxW / im.w, maxH / im.h);
+    const w = Math.round(im.w * s), h = Math.round(im.h * s);
+    cv.width = w;
+    cv.height = h;
+    const sc = w / im.w;
+    ctx.drawImage(im.el, 0, 0, w, h);
+    im.boxes.forEach((b, i) => {
+      const col = colour(b.cls);
+      const x = b.x1 * sc, y = b.y1 * sc, bw = (b.x2 - b.x1) * sc, bh = (b.y2 - b.y1) * sc;
+      ctx.lineWidth = i === sel ? 3 : 2;
+      ctx.strokeStyle = col;
+      ctx.setLineDash(b.src === 'p' ? [6, 4] : []);
+      ctx.strokeRect(x, y, bw, bh);
+      ctx.setLineDash([]);
+      const label = b.cls + (b.src === 'p' ? ' (predicted)' : '');
+      ctx.font = '12px system-ui';
+      const tw = ctx.measureText(label).width + 8;
+      ctx.fillStyle = col;
+      ctx.fillRect(x, Math.max(0, y - 16), tw, 16);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, x + 4, Math.max(12, y - 4));
+      if (i === sel) {
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = col;
+        for (const c of corners(b)) {
+          ctx.fillRect(c.x * sc - 4, c.y * sc - 4, 8, 8);
+          ctx.strokeRect(c.x * sc - 4, c.y * sc - 4, 8, 8);
+        }
+      }
+    });
+    if (g && g.type === 'draw') {
+      const x = Math.min(g.x0, g.x1) * sc, y = Math.min(g.y0, g.y1) * sc;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = colour(CLASSES[curCls][0]);
+      ctx.strokeRect(x, y, Math.abs(g.x1 - g.x0) * sc, Math.abs(g.y1 - g.y0) * sc);
+      ctx.setLineDash([]);
+    }
+  }
+  updateSide();
+}
+
+function corners(b) {
+  return [
+    { k: 'tl', x: b.x1, y: b.y1 }, { k: 'tr', x: b.x2, y: b.y1 },
+    { k: 'bl', x: b.x1, y: b.y2 }, { k: 'br', x: b.x2, y: b.y2 },
+  ];
+}
+
+function pos(e) {
+  const r = cv.getBoundingClientRect();
+  const im = imgs[cur];
+  return { x: (e.clientX - r.left) * im.w / r.width, y: (e.clientY - r.top) * im.h / r.height };
+}
+
+function tolerance(e) {
+  const r = cv.getBoundingClientRect();
+  return 8 * imgs[cur].w / r.width;
+}
+
+function findBox(im, p, t) {
+  for (let i = im.boxes.length - 1; i >= 0; i--) {
+    const b = im.boxes[i];
+    if (p.x >= b.x1 - t && p.x <= b.x2 + t && p.y >= b.y1 - t && p.y <= b.y2 + t) return i;
+  }
+  return -1;
+}
+
+function normalise(b) {
+  const x1 = Math.min(b.x1, b.x2), x2 = Math.max(b.x1, b.x2);
+  const y1 = Math.min(b.y1, b.y2), y2 = Math.max(b.y1, b.y2);
+  Object.assign(b, { x1, x2, y1, y2 });
+}
+
+function pushUndo(i, snap) {
+  undo.push({ i, snap });
+  if (undo.length > 200) undo.shift();
+}
+
+cv.addEventListener('pointerdown', e => {
+  const im = imgs[cur];
+  if (!im) return;
+  const p = pos(e), t = tolerance(e);
+  cv.setPointerCapture(e.pointerId);
+  const snap = JSON.stringify(im.boxes);
+  if (sel >= 0 && im.boxes[sel]) {
+    const hit = corners(im.boxes[sel]).find(c => Math.abs(p.x - c.x) < t * 1.5 && Math.abs(p.y - c.y) < t * 1.5);
+    if (hit) { g = { type: 'resize', corner: hit.k, idx: sel, snap }; render(); return; }
+  }
+  const idx = findBox(im, p, t);
+  if (idx >= 0) {
+    sel = idx;
+    g = { type: 'move', idx, sx: p.x, sy: p.y, orig: { ...im.boxes[idx] }, snap };
+  } else {
+    sel = -1;
+    g = { type: 'draw', x0: p.x, y0: p.y, x1: p.x, y1: p.y, snap };
+  }
+  render();
+});
+
+cv.addEventListener('pointermove', e => {
+  if (!g) return;
+  const im = imgs[cur];
+  const p = pos(e);
+  const cx = Math.min(Math.max(p.x, 0), im.w), cy = Math.min(Math.max(p.y, 0), im.h);
+  if (g.type === 'draw') {
+    g.x1 = cx; g.y1 = cy;
+  } else if (g.type === 'move') {
+    const b = im.boxes[g.idx], o = g.orig;
+    const w = o.x2 - o.x1, h = o.y2 - o.y1;
+    const nx = Math.min(Math.max(o.x1 + p.x - g.sx, 0), im.w - w);
+    const ny = Math.min(Math.max(o.y1 + p.y - g.sy, 0), im.h - h);
+    Object.assign(b, { x1: nx, y1: ny, x2: nx + w, y2: ny + h, src: 'm' });
+  } else if (g.type === 'resize') {
+    const b = im.boxes[g.idx];
+    if (g.corner.includes('l')) b.x1 = cx;
+    if (g.corner.includes('r')) b.x2 = cx;
+    if (g.corner.includes('t')) b.y1 = cy;
+    if (g.corner.includes('b')) b.y2 = cy;
+    b.src = 'm';
+  }
+  render();
+});
+
+function endGesture() {
+  if (!g) return;
+  const im = imgs[cur];
+  if (im) {
+    if (g.type === 'draw') {
+      const x1 = Math.min(g.x0, g.x1), x2 = Math.max(g.x0, g.x1);
+      const y1 = Math.min(g.y0, g.y1), y2 = Math.max(g.y0, g.y1);
+      if (x2 - x1 >= 4 && y2 - y1 >= 4) {
+        im.boxes.push({ cls: CLASSES[curCls][0], x1, y1, x2, y2, src: 'm' });
+        sel = im.boxes.length - 1;
+      }
+    } else if (g.idx !== undefined && im.boxes[g.idx]) {
+      normalise(im.boxes[g.idx]);
+    }
+    if (JSON.stringify(im.boxes) !== g.snap) {
+      pushUndo(cur, g.snap);
+      persist(im);
+    }
+  }
+  g = null;
+  render();
+}
+cv.addEventListener('pointerup', endGesture);
+cv.addEventListener('pointercancel', endGesture);
+
+// ---- actions --------------------------------------------------------------------------------------------
+
+function setClass(i) {
+  curCls = i;
+  const im = imgs[cur];
+  if (im && sel >= 0 && im.boxes[sel] && im.boxes[sel].cls !== CLASSES[i][0]) {
+    pushUndo(cur, JSON.stringify(im.boxes));
+    im.boxes[sel].cls = CLASSES[i][0];
+    im.boxes[sel].src = 'm';
+    persist(im);
+  }
+  render();
+}
+
+function undoLast() {
+  const u = undo.pop();
+  if (!u) return flash('Nothing to undo');
+  cur = u.i;
+  imgs[cur].boxes = JSON.parse(u.snap);
+  sel = -1;
+  persist(imgs[cur]);
+  render();
+}
+
+function go(d) {
+  if (!imgs.length) return;
+  const n = Math.min(Math.max(cur + d, 0), imgs.length - 1);
+  if (n === cur && d > 0) flash('Last frame');
+  if (n === cur && d < 0) flash('First frame');
+  cur = n;
+  sel = -1;
+  render();
+}
+
+function nextUnreviewed() {
+  for (let k = 1; k <= imgs.length; k++) {
+    const j = (cur + k) % imgs.length;
+    if (!imgs[j].reviewed) { cur = j; sel = -1; render(); return; }
+  }
+  flash('Every frame is reviewed');
+}
+
+function markDone() {
+  const im = imgs[cur];
+  if (!im) return;
+  const pending = im.boxes.filter(b => b.src === 'p').length;
+  if (pending) return flash(`${pending} dashed box(es) not accepted: press A to accept all, or Delete to remove`);
+  if (!im.boxes.length) return flash('No boxes here: press E if the frame is clear');
+  im.reviewed = true;
+  persist(im);
+  go(1);
+}
+
+function nothingHere() {
+  const im = imgs[cur];
+  if (!im) return;
+  if (im.boxes.length && !confirm(`Remove ${im.boxes.length} box(es) and mark this frame clear?`)) return;
+  if (im.boxes.length) pushUndo(cur, JSON.stringify(im.boxes));
+  im.boxes = [];
+  im.reviewed = true;
+  persist(im);
+  go(1);
+}
+
+function acceptAll() {
+  const im = imgs[cur];
+  if (!im) return;
+  const n = im.boxes.filter(b => b.src === 'p').length;
+  if (!n) return flash('No predicted boxes on this frame');
+  pushUndo(cur, JSON.stringify(im.boxes));
+  im.boxes.forEach(b => { b.src = 'm'; });
+  persist(im);
+  render();
+  flash(`Accepted ${n} predicted box(es)`);
+}
+
+function toggleSplit() {
+  const im = imgs[cur];
+  if (!im) return;
+  im.split = im.split === 'holdout' ? 'train' : 'holdout';
+  persist(im);
+  render();
+  flash(`This frame is marked ${im.split}`);
+}
+
+// ---- assist: run a YOLO detector (ONNX) in the browser to propose boxes --------------------------------
+
+let assist = null; // { session, name, inName, outName }
+const lbCanvas = document.createElement('canvas');
+
+function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), hi); }
+
+function boxIou(a, b) {
+  const x1 = Math.max(a.x1, b.x1), y1 = Math.max(a.y1, b.y1);
+  const x2 = Math.min(a.x2, b.x2), y2 = Math.min(a.y2, b.y2);
+  const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+  const union = (a.x2 - a.x1) * (a.y2 - a.y1) + (b.x2 - b.x1) * (b.y2 - b.y1) - inter;
+  return union > 0 ? inter / union : 0;
+}
+
+function nms(list, threshold) {
+  const sorted = [...list].sort((a, b) => b.conf - a.conf).slice(0, 1000);
+  const keep = [];
+  for (const b of sorted) {
+    if (!keep.some(k => k.cls === b.cls && boxIou(k, b) > threshold)) keep.push(b);
+  }
+  return keep;
+}
+
+function classNames(mode, nc) {
+  const pool = mode === 'B' ? CLASSES.slice(7).map(c => c[0]) : CLASSES.slice(0, 7).map(c => c[0]);
+  if (nc !== pool.length) flash(`The model has ${nc} classes but Model ${mode} has ${pool.length}: check the choice`);
+  return pool;
+}
+
+async function loadModel(file) {
+  if (typeof ort === 'undefined') return flash('Assist needs internet the first time: onnxruntime-web loads from a CDN');
+  try {
+    const session = await ort.InferenceSession.create(await file.arrayBuffer(), { executionProviders: ['wasm'] });
+    assist = { session, name: file.name, inName: session.inputNames[0], outName: session.outputNames[0] };
+    $('modelInfo').textContent = `Model: ${file.name}`;
+    flash('Model loaded. Choose Model A or B, then Suggest.');
+  } catch (e) {
+    flash('Could not load that model: ' + e.message);
+  }
+}
+
+// Letterbox the frame into an S x S square, as YOLO expects, and return the scale and padding to map boxes back.
+function letterbox(im, S) {
+  const r = Math.min(S / im.w, S / im.h);
+  const nw = Math.round(im.w * r), nh = Math.round(im.h * r);
+  const px = (S - nw) / 2, py = (S - nh) / 2;
+  lbCanvas.width = S;
+  lbCanvas.height = S;
+  const c = lbCanvas.getContext('2d');
+  c.fillStyle = 'rgb(114,114,114)';
+  c.fillRect(0, 0, S, S);
+  c.drawImage(im.el, px, py, nw, nh);
+  const px4 = c.getImageData(0, 0, S, S).data;
+  const n = S * S, t = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) {
+    t[i] = px4[i * 4] / 255;
+    t[n + i] = px4[i * 4 + 1] / 255;
+    t[2 * n + i] = px4[i * 4 + 2] / 255;
+  }
+  return { tensor: new ort.Tensor('float32', t, [1, 3, S, S]), r, px, py };
+}
+
+// YOLOv8 output is [1, 4 + classes, anchors] (or transposed); each anchor gives cx, cy, w, h and class scores.
+async function detect(im) {
+  const S = +$('imgsz').value || 640;
+  const thr = +$('thr').value;
+  const lb = letterbox(im, S);
+  const out = await assist.session.run({ [assist.inName]: lb.tensor });
+  const o = out[assist.outName];
+  const d = o.data;
+  const A = o.dims[1], B = o.dims[2];
+  const transposed = A > B;             // [1, anchors, attributes]
+  const attrs = transposed ? B : A, anchors = transposed ? A : B;
+  const get = (a, i) => (transposed ? d[i * attrs + a] : d[a * anchors + i]);
+  const names = classNames($('mapSel').value, attrs - 4);
+  const nc = Math.min(attrs - 4, names.length);
+  const cand = [];
+  for (let i = 0; i < anchors; i++) {
+    let best = 0, bc = -1;
+    for (let c = 0; c < nc; c++) {
+      const s = get(4 + c, i);
+      if (s > best) { best = s; bc = c; }
+    }
+    if (best < thr) continue;
+    const cx = get(0, i), cy = get(1, i), w = get(2, i), h = get(3, i);
+    cand.push({
+      cls: names[bc], src: 'p', conf: best,
+      x1: clamp((cx - w / 2 - lb.px) / lb.r, 0, im.w),
+      y1: clamp((cy - h / 2 - lb.py) / lb.r, 0, im.h),
+      x2: clamp((cx + w / 2 - lb.px) / lb.r, 0, im.w),
+      y2: clamp((cy + h / 2 - lb.py) / lb.r, 0, im.h),
+    });
+  }
+  return nms(cand, 0.5).map(b => ({ ...b, conf: Math.round(b.conf * 100) / 100 }));
+}
+
+// Replaces the predicted boxes on a frame; manual boxes are kept.
+async function suggest(im) {
+  const dets = await detect(im);
+  im.boxes = im.boxes.filter(b => b.src !== 'p').concat(dets);
+  persist(im);
+  return dets.length;
+}
+
+async function suggestCurrent() {
+  const im = imgs[cur];
+  if (!im) return flash('Load images first');
+  if (!assist) return flash('Load a model first');
+  flash('Suggesting boxes…');
+  const n = await suggest(im);
+  render();
+  flash(`${n} suggestion(s): accept with A, or delete the ones that are wrong`);
+}
+
+async function suggestAll() {
+  if (!assist) return flash('Load a model first');
+  const todo = imgs.filter(i => !i.reviewed);
+  let k = 0;
+  for (const im of todo) {
+    k++;
+    flash(`Suggesting ${k} of ${todo.length}…`);
+    await suggest(im);
+    await new Promise(r => setTimeout(r, 0));   // let the page breathe between frames
+  }
+  render();
+  flash(`Suggested boxes on ${todo.length} unreviewed frame(s)`);
+}
+
+// ---- export ---------------------------------------------------------------------------------------------
+
+function collect() {
+  const out = { version: 1, exported: new Date().toISOString(), classes: CLASSES.map(c => c[0]), images: {} };
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(LS + ':')) {
+        const r = JSON.parse(localStorage.getItem(k));
+        if (r && r.name) out.images[r.name] = r;
+      }
+    }
+  } catch (e) { /* storage off: loaded frames below still export */ }
+  for (const r of Object.values(store)) out.images[r.name] = r;
+  for (const im of imgs) {
+    if (im.saved) out.images[im.name] = { name: im.name, w: im.w, h: im.h, split: im.split, reviewed: im.reviewed, notes: im.notes, boxes: im.boxes };
+  }
+  if (assist) {
+    out.assist = { model: assist.name, mapping: $('mapSel').value, imgsz: +$('imgsz').value, threshold: +$('thr').value };
+  }
+  return out;
+}
+
+function download(text, name, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportProgress() {
+  const d = collect();
+  const n = Object.keys(d.images).length;
+  download(JSON.stringify(d, null, 1), 'raasta-labels.json', 'application/json');
+  flash(`Saved ${n} frame(s) to raasta-labels.json`);
+}
+
+function exportCsv() {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = [['image', 'w', 'h', 'split', 'reviewed', 'class', 'x1', 'y1', 'x2', 'y2', 'src', 'notes'].join(',')];
+  for (const r of Object.values(collect().images)) {
+    const base = [r.name, r.w, r.h, r.split, r.reviewed ? 1 : 0];
+    if (!r.boxes.length) rows.push([...base, '', '', '', '', '', '', q(r.notes)].join(','));
+    for (const b of r.boxes) {
+      rows.push([...base, b.cls, b.x1.toFixed(1), b.y1.toFixed(1), b.x2.toFixed(1), b.y2.toFixed(1), b.src, q(r.notes)].join(','));
+    }
+  }
+  download(rows.join('\n') + '\n', 'raasta-labels.csv', 'text/csv');
+}
+
+// ---- side panel -----------------------------------------------------------------------------------------
+
+function updateSide() {
+  const im = imgs[cur];
+  $('imgInfo').textContent = im ? `${cur + 1} / ${imgs.length}  ·  ${im.name}  (${im.w}×${im.h})` : 'No image loaded';
+  $('status').innerHTML = im
+    ? (im.reviewed ? '<span class="pill done">reviewed</span>' : '<span class="pill">not reviewed</span>') +
+      (im.split === 'holdout' ? ' <span class="pill">holdout</span>' : '')
+    : '';
+  $('split').innerHTML = `Holdout: ${im && im.split === 'holdout' ? 'on' : 'off'} <kbd>H</kbd>`;
+  $('notes').disabled = !im;
+  if (document.activeElement !== $('notes')) $('notes').value = im ? im.notes : '';
+
+  const counts = {};
+  let rev = 0, boxes = 0, hold = 0;
+  for (const i of imgs) {
+    if (i.reviewed) rev++;
+    if (i.split === 'holdout') hold++;
+    for (const b of i.boxes) { boxes++; counts[b.cls] = (counts[b.cls] || 0) + 1; }
+  }
+  const pct = imgs.length ? (100 * rev / imgs.length) : 0;
+  $('prog').style.width = pct + '%';
+  $('stats').textContent = `${rev} of ${imgs.length} frames reviewed · ${boxes} boxes · ${hold} holdout`;
+
+  $('classes').innerHTML = CLASSES.map((c, i) =>
+    `<button data-i="${i}" class="${i === curCls ? 'on' : ''}" title="${c[2]}">` +
+    `<span><kbd>${KEYS[i]}</kbd> ${c[0]}</span><span class="muted">${counts[c[0]] || 0}</span></button>`).join('');
+
+  const list = im ? im.boxes : [];
+  $('boxes').innerHTML = list.map((b, i) =>
+    `<li data-i="${i}" class="${i === sel ? 'on' : ''}"><span>${b.cls}</span>` +
+    `<span class="pill ${b.src === 'p' ? 'pred' : ''}">${b.src === 'p' ? 'predicted' : 'manual'}</span></li>`).join('') ||
+    '<li class="muted" style="cursor:default">no boxes yet</li>';
+}
+
+$('notes').addEventListener('input', () => {
+  const im = imgs[cur];
+  if (im) { im.notes = $('notes').value; persist(im); }
+});
+$('classes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]');
+  if (b) setClass(+b.dataset.i);
+});
+$('boxes').addEventListener('click', e => {
+  const li = e.target.closest('li[data-i]');
+  if (li) { sel = +li.dataset.i; render(); }
+});
+
+// ---- wiring ---------------------------------------------------------------------------------------------
+
+$('addImgs').onclick = () => $('fi').click();
+$('addDir').onclick = () => $('fd').click();
+$('loadPred').onclick = () => $('fj').click();
+$('loadProg').onclick = () => $('fj').click();
+$('fi').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+$('fd').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+$('fj').onchange = e => { const f = e.target.files[0]; if (f) handleJson(f); e.target.value = ''; };
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('nextUn').onclick = nextUnreviewed;
+$('done').onclick = markDone;
+$('none').onclick = nothingHere;
+$('accept').onclick = acceptAll;
+$('split').onclick = toggleSplit;
+$('expJson').onclick = exportProgress;
+$('expCsv').onclick = exportCsv;
+$('loadModel').onclick = () => $('fm').click();
+$('fm').onchange = e => { const f = e.target.files[0]; if (f) loadModel(f); e.target.value = ''; };
+$('suggest').onclick = suggestCurrent;
+$('suggestAll').onclick = suggestAll;
+$('thr').oninput = () => { $('thrV').textContent = (+$('thr').value).toFixed(2); };
+
+// keep keyboard shortcuts working after a click (a focused button would otherwise take Space or Enter)
+document.addEventListener('click', e => { if (e.target.tagName === 'BUTTON') e.target.blur(); });
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') {
+    if (e.key === 'Escape') e.target.blur();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey) {
+    if (e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); }
+    return;
+  }
+  const im = imgs[cur];
+  if (KEYS.includes(e.key)) { setClass(KEYS.indexOf(e.key)); return; }
+  switch (e.key) {
+    case ' ':
+    case 'Enter': e.preventDefault(); markDone(); break;
+    case 'ArrowRight': go(1); break;
+    case 'ArrowLeft': go(-1); break;
+    case 'Delete':
+    case 'Backspace':
+      if (im && sel >= 0) {
+        e.preventDefault();
+        pushUndo(cur, JSON.stringify(im.boxes));
+        im.boxes.splice(sel, 1);
+        sel = -1;
+        persist(im);
+        render();
+      }
+      break;
+    case 'Escape': sel = -1; render(); break;
+    case 'a': case 'A': acceptAll(); break;
+    case 'e': case 'E': nothingHere(); break;
+    case 'h': case 'H': toggleSplit(); break;
+    case 'u': case 'U': nextUnreviewed(); break;
+    case 's': case 'S': suggestCurrent(); break;
+  }
+});
+
+// Drag and drop: images, folders of images, progress or prediction JSON files
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', async e => {
+  e.preventDefault();
+  const files = [];
+  const items = [...(e.dataTransfer.items || [])];
+  if (items.length) {
+    for (const it of items) {
+      if (it.kind !== 'file') continue;
+      const entry = it.webkitGetAsEntry && it.webkitGetAsEntry();
+      if (entry) await walk(entry, files);
+      else { const f = it.getAsFile(); if (f) files.push(f); }
+    }
+  } else {
+    files.push(...e.dataTransfer.files);
+  }
+  for (const f of files.filter(f => /\.json$/i.test(f.name))) await handleJson(f);
+  const onnx = files.find(f => /\.onnx$/i.test(f.name));
+  if (onnx) await loadModel(onnx);
+  const imgFiles = files.filter(isImg);
+  if (imgFiles.length) addFiles(imgFiles);
+});
+
+async function walk(entry, out) {
+  if (entry.isFile) {
+    const f = await new Promise((res, rej) => entry.file(res, rej));
+    f._path = entry.fullPath.replace(/^\//, '');
+    out.push(f);
+  } else if (entry.isDirectory) {
+    const reader = entry.createReader();
+    let batch;
+    do {
+      batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+      for (const c of batch) await walk(c, out);
+    } while (batch.length);
+  }
+}
+
+window.addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>
