@@ -1,4 +1,4 @@
-"""SVRDD reading and the Model A v3 data rebuild (commercial rebuild plan; ADR-022)."""
+"""SVRDD reading and the Model A v3 data rebuild (model rebuild plan; ADR-022)."""
 
 from __future__ import annotations
 

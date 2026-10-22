@@ -64,7 +64,7 @@ for tokens, only if you need Mapillary. Data, model weights and tokens are never
 
 ## Data and licences
 Imagery © Mapillary contributors (CC BY-SA 4.0); faces and number plates are blurred and only blurred copies are
-served. Road data © OpenStreetMap contributors (ODbL). Every model (RF-DETR, DINOv2, EgoBlur; all Apache-2.0) and every
-training dataset allows commercial use; see `docs/licences.md`. Bridge monitoring uses the Vänersborg Bridge and
-Route 345 Bridge datasets (CC BY 4.0); the tunnel lamp detector (RF-DETR Small, Apache-2.0) is trained on Open Images
-V7 (boxes CC BY 4.0, photos CC BY 2.0) and tested on Mapillary photos (CC BY-SA 4.0).
+served. Road data © OpenStreetMap contributors (ODbL). Models (RF-DETR, DINOv2, EgoBlur; all Apache-2.0) and
+training-data licences: `docs/licences.md`. Bridge monitoring uses the Vänersborg Bridge and Route 345 Bridge
+datasets (CC BY 4.0); the tunnel lamp detector (RF-DETR Small, Apache-2.0) is trained on Open Images V7 (boxes
+CC BY 4.0, photos CC BY 2.0) and tested on Mapillary photos (CC BY-SA 4.0).

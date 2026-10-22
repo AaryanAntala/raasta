@@ -6,7 +6,6 @@ visible object as background:
 - ``surface`` (ravelling, patch): Attain, Mendeley ``nykrzdm74f`` (CC BY 4.0), subsets SMP_WS v1 (YOLO boxes) and
   v2 (VOC XML boxes).
 - ``delineator``: AHRV, Zenodo 22914618 (CC BY 4.0), official COCO splits.
-- ``barrier`` (crash_barrier): the ROD obstacle dataset on Hugging Face (MIT), "Guard rail" only.
 
 Downloads use public, login-free endpoints; the converters work on any local copy laid out the same way.
 """
@@ -29,14 +28,13 @@ from raasta.training.convert.common import (
     background_subset,
     write_yolo_dataset,
 )
-from raasta.training.convert.generic import _mapped, read_coco, read_yolo_dataset
+from raasta.training.convert.generic import _mapped, read_coco
 
 #: classes of each supplementary detector (all are Model A or Model B taxonomy classes)
 SUPPLEMENT_CLASSES: dict[str, tuple[str, list[str]]] = {
     "surface": ("A", ["ravelling", "patch"]),
     "wear": ("A", ["ravelling", "edge_break"]),
     "delineator": ("B", ["delineator"]),
-    "barrier": ("B", ["crash_barrier"]),
 }
 
 MENDELEY = "https://data.mendeley.com/public-api/datasets/nykrzdm74f"
@@ -61,7 +59,6 @@ ATTAIN_V1_NAMES = [
     "Weathering - High", "Weathering - Low",
 ]  # fmt: skip
 AHRV_URL = "https://zenodo.org/records/22914618/files/ahrv_dataset_v100.zip?download=1"
-ROD_REPO = "ty-li/Obstacle-Detection-Dataset-YOLO"
 
 
 def _class_map(cfg: Config, name: str) -> Mapping[str, DatasetClassMap]:
@@ -254,24 +251,3 @@ def convert_delineator(root: Path, out_dir: Path, cfg: Config, seed: int = 0) ->
     recs = background_subset(recs, 0.15, seed)
     return _write("delineator", recs, cfg, "ahrv", out_dir, seed, dropped,
                   ["Official AHRV splits. Frames downscaled to 1920 px. 15% background images."], resize_max_side=1920)  # fmt: skip
-
-
-def convert_barrier(root: Path, out_dir: Path, cfg: Config, seed: int = 0) -> Manifest:
-    """``root`` holds ``data.yaml`` and ``{train,valid,test}/{images,labels}`` (only the files fetched)."""
-    recs, dropped = read_yolo_dataset(root, _class_map(cfg, "rod_obstacle"), "B", prefix="rod")
-    recs = [r for r in recs if r.path.exists()]
-    recs = background_subset(recs, 0.2, seed)
-    return _write("barrier", recs, cfg, "rod_obstacle", out_dir, seed, dropped,
-                  ["Official ROD splits. Images without a guard rail kept as 20% background."])  # fmt: skip
-
-
-def rod_files_to_fetch(
-    label_texts: Mapping[str, str], guard_rail_id: int, background_every: int = 6
-) -> list[str]:
-    """Label paths (``train/labels/x.txt``) whose image to fetch: every image with a guard rail, plus every
-    ``background_every``-th of the others (sorted, so the choice is stable)."""
-    pos, neg = [], []
-    for path in sorted(label_texts):
-        ids = {int(line.split()[0]) for line in label_texts[path].splitlines() if line.split()}
-        (pos if guard_rail_id in ids else neg).append(path)
-    return pos + neg[::background_every]

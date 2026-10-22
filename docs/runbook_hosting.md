@@ -7,7 +7,7 @@ packed ONNX weights (`serve/data/weights`), after EgoBlur (TorchScript, so the i
 faces and plates. That takes minutes per km (about 6 minutes per km on a laptop; more on a small
 shared CPU), and one upload runs at a time, which is accepted for the demo. Plan for at least 2 vCPU, 8 GB of memory
 and 20 GB of writable disk for frames and uploads (the size limit is 2 GB per video, `RAASTA_MAX_UPLOAD_MB`). The host
-needs outbound internet: the analysis calls OpenStreetMap (Overpass) to find the road and Open-Meteo for rainfall.
+needs outbound internet: the analysis calls OpenStreetMap (Overpass) to find the road and the Copernicus Climate Data Store for rainfall.
 Set `RAASTA_ALLOW_UPLOADS=0` to switch uploads off.
 
 ## 1. Pack the runs to serve
@@ -29,7 +29,8 @@ Open `http://localhost:8000/docs` for the interactive API description.
 
 Settings (environment variables): `RAASTA_CORRIDORS` (comma-separated ids to serve; default: every packed corridor),
 `RAASTA_CORS_ORIGINS` (comma-separated origins allowed to call the API from a browser), `RAASTA_ENV=hosted` (secure
-session cookies; set by the image).
+session cookies; set by the image), `CDSAPI_KEY` (Copernicus Climate Data Store token, for the rainfall of an
+uploaded corridor; pass it with `docker run -e CDSAPI_KEY=...` or `--env-file`, never bake it into the image).
 
 ## 3. Run on any VM
 Install Docker, copy the image (`docker save raasta:latest | gzip > raasta.tar.gz`, then `docker load` on the VM) or

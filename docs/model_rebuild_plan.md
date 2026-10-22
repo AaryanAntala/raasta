@@ -1,16 +1,16 @@
-# Raasta: commercial-ready rebuild plan
+# Raasta: model rebuild plan
 
 21 October 2026 (revised: only data we can download today, no labelling, no approvals to wait for)
 
 ## Why we are doing this
 
-We want to sell Raasta as our own product, and today three things stop us. We will replace them without making the app worse.
+Three parts of the current models carry licence terms we cannot build on. We will replace them without making the app worse.
 
-- **MTSD** (Mapillary Traffic Sign Dataset) is non-commercial (CC BY-NC-SA 4.0). Our sign detector (Model B) and sign-type
+- **MTSD** (Mapillary Traffic Sign Dataset) is licensed CC BY-NC-SA 4.0. Our sign detector (Model B) and sign-type
   classifier (Classifier C) are trained on it.
 - **Mapillary Vistas** has research-only terms. Our crash-barrier model is partly trained on it.
 - **Ultralytics YOLOv8** is AGPL-3.0, and so are its COCO starting weights. Every detector we have is built with it.
-  Selling under AGPL means publishing our source code or buying an Ultralytics licence.
+  AGPL requires publishing our source code unless we buy an Ultralytics licence.
 
 **Rules for this plan:**
 
@@ -32,20 +32,20 @@ engineer accepts or rejects every item; the model never decides alone.
 | 4 | Place on the road | Puts each find at its km point (chainage); merges repeat sightings | Camera geometry, GeoPandas, Shapely, PyProj |
 | 5 | Grade every 100 m | Condition band from cracks and potholes | IRC:82-2015, as a rule file |
 | 6 | Check safety rules | Lists signs, barriers, markings the codes require but the photos do not show | IRC:67 / IRC:119 rules in YAML + rule engine |
-| 7 | Forecast wear | 3, 6, 12-month condition with a range | HDM-4 formulas, Monte Carlo (NumPy, SciPy), ERA5 rainfall via Open-Meteo |
+| 7 | Forecast wear | 3, 6, 12-month condition with a range | HDM-4 formulas, Monte Carlo (NumPy, SciPy), ERA5 rainfall from the Copernicus Climate Data Store |
 | 8 | Cost and plan | Prices repairs; picks the best set for a budget | State Schedules of Rates; Google OR-Tools CP-SAT |
 | 9 | Review and sign-off | Engineer decisions in a tamper-evident log | FastAPI, hash-chained log |
 | 10 | Web app | Map, strip chart, review queue, budget planner, video upload | React 19, Vite, TypeScript, MapLibre |
 | 11 | Storage and hosting | Results saved as files; one cloud server | Parquet / GeoParquet, Docker, AWS, Caddy |
 
-Only steps 2 and 3 change in this plan. The rest already uses commercial-friendly open-source libraries (MIT, BSD, Apache).
+Only steps 2 and 3 change in this plan. The rest already uses permissively licensed open-source libraries (MIT, BSD, Apache).
 
 ## What we use today
 
-Three of the six models in use rest on data we cannot sell with, and all six are built on Ultralytics (AGPL). Every model
+Three of the six models in use rest on data whose licence we cannot build on, and all six are built on Ultralytics (AGPL). Every model
 is YOLOv8s, started from Ultralytics' COCO weights.
 
-| Model | Finds | Trained on | Data OK to sell? | Audit, 8 Oct (NH-352 / NH-48) |
+| Model | Finds | Trained on | Data licence OK? | Audit, 8 Oct (NH-352 / NH-48) |
 |---|---|---|---|---|
 | Model A v3 | Potholes, 3 crack types | RDD2022 + SVRDD | Yes (CC BY 4.0) | Good on dashcam, weaker on Mapillary |
 | Model B v1 | Traffic signs, faded markings | MTSD + RDD2022 India | **No** (MTSD) | Signs 8/15 and 6/16; markings 9/16 |
@@ -119,7 +119,7 @@ size).
 
 - All Ultralytics models (YOLOv5, v8, 11, 12 and their RT-DETR): AGPL.
 - YOLOv7 and YOLOv9: GPL.
-- YOLO-NAS: weights are non-commercial.
+- YOLO-NAS: weights have a restrictive licence.
 - RF-DETR XL, 2XL, Atto, Femto, Pico: Roboflow PML.
 - DINOv3 (and DEIMv2's larger sizes, which use it): custom licence.
 
@@ -127,9 +127,9 @@ size).
 
 - **Signs and barriers are trained on Mapillary's machine labels, not human labels.** The new models learn Mapillary's
   mistakes. Mapillary's labels also miss small, distant signs, so our sign detector may miss them too.
-- **CC BY-SA is the main licence for signs and barriers.** Commercial use is allowed. The condition is to credit Mapillary
+- **CC BY-SA is the main licence for signs and barriers.** The condition is to credit Mapillary
   and share any copy of the training data we hand out under the same licence. Whether trained model weights count as such
-  a copy is not settled, so a legal check is advised. The weights are never sold separately.
+  a copy is not settled, so a legal check is advised. The weights are never distributed separately.
 - **Biggest accuracy risk: signs.** MTSD had about 29k human-drawn sign boxes; machine labels are noisier. Today's sign
   detector is already weak (about half its boxes are not signs), and Indian-road labels may make up for some of that.
   We will know after the first test.
@@ -175,7 +175,7 @@ The first contest, RF-DETR Small against today's Model A, tells us whether the p
 4. Barriers, markings, delineators, vehicle mask and EgoBlur, one at a time, each through the same checks.
 5. Update `configs/models.yaml`, `DATASETS.md` and `docs/licences.md`, then remove Ultralytics from the code.
 
-This plan reads the published licence terms; it is not legal advice. Get a legal review before selling.
+This plan reads the published licence terms; it is not legal advice.
 
 ## Sources
 
@@ -208,7 +208,7 @@ Done in the code:
 - Training data built: Model A (RDD2022 + SVRDD, as before), markings (RDD2022 D44, six countries), delineators
   (AHRV + DORIE), signs and barriers (Mapillary detections on 23 Indian highway areas + DORIE), sign types (Mapillary
   map-feature crops + synthetic crops from public-domain Indian sign drawings).
-- `scripts/train_commercial.py` trains every model, writes it into `models.yaml` (`raasta train register`: files,
+- `scripts/train_models.py` trains every model, writes it into `models.yaml` (`raasta train register`: files,
   sha256, validation best-F1 thresholds) and judges it against the retired model (`raasta eval contest`, reports in
   `metrics/contest_*.json`). The vehicle mask is chosen between RF-DETR Nano, Small and Medium on COCO val2017.
 

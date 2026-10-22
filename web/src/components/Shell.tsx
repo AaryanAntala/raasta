@@ -51,15 +51,15 @@ function Logo({ size = 26 }: { size?: number }) {
   );
 }
 
-/** Credits follow the corridor: Mapillary only for Mapillary imagery; uploaded videos blur people and vehicles. */
+/** Credits follow the corridor: Mapillary only for Mapillary imagery. Every frame, from Mapillary or an uploaded
+ * video, has its faces and number plates blurred (EgoBlur Gen2). */
 function Attribution({ corridor }: { corridor: Corridor | undefined }) {
-  const video = corridor?.imagery.kind === "video_gpx";
   const credits = [...(corridor?.attribution ?? []), "Basemap © OpenFreeMap, © OpenMapTiles"];
   return (
     <>
       <p>Open demo: your reviews stay in this browser session and never change the results.</p>
       <p>
-        {credits.join(" · ")} · {video ? "People and vehicles are blurred." : "Faces and number plates are blurred."}
+        {credits.join(" · ")} · Faces and number plates are blurred.
       </p>
     </>
   );

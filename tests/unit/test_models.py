@@ -1,4 +1,4 @@
-"""Model registry (task C3; commercial rebuild plan): ONNX-only backends, hashes, roles and classes. No weights are
+"""Model registry (task C3; model rebuild plan): ONNX-only backends, hashes, roles and classes. No weights are
 needed: backends are replaced by fakes."""
 
 from __future__ import annotations
@@ -122,7 +122,7 @@ def test_classifier_goes_through_the_dinov2_backend(
     assert clf.labels == base_cfg.taxonomy.sign_types and clf.version == f"C-{digest[:8]}"
 
 
-def test_every_configured_model_is_commercially_licensed(base_cfg: Config) -> None:
+def test_every_configured_model_is_production_tier(base_cfg: Config) -> None:
     m = base_cfg.models
     tiers = [e.licence_tier for e in m.registry.values()] + [
         s.licence_tier for s in m.supplements.values()

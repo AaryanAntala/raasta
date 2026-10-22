@@ -1,420 +1,146 @@
 {
   "model": "A",
-  "note": "Public-benchmark numbers only (RDD2022 India, our hash split, 640 px). Field numbers on the held-out NH-48 stretch are reported separately once labels exist. Test set: 352 images, 696 boxes; differences of a few points between runs are within noise. Model A v2 (all RDD2022 street-level countries) replaced v1 on 2026-10-05: India test AP50 0.47 against 0.42. Model A v3 (adds SVRDD) replaced v2 on 2026-10-07: India test AP50 transverse 0.31 against 0.21, pothole 0.49 against 0.51, alligator 0.65 against 0.67, longitudinal 0.45 against 0.48.",
-  "dataset": "1c209b24ab2949f4a525d4f6e8e5e4b521bfc82cc51a8b27e31a5620311e3d25",
+  "note": "RF-DETR Small (Apache-2.0), 640 px, trained on RDD2022 street-level countries and SVRDD (CC BY 4.0). Test splits never used for training or checkpoint choice. Precision and recall at score 0.25; AP50 is COCO-style average precision at 50% box overlap (pycocotools). Field numbers on the held-out corridors are reported separately.",
   "runs": {
-    "model_a_coco_init": {
-      "start": "clean start (generic COCO weights)",
-      "weights_sha256": "e433989826ac96abbea4fd62bc53b4b1d5284d6b2a7d2b57fe5597e756e60483",
-      "init_weights_sha256": "1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a",
-      "minutes": 31,
-      "environment": {
-        "python": "3.13.15",
-        "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
-        "torch": "2.11.0+cu128",
-        "ultralytics": "8.4.172",
-        "gpu": "Tesla T4"
-      },
-      "val": {
-        "overall": {
-          "precision": 0.7150529418105058,
-          "recall": 0.3675430662154125,
-          "ap50": 0.39468235618003134,
-          "ap50_95": 0.1647082619953065
-        },
-        "per_class": {
-          "pothole": {
-            "precision": 0.6430835725202713,
-            "recall": 0.4742647058823529,
-            "ap50": 0.49142225207515966,
-            "ap50_95": 0.19867068191493326
-          },
-          "alligator_crack": {
-            "precision": 0.7190894589048524,
-            "recall": 0.6451612903225806,
-            "ap50": 0.7231355721997036,
-            "ap50_95": 0.31241145462216424
-          },
-          "longitudinal_crack": {
-            "precision": 0.49803873581689967,
-            "recall": 0.35074626865671643,
-            "ap50": 0.35719243377859544,
-            "ap50_95": 0.1463550781107951
-          },
-          "transverse_crack": {
-            "precision": 1.0,
-            "recall": 0.0,
-            "ap50": 0.0069791666666666665,
-            "ap50_95": 0.0013958333333333333
-          },
-          "ravelling": null,
-          "patch": null,
-          "edge_break": null
-        }
-      },
+    "rfdetr_s_v1_india": {
       "test": {
         "overall": {
-          "precision": 0.4766906047349036,
-          "recall": 0.4291718384079523,
-          "ap50": 0.3847888898961209,
-          "ap50_95": 0.16271086525889708
+          "ap50": 0.5336299529004804,
+          "ap50_95": 0.2375559431104423
         },
         "per_class": {
           "pothole": {
-            "precision": 0.48301946324727735,
-            "recall": 0.4712661082105639,
-            "ap50": 0.44225906337236476,
-            "ap50_95": 0.15935622196227076
+            "precision": 0.43973214285714285,
+            "recall": 0.5777126099706745,
+            "ap50": 0.5409048305952983,
+            "ap50_95": 0.2004793662990063,
+            "n_gt": 341
           },
           "alligator_crack": {
-            "precision": 0.5986665878070463,
-            "recall": 0.6666666666666666,
-            "ap50": 0.6362488189306399,
-            "ap50_95": 0.29173306729386583
+            "precision": 0.48014440433212996,
+            "recall": 0.6927083333333334,
+            "ap50": 0.5921045554991834,
+            "ap50_95": 0.28863664750652945,
+            "n_gt": 192
           },
           "longitudinal_crack": {
-            "precision": 0.45364346546028655,
-            "recall": 0.4358974358974359,
-            "ap50": 0.38700013629787267,
-            "ap50_95": 0.1706394176810911
+            "precision": 0.3551020408163265,
+            "recall": 0.5576923076923077,
+            "ap50": 0.47677252831759187,
+            "ap50_95": 0.2155674759631332,
+            "n_gt": 156
           },
           "transverse_crack": {
-            "precision": 0.3714329024250043,
-            "recall": 0.14285714285714285,
-            "ap50": 0.07364754098360657,
-            "ap50_95": 0.029114754098360663
+            "precision": 0.4166666666666667,
+            "recall": 0.7142857142857143,
+            "ap50": 0.5247378971898481,
+            "ap50_95": 0.24554028267310032,
+            "n_gt": 7
           },
           "ravelling": null,
           "patch": null,
           "edge_break": null
-        }
-      }
+        },
+        "n_images": 352,
+        "n_boxes": 696
+      },
+      "val": null
     },
-    "model_a_rdd_init": {
-      "start": "start from public RDD2022 weights (saw India images in its own training; optimistic)",
-      "weights_sha256": "48208de623cfc0ae1fe5b128cdd24109d801949cc95b8d021fdde6a3ff5493b8",
-      "init_weights_sha256": "94945fc2d4fe22f6c846109030e90411d342fafd86e63c7ac0aa396e364dfc55",
-      "minutes": 27,
-      "environment": {
-        "python": "3.13.15",
-        "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
-        "torch": "2.11.0+cu128",
-        "ultralytics": "8.4.172",
-        "gpu": "Tesla T4"
-      },
-      "val": {
-        "overall": {
-          "precision": 0.40233033989271716,
-          "recall": 0.4023003636138255,
-          "ap50": 0.3928933216485216,
-          "ap50_95": 0.16203333664582079
-        },
-        "per_class": {
-          "pothole": {
-            "precision": 0.5292184381562409,
-            "recall": 0.4670091899712707,
-            "ap50": 0.4646202554040302,
-            "ap50_95": 0.1703108876881076
-          },
-          "alligator_crack": {
-            "precision": 0.6627667998709361,
-            "recall": 0.6720430107526881,
-            "ap50": 0.7039157549526717,
-            "ap50_95": 0.3034750367938767
-          },
-          "longitudinal_crack": {
-            "precision": 0.4173361215436917,
-            "recall": 0.4701492537313433,
-            "ap50": 0.40303727623738456,
-            "ap50_95": 0.17434742210129878
-          },
-          "transverse_crack": {
-            "precision": 0.0,
-            "recall": 0.0,
-            "ap50": 0.0,
-            "ap50_95": 0.0
-          },
-          "ravelling": null,
-          "patch": null,
-          "edge_break": null
-        }
-      },
+    "rfdetr_s_v1_all_countries": {
       "test": {
         "overall": {
-          "precision": 0.43823149863828637,
-          "recall": 0.4822321915315867,
-          "ap50": 0.4218640607209554,
-          "ap50_95": 0.17753096966595558
+          "ap50": 0.6528374507058533,
+          "ap50_95": 0.3418141802292279
         },
         "per_class": {
           "pothole": {
-            "precision": 0.5278667341126053,
-            "recall": 0.47214076246334313,
-            "ap50": 0.46039921136527295,
-            "ap50_95": 0.15968700784883885
+            "precision": 0.4955555555555556,
+            "recall": 0.6237762237762238,
+            "ap50": 0.5942618115673269,
+            "ap50_95": 0.25042218385872916,
+            "n_gt": 715
           },
           "alligator_crack": {
-            "precision": 0.5881726130832625,
-            "recall": 0.6197916666666666,
-            "ap50": 0.6412553825928229,
-            "ap50_95": 0.2957110072496475
+            "precision": 0.5036945812807881,
+            "recall": 0.742960944595822,
+            "ap50": 0.6867321315452675,
+            "ap50_95": 0.3784498223356773,
+            "n_gt": 1101
           },
           "longitudinal_crack": {
-            "precision": 0.45840785045167926,
-            "recall": 0.5512820512820513,
-            "ap50": 0.47074215568826616,
-            "ap50_95": 0.19765526777694367
+            "precision": 0.4869445716903344,
+            "recall": 0.7009561490273657,
+            "ap50": 0.6502438292475757,
+            "ap50_95": 0.3509383103104351,
+            "n_gt": 3033
           },
           "transverse_crack": {
-            "precision": 0.17847879690559834,
-            "recall": 0.2857142857142857,
-            "ap50": 0.11505949323745931,
-            "ap50_95": 0.057070595788392395
-          },
-          "ravelling": null,
-          "patch": null,
-          "edge_break": null
-        }
-      }
-    },
-    "model_a_v2_all_countries": {
-      "test": {
-        "overall": {
-          "precision": 0.5847931626298944,
-          "recall": 0.3998153224463708,
-          "ap50": 0.4678223285104297,
-          "ap50_95": 0.2114285643853616
-        },
-        "per_class": {
-          "pothole": {
-            "precision": 0.6157699754965086,
-            "recall": 0.4604105571847507,
-            "ap50": 0.511510918633683,
-            "ap50_95": 0.18439236606164602
-          },
-          "alligator_crack": {
-            "precision": 0.705850934897544,
-            "recall": 0.5729166666666666,
-            "ap50": 0.6705275412867138,
-            "ap50_95": 0.31876920855792185
-          },
-          "longitudinal_crack": {
-            "precision": 0.6376504147857837,
-            "recall": 0.4230769230769231,
-            "ap50": 0.47610284011673415,
-            "ap50_95": 0.22901060879414695
-          },
-          "transverse_crack": {
-            "precision": 0.3799013253397416,
-            "recall": 0.14285714285714285,
-            "ap50": 0.21314801400458777,
-            "ap50_95": 0.11354207412773151
-          },
-          "ravelling": null,
-          "patch": null,
-          "edge_break": null
-        }
-      },
-      "val": {
-        "overall": {
-          "precision": 0.6534120041096908,
-          "recall": 0.57004377043569,
-          "ap50": 0.6065841417573878,
-          "ap50_95": 0.3060968802514824
-        },
-        "per_class": {
-          "pothole": {
-            "precision": 0.6472577733785264,
-            "recall": 0.5041736227045075,
-            "ap50": 0.5353913569587898,
-            "ap50_95": 0.23843948458866143
-          },
-          "alligator_crack": {
-            "precision": 0.7127999222256326,
-            "recall": 0.6678377682471353,
-            "ap50": 0.7246972260111754,
-            "ap50_95": 0.38492372068107567
-          },
-          "longitudinal_crack": {
-            "precision": 0.6280956026643116,
-            "recall": 0.5378548895899053,
-            "ap50": 0.5770732173530426,
-            "ap50_95": 0.31507687809454243
-          },
-          "transverse_crack": {
-            "precision": 0.6254947181702926,
-            "recall": 0.570308801201212,
-            "ap50": 0.5891747667065435,
-            "ap50_95": 0.2859474376416503
-          },
-          "ravelling": null,
-          "patch": null,
-          "edge_break": null
-        }
-      },
-      "all_country_test": {
-        "overall": {
-          "precision": 0.646668027087452,
-          "recall": 0.5621845780809211,
-          "ap50": 0.6013959890044935,
-          "ap50_95": 0.3007325856405035
-        },
-        "per_class": {
-          "pothole": {
-            "precision": 0.6227214974934266,
-            "recall": 0.479136690647482,
-            "ap50": 0.5281450202249223,
-            "ap50_95": 0.22769541658865572
-          },
-          "alligator_crack": {
-            "precision": 0.6950455378513437,
-            "recall": 0.6343638442345331,
-            "ap50": 0.6933313230496037,
-            "ap50_95": 0.37320530788337236
-          },
-          "longitudinal_crack": {
-            "precision": 0.6438879903633027,
-            "recall": 0.5699391833188532,
-            "ap50": 0.5984765039740165,
-            "ap50_95": 0.3219413337388216
-          },
-          "transverse_crack": {
-            "precision": 0.6250170826417351,
-            "recall": 0.5652985941228162,
-            "ap50": 0.5856311087694318,
-            "ap50_95": 0.2800882843511642
-          },
-          "ravelling": null,
-          "patch": null,
-          "edge_break": null
-        }
-      },
-      "note": "Trained on RDD2022 street-level countries (India, Japan, Czech, Norway, United States, China motorbike; CC BY 4.0). 'test' is the India test split, identical to v1's, so the two compare like for like."
-    },
-    "model_a_v3_rdd_svrdd": {
-      "test": {
-        "overall": {
-          "precision": 0.6218600135038166,
-          "recall": 0.4417382817400817,
-          "ap50": 0.4770577544517375,
-          "ap50_95": 0.20627516981804767
-        },
-        "per_class": {
-          "pothole": {
-            "precision": 0.6093121280444762,
-            "recall": 0.4780058651026393,
-            "ap50": 0.49234054745928996,
-            "ap50_95": 0.16734114274107365
-          },
-          "alligator_crack": {
-            "precision": 0.6317794534762041,
-            "recall": 0.5989583333333334,
-            "ap50": 0.6510317146580791,
-            "ap50_95": 0.3053458491261102
-          },
-          "longitudinal_crack": {
-            "precision": 0.5866605345153185,
-            "recall": 0.41025641025641024,
-            "ap50": 0.45248748197684363,
-            "ap50_95": 0.20364878225595523
-          },
-          "transverse_crack": {
-            "precision": 0.6596879379792676,
-            "recall": 0.27973251826794365,
-            "ap50": 0.3123712737127372,
-            "ap50_95": 0.14876490514905152
-          },
-          "ravelling": null,
-          "patch": null,
-          "edge_break": null
-        }
-      },
-      "val": {
-        "overall": {
-          "precision": 0.6792356485371214,
-          "recall": 0.5837608329032997,
-          "ap50": 0.6349098030581881,
-          "ap50_95": 0.35124080847489014
-        },
-        "per_class": {
-          "pothole": {
-            "precision": 0.7031389274825215,
-            "recall": 0.3876582278481013,
-            "ap50": 0.4724187865835634,
-            "ap50_95": 0.2042555750247444
-          },
-          "alligator_crack": {
-            "precision": 0.7318572687543766,
-            "recall": 0.6962799576635424,
-            "ap50": 0.7578677580384839,
-            "ap50_95": 0.40784625593327906
-          },
-          "longitudinal_crack": {
-            "precision": 0.6154085645814912,
-            "recall": 0.5419126328217237,
-            "ap50": 0.5753742815529675,
-            "ap50_95": 0.3311474094269555
-          },
-          "transverse_crack": {
-            "precision": 0.6325572580568583,
-            "recall": 0.609183128670582,
-            "ap50": 0.6339162438400121,
-            "ap50_95": 0.35058792774581937
+            "precision": 0.4715341156019122,
+            "recall": 0.7218895542248835,
+            "ap50": 0.6427222773053496,
+            "ap50_95": 0.31232364008455527,
+            "n_gt": 1503
           },
           "ravelling": null,
           "patch": {
-            "precision": 0.7132162238103589,
-            "recall": 0.6837702175125489,
-            "ap50": 0.7349719452759134,
-            "ap50_95": 0.4623668742436524
+            "precision": 0.5924006908462867,
+            "recall": 0.7116182572614108,
+            "ap50": 0.6902272038637471,
+            "ap50_95": 0.4169369445567425,
+            "n_gt": 964
           },
           "edge_break": null
-        }
+        },
+        "n_images": 3362,
+        "n_boxes": 7316
       },
-      "all_country_test": {
+      "val": {
         "overall": {
-          "precision": 0.6557062232864098,
-          "recall": 0.5682702004412373,
-          "ap50": 0.6090113489329642,
-          "ap50_95": 0.31511213056785403
+          "ap50": 0.6801228761876738,
+          "ap50_95": 0.3929078624131218
         },
         "per_class": {
           "pothole": {
-            "precision": 0.6568300613626991,
-            "recall": 0.45454545454545453,
-            "ap50": 0.5222770272670426,
-            "ap50_95": 0.21223890006156076
+            "precision": 0.578611332801277,
+            "recall": 0.5735759493670886,
+            "ap50": 0.572427134878797,
+            "ap50_95": 0.2809272899172347,
+            "n_gt": 1264
           },
           "alligator_crack": {
-            "precision": 0.6850049950335165,
-            "recall": 0.6340271000815921,
-            "ap50": 0.6877530476018967,
-            "ap50_95": 0.3645415573461396
+            "precision": 0.5489278752436647,
+            "recall": 0.7774710104914412,
+            "ap50": 0.7560232960219303,
+            "ap50_95": 0.4499334319230406,
+            "n_gt": 1811
           },
           "longitudinal_crack": {
-            "precision": 0.6569139105316197,
-            "recall": 0.5877364706754095,
-            "ap50": 0.6216991392207014,
-            "ap50_95": 0.3461580049780659
+            "precision": 0.4621473513294094,
+            "recall": 0.672077922077922,
+            "ap50": 0.6054136556767564,
+            "ap50_95": 0.3386492200307539,
+            "n_gt": 3388
           },
           "transverse_crack": {
-            "precision": 0.6316574333180751,
-            "recall": 0.5675316034597472,
-            "ap50": 0.5918200980656864,
-            "ap50_95": 0.28052630756176244
+            "precision": 0.4726123595505618,
+            "recall": 0.7186332087560064,
+            "ap50": 0.6614632578880629,
+            "ap50_95": 0.3643922854659127,
+            "n_gt": 1873
           },
           "ravelling": null,
           "patch": {
-            "precision": 0.6481247161861384,
-            "recall": 0.5975103734439834,
-            "ap50": 0.6215074325094939,
-            "ap50_95": 0.37209588289174145
+            "precision": 0.6481810115350488,
+            "recall": 0.814835471277189,
+            "ap50": 0.8052870364728223,
+            "ap50_95": 0.5306370847286673,
+            "n_gt": 1793
           },
           "edge_break": null
-        }
-      },
-      "weights_sha256": "0b5f5998d46e9f41edc4d223d7c3a899696df84ac1a586c3020a53ff7ef819b4",
-      "note": "Model A v3: RDD2022 street-level countries plus SVRDD (Zenodo 10100129, CC BY 4.0; patch = classes 5 and 6). 'test' is the India test split, identical to v1 and v2; 'all_country_test' is the pooled test split of all countries and SVRDD's Dongcheng district (includes patch)."
+        },
+        "n_images": 4432,
+        "n_boxes": 10129
+      }
     }
   }
 }

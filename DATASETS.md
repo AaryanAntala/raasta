@@ -2,7 +2,7 @@
 
 **To run the app you need none of these.** You need the trained weights and finished results (`data/weights`, `data/runs`,
 `data/corridors`, not in git: ask the team for the folder). The datasets below are only for retraining or re-checking.
-Data, weights and tokens are never committed. Every training dataset here allows commercial use (`docs/licences.md`).
+Data, weights and tokens are never committed. Licences: `docs/licences.md`.
 
 ## Training data
 | Dataset | Get it | Used for |
@@ -17,11 +17,11 @@ Data, weights and tokens are never committed. Every training dataset here allows
 Building the training sets:
 
     uv run raasta data model-a                 # Model A: RDD2022 street-level countries + SVRDD, and the India test split
-    uv run raasta data commercial              # markings, delineator, DORIE signs and guardrails
+    uv run raasta data detectors               # markings, delineator, DORIE signs and guardrails
     uv run raasta data mapillary-collect       # Mapillary images, detections, sign-type crops (network)
-    uv run raasta data mapillary-build --class traffic_sign --out data/datasets/commercial_v1/mly_signs
-    uv run raasta data mapillary-build --class crash_barrier --out data/datasets/commercial_v1/mly_barrier
-    uv run python scripts/train_commercial.py  # train, register and judge every model
+    uv run raasta data mapillary-build --class traffic_sign --out data/datasets/training_v1/mly_signs
+    uv run raasta data mapillary-build --class crash_barrier --out data/datasets/training_v1/mly_barrier
+    uv run python scripts/train_models.py      # train, register and judge every model
 
 ## Evaluation data (never trained on)
 | Dataset | Get it | Used for |
@@ -32,7 +32,7 @@ Building the training sets:
 | NH-48 Mapillary imagery | the Mapillary API, from the corridor file in `configs/corridors/` | the 25 km NH-48 corridor |
 
 ## Inputs fetched at run time (no download)
-Road geometry from OpenStreetMap (Overpass) and rainfall from the Open-Meteo archive (ERA5): the code fetches and caches them.
+Road geometry from OpenStreetMap (Overpass) and rainfall from ERA5 in the Copernicus Climate Data Store (CC BY 4.0; needs a free account that has accepted the licence of `reanalysis-era5-single-levels-timeseries`, token in `.env` as `CDSAPI_KEY`): the code fetches and caches them.
 
 ## Costs and statistics
 Tamil Nadu Highways Schedule of Rates 2024-25 (https://www.tnhighways.net/pdf/SOR_2024_25.pdf), Mumbai MCGM Road Works 2023
@@ -40,5 +40,5 @@ Tamil Nadu Highways Schedule of Rates 2024-25 (https://www.tnhighways.net/pdf/SO
 MoSPI GDP press note (https://www.mospi.gov.in/sites/default/files/press_release/NAD_PR_30may2025.pdf), MoRTH Road Accidents in India 2022
 (https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1973295): unit rates, GDP per capita and the crash baseline in `configs/`.
 
-No longer used (non-commercial terms): MTSD and Mapillary Vistas. Which model used what, with counts:
+No longer used: MTSD (CC BY-NC-SA 4.0) and Mapillary Vistas (research terms). Which model used what, with counts:
 `docs/datasets_trained_on.md`. Licences: `docs/licences.md`.

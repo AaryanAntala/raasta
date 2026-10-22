@@ -306,7 +306,8 @@ def match_requirements(
 
     A requirement is ``not_assessable`` (never ``missing``) when its window was not imaged, when the detectors
     cannot see its asset class yet (``blind``), or when it asks for a sign type while detected signs carry no type
-    and some sign stands in the window. With no sign of any kind in the window it is ``missing``.
+    and some sign stands in the window. With no sign of any kind in the window it is ``missing``. A one-sided barrier
+    requirement is ``not_assessable`` when a barrier was seen only on the opposite side of the window.
     """
     tol = cfg.pipeline.matching.tolerance_m
     min_cov = cfg.pipeline.matching.min_window_coverage
@@ -343,10 +344,16 @@ def match_requirements(
         cls = ASSET_CLASS[str(r.asset_type)]
         cand = assets[assets["class_name"] == cls]
         cand = cand[(cand["chainage_m"] >= lo - tol) & (cand["chainage_m"] <= hi + tol)]
+        other_side_seen = False
         if r.side in ("L", "R"):
+            other_side_seen = bool((cand["side"] != r.side).any())
             cand = cand[cand["side"] == r.side]
         untyped_sign_here = pd.notna(r.sign_type) and not sign_types_known and not cand.empty
-        if cls in blind or untyped_sign_here:
+        # barrier boxes are loose and one forward camera sees the far side badly (field audit: 4 of 7 NH-352 and 4 of 6
+        # NH-48 bridge-approach "missing" findings had a barrier in the photos): a barrier seen only on the other side
+        # is not evidence that this side has none
+        far_side_barrier = cls == "crash_barrier" and cand.empty and other_side_seen
+        if cls in blind or untyped_sign_here or far_side_barrier:
             rows.append(
                 {
                     **base,

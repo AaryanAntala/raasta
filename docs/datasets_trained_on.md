@@ -1,8 +1,8 @@
 # What each model was trained on (and what it was not)
 
-Last updated 22 October 2026 (commercial rebuild). Counts are from the dataset manifests (`manifest.json` next to each
-dataset under `data/datasets/`). Every model and every training dataset below allows commercial use
-(`docs/licences.md`); validation and test splits are never trained on.
+Last updated 22 October 2026. Counts are from the dataset manifests (`manifest.json` next to each
+dataset under `data/datasets/`). Licences:
+`docs/licences.md`. Validation and test splits are never trained on.
 
 ## Models in use
 
@@ -18,7 +18,7 @@ dataset under `data/datasets/`). Every model and every training dataset below al
 | **EgoBlur Gen2** | faces and licence plates (blurred before anything is stored or served) | not trained by us: Meta's released weights | |
 
 ## Retired (October 2026)
-The YOLOv8 models (Ultralytics, AGPL-3.0): Model A v3, Model B v1 (MTSD signs, non-commercial), Classifier C v1 (MTSD
+The YOLOv8 models (Ultralytics, AGPL-3.0): Model A v3, Model B v1 (MTSD signs, CC BY-NC-SA 4.0), Classifier C v1 (MTSD
 crops), Barrier v2 (partly Mapillary Vistas, research terms), the AHRV delineator, the Attain surface and wear models
 (switched off after the field check) and the YOLOv8s vehicle mask. Their ONNX exports are kept only to score them
 against their replacements (`training/incumbent.py`, `metrics/contest_*.json`).

@@ -4,10 +4,9 @@
 repository were written by the Vorpix Technologies team (Aaryan Antalam, Unnath, Ramya and Krishna). Third-party data,
 models and software are listed below and are used under their stated licences.
 
-**Commercial use.** Every model the application runs, and every dataset those models were trained on, is licensed
-for commercial use (commercial rebuild, October 2026). Each model carries `licence_tier: production` in
-`configs/models.yaml`, and a test (`tests/unit/test_models.py`) fails if one does not. This page reads the published
-licence terms; it is not legal advice. Get a legal review before selling.
+**Licence tiers.** Each model carries `licence_tier: production` in `configs/models.yaml`, and a test
+(`tests/unit/test_models.py`) fails if one does not. This page reads the published licence terms; it is not legal
+advice.
 
 ## Models
 
@@ -40,7 +39,7 @@ the retired YOLOv8 exports are read only by `training/incumbent.py` to score the
 | COCO 2017 (annotations CC BY 4.0) | evaluation only | vehicle-mask contest; never trained on by us |
 | ThirdEye Labs Indian Road Driving Dataset | CC BY 4.0 | dashcam corridors (credit shown in the application) |
 | OpenStreetMap | ODbL, © OpenStreetMap contributors | road geometry, junctions, bridges |
-| ERA5 (Copernicus) via Open-Meteo | CC BY 4.0 | rainfall |
+| ERA5 (Copernicus Climate Change Service), Climate Data Store | CC BY 4.0 ("Contains modified Copernicus Climate Change Service information") | rainfall |
 | MoRTH, MoSPI, state Schedules of Rates | public government documents | crash baseline, GDP, unit rates |
 | OpenFreeMap / OpenMapTiles | ODbL / CC BY 4.0 | basemap |
 | Open Images V7 (Google) | boxes CC BY 4.0; photos CC BY 2.0, checked per photo (authors in `ATTRIBUTION.csv` with the data) | tunnel lamp detector training |
@@ -48,7 +47,7 @@ the retired YOLOv8 exports are read only by `training/incumbent.py` to score the
 | Vänersborg Bridge monitoring data (Leander et al., Data in Brief 51:109729, Zenodo 8300495) | CC BY 4.0 | bridge monitoring tests and demo |
 | Route 345 Bridge data (Whelan, Gangone, Janoyan; Zenodo 13737790) | CC BY 4.0 | bridge monitoring tests and demo |
 
-No longer used: MTSD (CC BY-NC-SA 4.0, non-commercial) and Mapillary Vistas (research terms). Mapillary detections
+No longer used: MTSD (CC BY-NC-SA 4.0) and Mapillary Vistas (research terms). Mapillary detections
 are model output, not human labels; the share-alike term of CC BY-SA applies to the data, and the attribution above
 is kept wherever it is used.
 
@@ -66,6 +65,7 @@ is kept wherever it is used.
 | React, Vite, TypeScript, MapLibre GL JS | MIT / BSD | web application |
 | GeoPandas, Shapely, PyProj, SciPy, pandas, NumPy, Pillow | BSD / HPND | geometry, numerics, images |
 | Google OR-Tools | Apache-2.0 | budget optimisation |
+| cdsapi (ECMWF) | Apache-2.0 | rainfall from the Copernicus Climate Data Store |
 | OpenCV | Apache-2.0 | frames, blur |
 
 ## Standards referenced

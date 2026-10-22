@@ -1,16 +1,16 @@
-# Raasta: commercial-ready rebuild plan
+# Raasta: model rebuild plan
 
 21 October 2026
 
 ## Why we are doing this
 
-We want to sell Raasta as our own product, and today three things stop us. We will replace them without making the app worse.
+Three parts of the current models carry licence terms we cannot build on. We will replace them without making the app worse.
 
-- **MTSD** (Mapillary Traffic Sign Dataset) is non-commercial (CC BY-NC-SA 4.0). Our sign detector (Model B) and sign-type
+- **MTSD** (Mapillary Traffic Sign Dataset) is licensed CC BY-NC-SA 4.0. Our sign detector (Model B) and sign-type
   classifier (Classifier C) are trained on it.
 - **Mapillary Vistas** has research-only terms. Our crash-barrier model is partly trained on it.
 - **Ultralytics YOLOv8** is AGPL-3.0, and so are its COCO starting weights. Every detector we have is built with it.
-  Selling under AGPL means publishing our source code or buying an Ultralytics licence.
+  AGPL requires publishing our source code unless we buy an Ultralytics licence.
 
 **The bar:** the new app must be at least as accurate and close to as fast as today, measured the same way (see "How we
 prove it is as good"). No vision-language models (VLMs) in this plan.
@@ -34,14 +34,14 @@ engineer accepts or rejects every item; the model never decides alone.
 | 10 | Web app | Map, strip chart, review queue, budget planner, video upload | React 19, Vite, TypeScript, MapLibre |
 | 11 | Storage and hosting | Results saved as files; one cloud server | Parquet / GeoParquet, Docker, AWS, Caddy |
 
-Only steps 2 and 3 change in this plan. The rest already uses commercial-friendly open-source libraries (MIT, BSD, Apache).
+Only steps 2 and 3 change in this plan. The rest already uses permissively licensed open-source libraries (MIT, BSD, Apache).
 
 ## What we use today
 
-Three of the six models in use rest on data we cannot sell with, and all six are built on Ultralytics (AGPL). Every model
+Three of the six models in use rest on data whose licence we cannot build on, and all six are built on Ultralytics (AGPL). Every model
 is YOLOv8s, started from Ultralytics' COCO weights.
 
-| Model | Finds | Trained on | Data OK to sell? | Audit, 8 Oct (NH-352 / NH-48) |
+| Model | Finds | Trained on | Data licence OK? | Audit, 8 Oct (NH-352 / NH-48) |
 |---|---|---|---|---|
 | Model A v3 | Potholes, 3 crack types | RDD2022 + SVRDD | Yes (CC BY 4.0) | Good on dashcam, weaker on Mapillary |
 | Model B v1 | Traffic signs, faded markings | MTSD + RDD2022 India | **No** (MTSD) | Signs 8/15 and 6/16; markings 9/16 |
@@ -56,7 +56,7 @@ Other data in the app:
 - **Map and weather:** OpenStreetMap (ODbL) and ERA5 rainfall (CC BY 4.0).
 - **Costs and statistics:** Tamil Nadu and Mumbai Schedules of Rates, MoRTH, MoSPI (public documents).
 
-None of these block a sale.
+None of these is a licence problem.
 
 ## New models
 
@@ -65,7 +65,7 @@ We replace every YOLO model with Apache 2.0 models: **RF-DETR** for detection an
 
 | Job | New model | Licence | Why |
 |---|---|---|---|
-| Potholes and cracks | RF-DETR Small or Medium, detection | Apache 2.0 | Best accuracy for its speed among detectors we can sell |
+| Potholes and cracks | RF-DETR Small or Medium, detection | Apache 2.0 | Best accuracy for its speed among permissively licensed detectors |
 | Traffic signs | RF-DETR Medium, detection, higher input resolution | Apache 2.0 | Signs are small and far; we train at 960 px today |
 | Sign type (16 IRC types) | DINOv2-Small + a trained classification layer | Apache 2.0 | Strong with a few thousand labelled crops |
 | Crash barriers | RF-DETR Seg Small or Medium, segmentation | Apache 2.0 | Barriers are long and thin, so outlines fit better than boxes; gives barrier length |
@@ -109,7 +109,7 @@ CPU (13.9 against 26.3 images per second). Ways to close the gap:
 - **Avoid:**
     - All Ultralytics models (YOLOv5, v8, 11, 12 and their RT-DETR): AGPL.
     - YOLOv7 and YOLOv9: GPL.
-    - YOLO-NAS: weights are non-commercial.
+    - YOLO-NAS: weights have a restrictive licence.
     - RF-DETR XL, 2XL, Atto, Femto, Pico: Roboflow PML.
     - DINOv3: custom licence.
 
@@ -120,11 +120,11 @@ labels on the ThirdEye dashcam footage** will be the main data; the open sets be
 
 Licence key:
 
-- **Yes** = commercial use allowed; only a credit line is needed (CC BY 4.0, MIT, Apache).
-- **Check** = commercial use allowed, but there is an extra condition, or something we could not confirm.
+- **Yes** = allowed; only a credit line is needed (CC BY 4.0, MIT, Apache).
+- **Check** = allowed, but there is an extra condition, or something we could not confirm.
 - **No** = do not use.
 
-| Job | Dataset | What it gives | OK to sell? |
+| Job | Dataset | What it gives | Licence OK? |
 |---|---|---|---|
 | Potholes, cracks | [RDD2022](https://figshare.com/articles/dataset/21431547) | About 38k damage photos, 6 countries incl. India | Yes |
 | Potholes, cracks | SVRDD (Zenodo 10100129) | 8,000 Beijing street-view photos | Yes |
@@ -151,7 +151,7 @@ Licence key:
 
 **Do not use:**
 
-- **For training:** MTSD, Mapillary Vistas, BDD100K, Cityscapes, IDD, TT100K and GTSRB (non-commercial or no clear licence).
+- **For training:** MTSD, Mapillary Vistas, BDD100K, Cityscapes, IDD, TT100K and GTSRB (non-open or research-only terms, or no clear licence).
 - **IRTSD and the Indian Traffic Sign Benchmark:** IEEE DataPort subscription, no open licence.
 - **Indistreet2K25:** embargoed until 2030.
 - **The Hugging Face "Indian-Traffic-Sign-Classification" set:** image source unknown.
@@ -211,7 +211,7 @@ The first contest, RF-DETR Small against today's Model A, tells us whether the p
 4. Set up CVAT and pre-select ThirdEye frames for labelling while steps 1–3 run.
 5. Update `configs/models.yaml`, `DATASETS.md` and `docs/licences.md`, then remove Ultralytics from the code.
 
-This plan reads the published licence terms; it is not legal advice. Get a legal review before selling.
+This plan reads the published licence terms; it is not legal advice.
 
 ## Sources
 

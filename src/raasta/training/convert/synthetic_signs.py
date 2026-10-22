@@ -1,4 +1,4 @@
-"""Synthetic sign-type crops from Indian road-sign drawings (commercial rebuild plan).
+"""Synthetic sign-type crops from Indian road-sign drawings (model rebuild plan).
 
 Mapillary's mapped signs give few crops of the rarer IRC sign types (hairpin, reverse bend, level crossing ...). The
 drawings of Indian road signs on Wikimedia Commons fill the gap: each is pasted onto a real road frame and cut out

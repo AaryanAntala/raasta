@@ -1,4 +1,4 @@
-"""Head-to-head check of a candidate detector against the model it would replace (commercial rebuild plan).
+"""Head-to-head check of a candidate detector against the model it would replace (model rebuild plan).
 
 Both models are loaded the way the app serves them (ONNX Runtime) and judged by ``training/evaluate.py`` on the same
 splits, so the comparison does not depend on which library trained either model. CPU speed is measured on the CPU

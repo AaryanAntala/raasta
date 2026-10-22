@@ -13,7 +13,7 @@ from raasta.core.config import Config, SupplementEntry, VehicleMask, default_con
 from raasta.models.registry import blind_classes, detector_roles
 from raasta.stages.s03_detect import mask_vehicles, merge_supplements
 from raasta.training.convert.common import ImageRecord
-from raasta.training.convert.open_sets import dedupe, rod_files_to_fetch
+from raasta.training.convert.open_sets import dedupe
 from raasta.video import (
     Fix,
     VideoError,
@@ -216,16 +216,6 @@ def test_dedupe_keeps_the_newer_subset_and_groups_near_duplicates(tmp_path: Path
     kept, n = dedupe(recs, hash_of=lambda p: hashes[p.stem])
     assert n == 1 and [r.key for r in kept] == ["a2", "b1", "b2"]
     assert kept[1].group == kept[2].group  # within-subset near-duplicates share a split
-
-
-def test_rod_selection_takes_every_guard_rail_image() -> None:
-    texts = {
-        f"train/labels/{k}.txt": ("13 0.5 0.5 0.1 0.1\n" if k % 4 == 0 else "2 0.5 0.5 0.1 0.1\n")
-        for k in range(40)
-    }
-    picked = rod_files_to_fetch(texts, guard_rail_id=13, background_every=10)
-    pos = [p for p in texts if texts[p].startswith("13")]
-    assert set(pos) <= set(picked) and len(picked) == len(pos) + 3
 
 
 # ------------------------------------------------------------------ upload API

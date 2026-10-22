@@ -465,12 +465,12 @@ STEP_LABELS = {
     "frames": "Cutting frames from the video",
     "road": "Finding the road in OpenStreetMap",
     "ingest": "Placing frames on the road and checking them",
-    "privacy": "Blurring people and vehicles",
+    "privacy": "Blurring faces and number plates",
     "detect A": "Finding pavement damage",
-    "detect B": "Finding signs and markings",
-    "detect surface": "Finding ravelling and patches",
-    "detect delineator": "Finding delineator posts",
+    "detect B": "Finding traffic signs",
+    "detect markings": "Finding faded lane markings",
     "detect barrier": "Finding crash barriers",
+    "detect delineator": "Finding delineator posts",
     "vehicles": "Ignoring boxes on vehicles",
     "signs": "Reading sign types",
     "analysis": "Rating, forecasting, checking rules and planning works",
@@ -695,7 +695,7 @@ def eval_recall(
 def data_mapillary_collect(
     cache: Annotated[
         Path, typer.Option(help="Cache folder for images, detections and crops.")
-    ] = Path("data/cache/mapillary_commercial"),
+    ] = Path("data/cache/mapillary_training"),
     per_area: Annotated[
         int, typer.Option(help="Images with a sign (and with a barrier) per area.")
     ] = 300,
@@ -723,7 +723,7 @@ def data_mapillary_build(
     cls: Annotated[str, typer.Option("--class", help="traffic_sign or crash_barrier.")],
     out: Annotated[Path, typer.Option(help="Dataset folder to write.")],
     cache: Annotated[Path, typer.Option(help="The mapillary-collect cache.")] = Path(
-        "data/cache/mapillary_commercial"
+        "data/cache/mapillary_training"
     ),
     dorie_root: Annotated[
         Path | None, typer.Option("--dorie", help="DORIE folder to add; omit to leave it out.")
@@ -739,8 +739,8 @@ def data_mapillary_build(
     typer.echo(f"{cls}: images {dict(m.n_images)} boxes {m.boxes_per_class}")
 
 
-@data_app.command("commercial")
-def data_commercial(
+@data_app.command("detectors")
+def data_detectors(
     rdd: Annotated[
         Path, typer.Option(help="Folder with one RDD2022 country per subfolder.")
     ] = Path("data/raw/rdd2022/countries"),
@@ -751,19 +751,19 @@ def data_commercial(
         "data/raw/dorie/DORIE"
     ),
     out: Annotated[Path, typer.Option(help="Output folder (one dataset per subfolder).")] = Path(
-        "data/datasets/commercial_v1"
+        "data/datasets/training_v1"
     ),
     only: Annotated[
         list[str] | None, typer.Option(help="Datasets to write (repeatable); default all.")
     ] = None,
     config_dir: Annotated[Path | None, typer.Option("--config-dir")] = None,
 ) -> None:
-    """Single-class training data of the commercial detectors: faded markings, delineators, signs, barriers."""
-    from raasta.training.convert import commercial_data
+    """Single-class training data of the detectors: faded markings, delineators, signs, barriers."""
+    from raasta.training.convert import detector_data
 
     cfg = load_config(config_dir)
-    done = commercial_data.build(
-        rdd, ahrv, dorie_root, out, cfg, tuple(only) if only else commercial_data.DATASETS
+    done = detector_data.build(
+        rdd, ahrv, dorie_root, out, cfg, tuple(only) if only else detector_data.DATASETS
     )
     for name, m in done.items():
         typer.echo(f"{name}: images {dict(m.n_images)} boxes {m.boxes_per_class}")

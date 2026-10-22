@@ -1,4 +1,4 @@
-"""Face and licence-plate boxes from Meta's EgoBlur Gen2 (Apache 2.0; PLAN §8.3, commercial rebuild plan).
+"""Face and licence-plate boxes from Meta's EgoBlur Gen2 (Apache 2.0; PLAN §8.3, model rebuild plan).
 
 EgoBlur Gen2 is two Detectron2 Faster R-CNN detectors, one for faces and one for plates, shipped as TorchScript files.
 They need PyTorch and torchvision (whose operators the files call) but not Detectron2. ``EgoBlur`` reproduces the
