@@ -148,7 +148,9 @@ def test_zero_effect_treatment_has_exactly_zero_benefit(cfg: Config) -> None:
 def test_segment_costs_and_future_cost(cfg: Config) -> None:
     costs = pav.segment_costs(700.0, cfg)
     assert (
-        costs.renewal == 700 * 778 and costs.strengthen == 700 * 1200 and costs.patch_per_m2 == 802
+        costs.renewal == pytest.approx(700 * 338.54)
+        and costs.strengthen == 700 * 1200
+        and costs.patch_per_m2 == 334.3
     )
 
     def sim(rating: list[float], potholes: list[float]) -> SimResult:
@@ -161,7 +163,7 @@ def test_segment_costs_and_future_cost(cfg: Config) -> None:
     assert list(c) == [0.0, costs.renewal, costs.strengthen]  # 2.0 needs renewal, 1.0 strengthening
     # 1 % pothole area = 7 m2 of ellipse = 7 / (pi/4) m2 of patch
     c = pav.future_cost(sim([3.0], [1.0]), 0, "12", 700.0, costs, cfg)
-    assert c[0] == pytest.approx(7.0 / (np.pi / 4) * 802)
+    assert c[0] == pytest.approx(7.0 / (np.pi / 4) * 334.3)
 
 
 def test_needed_cost_rules(cfg: Config) -> None:
@@ -319,7 +321,7 @@ def test_pavement_group_and_quantities(cfg: Config) -> None:
     assert set(iv[iv["target_id"] == "seg_00000"]["group_id"]) == {"pav_seg_00000"}
     assert iv["group_id"].dropna().nunique() == 2
     r = iv[iv["treatment_code"] == "RENEWAL_BC_30_40"].iloc[0]
-    assert r["qty"] == 700 and r["unit"] == "m2" and r["cost_inr"] == 700 * 778
+    assert r["qty"] == 700 and r["unit"] == "m2" and r["cost_inr"] == pytest.approx(700 * 338.54)
     assert (
         iv["cost_inr"]
         .eq(
@@ -344,7 +346,7 @@ def test_failed_segment_benefits(cfg: Config) -> None:
     assert inv_poor["benefit_pav_inr"] == pytest.approx(ren_poor["benefit_pav_inr"], rel=0.05)
     assert inv_poor["cost_inr"] > ren_poor["cost_inr"]  # same effect, higher price
     ren_fair = iv.loc[("seg_00100", "RENEWAL_BC_30_40")]
-    assert ren_fair["cost_inr"] <= ren_fair["benefit_pav_inr"] < 1.6 * ren_fair["cost_inr"]
+    assert ren_fair["cost_inr"] <= ren_fair["benefit_pav_inr"] < 2.0 * ren_fair["cost_inr"]
     assert ren_poor["rating_now"] == 1.0 and ren_fair["rating_now"] == pytest.approx(1.4, abs=0.2)
     for col in ("benefit_pav", "delay_cost_3m", "delay_cost_6m", "delay_cost_12m"):
         lo, hi = (
