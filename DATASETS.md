@@ -2,7 +2,7 @@
 
 **To run the app you need none of these.** You need the trained weights and finished results (`data/weights`, `data/runs`,
 `data/corridors`, not in git: ask the team for the folder). The datasets below are only for retraining or re-checking.
-Data, weights and tokens are never committed. Every training dataset here allows commercial use (`docs/licences.md`).
+Data, weights and tokens are never committed. Licences: `docs/licences.md`.
 
 ## Training data
 | Dataset | Get it | Used for |
@@ -17,11 +17,11 @@ Data, weights and tokens are never committed. Every training dataset here allows
 Building the training sets:
 
     uv run raasta data model-a                 # Model A: RDD2022 street-level countries + SVRDD, and the India test split
-    uv run raasta data commercial              # markings, delineator, DORIE signs and guardrails
+    uv run raasta data detectors               # markings, delineator, DORIE signs and guardrails
     uv run raasta data mapillary-collect       # Mapillary images, detections, sign-type crops (network)
-    uv run raasta data mapillary-build --class traffic_sign --out data/datasets/commercial_v1/mly_signs
-    uv run raasta data mapillary-build --class crash_barrier --out data/datasets/commercial_v1/mly_barrier
-    uv run python scripts/train_commercial.py  # train, register and judge every model
+    uv run raasta data mapillary-build --class traffic_sign --out data/datasets/training_v1/mly_signs
+    uv run raasta data mapillary-build --class crash_barrier --out data/datasets/training_v1/mly_barrier
+    uv run python scripts/train_models.py      # train, register and judge every model
 
 ## Evaluation data (never trained on)
 | Dataset | Get it | Used for |
@@ -40,5 +40,5 @@ Tamil Nadu Highways Schedule of Rates 2024-25 (https://www.tnhighways.net/pdf/SO
 MoSPI GDP press note (https://www.mospi.gov.in/sites/default/files/press_release/NAD_PR_30may2025.pdf), MoRTH Road Accidents in India 2022
 (https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1973295): unit rates, GDP per capita and the crash baseline in `configs/`.
 
-No longer used (non-commercial terms): MTSD and Mapillary Vistas. Which model used what, with counts:
+No longer used: MTSD (CC BY-NC-SA 4.0) and Mapillary Vistas (research terms). Which model used what, with counts:
 `docs/datasets_trained_on.md`. Licences: `docs/licences.md`.

@@ -1,6 +1,6 @@
-"""Signs, crash barriers and sign-type crops from Mapillary on Indian highways (commercial rebuild plan).
+"""Signs, crash barriers and sign-type crops from Mapillary on Indian highways (model rebuild plan).
 
-Mapillary imagery, its per-image detections and its map features are CC BY-SA 4.0: commercial use is allowed with the
+Mapillary imagery, its per-image detections and its map features are CC BY-SA 4.0, used with the
 attribution "© Mapillary contributors, CC BY-SA" (docs/licences.md). The detections are Mapillary's own model output,
 not human labels, so the detectors trained on them inherit Mapillary's misses (small, distant signs) and are judged
 on held-out areas and on the 8 October field audit.

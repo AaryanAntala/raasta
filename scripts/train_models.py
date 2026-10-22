@@ -1,12 +1,12 @@
-"""Train, register and judge the commercial models in one queue (commercial rebuild plan).
+"""Train, register and judge every model in one queue (model rebuild plan).
 
 Every model is trained on the local GPU, one after another; after each one the ONNX export is written into
 configs/models.yaml (``raasta train register``: files, sha256, validation best-F1 thresholds). A failed step is
 logged and the queue moves on to the next model; the summary at the end lists every step's outcome. Comparisons with
 the retired YOLOv8 models are separate (``raasta eval contest``).
 
-    uv run python scripts/train_commercial.py            # every step
-    uv run python scripts/train_commercial.py --only signs barrier
+    uv run python scripts/train_models.py            # every step
+    uv run python scripts/train_models.py --only signs barrier
 
 Model A's training is run separately (``raasta train rfdetr``, Contest 1); ``model_a`` here finalises its best
 checkpoint (``--finalize-from``) and registers it. Logs: ``data/weights/_queue/<step>.log``.
@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 
 DS = "data/datasets"
-CV = f"{DS}/commercial_v1"
+CV = f"{DS}/training_v1"
 W = "data/weights"
 
 

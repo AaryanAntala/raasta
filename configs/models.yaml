@@ -1,6 +1,5 @@
-# Model registry (PLAN §0 rule 8, §5.2.5; commercial rebuild plan). Weights are never committed; paths point into
-# data/weights/. Every model is licensed for commercial use and trained only on commercially usable data
-# (docs/licences.md). The app runs the ONNX exports (onnx_weights); weights are the native PyTorch files they were
+# Model registry (PLAN §0 rule 8, §5.2.5; model rebuild plan). Weights are never committed; paths point into
+# data/weights/. Licences of every model and its training data: docs/licences.md. The app runs the ONNX exports (onnx_weights); weights are the native PyTorch files they were
 # exported from, kept for provenance. A role without onnx_weights is not trained yet and cannot be loaded.
 # Thresholds (default_conf, class_conf) are each class's best-F1 score on its model's validation split, set when the
 # model is registered (training/register.py), never tuned on the held-out corridors.
@@ -17,7 +16,7 @@ registry:
     recall_target: {pothole: 0.85}
     licence_tier: production
     # Patch is learned from SVRDD but not field-checked (2 boxes on NH-352); ravelling and edge break have no
-    # commercially usable training data.
+    # usable training data.
     untrained_classes: [ravelling, patch, edge_break]
     imgsz: 640
   B:   # traffic signs: RF-DETR Medium on Mapillary detections on Indian highways (CC BY-SA 4.0) + DORIE (CC BY 4.0)
@@ -47,14 +46,14 @@ registry:
     default_conf: 0.0
     licence_tier: production
     imgsz: 224
-  D:   # sign and barrier condition: no commercially usable training data yet
+  D:   # sign and barrier condition: no usable training data yet
     task: classify
     backend: dinov2
     labels: null   # sign_condition / barrier_condition from taxonomy.yaml
     default_conf: 0.0
     licence_tier: production
     imgsz: 224
-  E:   # drainage: no commercially usable training data yet
+  E:   # drainage: no usable training data yet
     task: classify
     backend: dinov2
     labels: null   # drainage_labels from taxonomy.yaml

@@ -1,4 +1,4 @@
-"""ONNX Runtime backend for RF-DETR detectors (Roboflow, Apache 2.0; commercial rebuild plan).
+"""ONNX Runtime backend for RF-DETR detectors (Roboflow, Apache 2.0; model rebuild plan).
 
 RF-DETR is a DETR-style detector: each of its queries gives one box and an independent sigmoid score per class slot,
 and there is no NMS. The exported graph (``training/train_rfdetr.py``) takes one ``(1, 3, S, S)`` image and returns

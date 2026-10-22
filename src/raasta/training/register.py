@@ -1,4 +1,4 @@
-"""Put a trained model into ``configs/models.yaml`` (commercial rebuild plan).
+"""Put a trained model into ``configs/models.yaml`` (model rebuild plan).
 
 ``register`` reads a training run's outputs (``<run>.pth``, ``<run>.onnx``, ``<run>_metrics.json``) and writes, in the
 role's block of models.yaml, the native weights and the ONNX export with their sha256 and the score thresholds:

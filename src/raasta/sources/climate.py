@@ -2,7 +2,7 @@
 
 ERA5 reanalysis hourly total precipitation, 1995-2024, at the ERA5 grid point nearest the corridor's midpoint, from
 the Copernicus Climate Change Service (C3S) Climate Data Store, dataset ``reanalysis-era5-single-levels-timeseries``
-(CC BY 4.0, commercial use allowed). Hours are moved to Indian time (UTC+5:30) and summed per calendar month, then
+(CC BY 4.0). Hours are moved to Indian time (UTC+5:30) and summed per calendar month, then
 averaged over the years. HDM-4 uses MMP, the mean monthly precipitation (annual total / 12). IMD gridded rainfall is
 the Indian reference and can replace this source.
 

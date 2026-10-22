@@ -1,7 +1,7 @@
-# New models: results (commercial rebuild, 22 October 2026)
+# New models: results (22 October 2026)
 
-Every model the application runs is now licensed for commercial use and trained only on commercially usable data.
-The Ultralytics YOLO models (AGPL-3.0) and the non-commercial datasets (MTSD, Mapillary Vistas) are gone.
+Every model the application runs is now an RF-DETR, DINOv2 or EgoBlur model (all Apache-2.0).
+The Ultralytics YOLO models (AGPL-3.0) and the MTSD and Mapillary Vistas training data are gone.
 Sources of every number below: `data/weights/<model>/<run>_metrics.json`, `metrics/contest_model_a.json`,
 `metrics/contest_vehicle_mask_nano.json`.
 
@@ -14,7 +14,7 @@ Sources of every number below: `data/weights/<model>/<run>_metrics.json`, `metri
 | Sign type (16 IRC types) | YOLOv8s-cls, MTSD | **DINOv2-Small + linear layer** | accuracy **0.81**, macro F1 0.81 | accuracy **0.95**, macro F1 **0.85** |
 | Vehicle mask | YOLOv8s COCO, 960 px | **RF-DETR Nano COCO**, 384 px | vehicle AP50 0.709, 142 ms/frame | vehicle AP50 **0.756**, **84 ms**/frame |
 | Faded markings | part of YOLOv8s Model B (MTSD + RDD) | **RF-DETR Small**, own detector | (not compared) | test AP50 **0.821** |
-| Traffic signs | part of YOLOv8s Model B (MTSD) | **RF-DETR Medium** | (not comparable: MTSD is non-commercial) | test AP50 0.430 (held-out areas) |
+| Traffic signs | part of YOLOv8s Model B (MTSD) | **RF-DETR Medium** | (not comparable: different test data) | test AP50 0.430 (held-out areas) |
 | Crash barriers | YOLOv8s (Vistas + Mapillary) | **RF-DETR Small** | (not compared) | test AP50 0.563, precision 0.85 at best F1 |
 | Delineator posts | YOLOv8s (AHRV) | **RF-DETR Small** | (not compared) | test AP50 **0.705**, precision 0.89 at best F1 |
 | Faces and plates | none (COCO person/vehicle box blur) | **Meta EgoBlur Gen2** | | runs on every frame |
@@ -67,7 +67,7 @@ left unlabelled on purpose (the 8 October human audit found they were most of th
 | Test (unseen areas) | 0.430 | 0.217 | 0.54 / 0.41 |
 
 The weakest model: the labels are Mapillary's machine detections, not human boxes, and it trained for 6 epochs to meet
-the deadline. It improves with a longer run (`uv run python scripts/train_commercial.py --only signs` with more epochs)
+the deadline. It improves with a longer run (`uv run python scripts/train_models.py --only signs` with more epochs)
 and more Mapillary areas.
 
 ## Classifier C: sign type (DINOv2-Small, last 4 blocks fine-tuned, 224 px)
@@ -158,7 +158,7 @@ suite passes.
 - **Signs:** trained on Mapillary's machine labels, so they inherit its misses on small, distant signs; held-out test
   AP50 is 0.43. A longer training run and more areas are the next improvement.
 - **Short schedules:** signs, barriers and delineators were trained for 6 to 10 epochs to meet the deadline. Longer
-  runs overnight would improve them; the command is the same (`scripts/train_commercial.py`).
+  runs overnight would improve them; the command is the same (`scripts/train_models.py`).
 - **Pretrained weights:** the detectors start from RF-DETR's COCO-pretrained weights (Apache-2.0). Treating trained
   weights as separate from their training images is industry practice but not settled law; include it in the legal
   review.
@@ -168,6 +168,6 @@ suite passes.
 ## Reproducing
 
     uv run raasta data model-a                 # Model A data
-    uv run raasta data commercial              # markings, delineators, DORIE signs and guardrails
+    uv run raasta data detectors               # markings, delineators, DORIE signs and guardrails
     uv run raasta data mapillary-collect       # Mapillary images, detections, sign crops (needs MAPILLARY_TOKEN)
-    uv run python scripts/train_commercial.py  # train every model and write it into configs/models.yaml
+    uv run python scripts/train_models.py      # train every model and write it into configs/models.yaml

@@ -1,4 +1,4 @@
-"""Detector evaluation and CPU timing that do not depend on how a model was trained (commercial rebuild plan).
+"""Detector evaluation and CPU timing that do not depend on how a model was trained (model rebuild plan).
 
 Every candidate is judged through the same code path the app uses (a ``Detector`` from ``models/``), on the same
 YOLO-format split, with the COCO evaluation of ``pycocotools``, so an Ultralytics model and an RF-DETR model are scored

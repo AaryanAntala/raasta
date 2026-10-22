@@ -4,10 +4,9 @@
 repository were written by the Vorpix Technologies team (Aaryan Antalam, Unnath, Ramya and Krishna). Third-party data,
 models and software are listed below and are used under their stated licences.
 
-**Commercial use.** Every model the application runs, and every dataset those models were trained on, is licensed
-for commercial use (commercial rebuild, October 2026). Each model carries `licence_tier: production` in
-`configs/models.yaml`, and a test (`tests/unit/test_models.py`) fails if one does not. This page reads the published
-licence terms; it is not legal advice. Get a legal review before selling.
+**Licence tiers.** Each model carries `licence_tier: production` in `configs/models.yaml`, and a test
+(`tests/unit/test_models.py`) fails if one does not. This page reads the published licence terms; it is not legal
+advice.
 
 ## Models
 
@@ -43,7 +42,7 @@ the retired YOLOv8 exports are read only by `training/incumbent.py` to score the
 | MoRTH, MoSPI, state Schedules of Rates | public government documents | crash baseline, GDP, unit rates |
 | OpenFreeMap / OpenMapTiles | ODbL / CC BY 4.0 | basemap |
 
-No longer used: MTSD (CC BY-NC-SA 4.0, non-commercial) and Mapillary Vistas (research terms). Mapillary detections
+No longer used: MTSD (CC BY-NC-SA 4.0) and Mapillary Vistas (research terms). Mapillary detections
 are model output, not human labels; the share-alike term of CC BY-SA applies to the data, and the attribution above
 is kept wherever it is used.
 

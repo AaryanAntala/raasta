@@ -1,4 +1,4 @@
-"""Train, export and evaluate one RF-DETR detector (Roboflow, Apache 2.0; commercial rebuild plan).
+"""Train, export and evaluate one RF-DETR detector (Roboflow, Apache 2.0; model rebuild plan).
 
 ``train_rfdetr`` fine-tunes an Apache-licensed RF-DETR size (Nano, Small, Medium or Large; the PML-licensed sizes are
 refused) from its COCO weights on a YOLO-format dataset written by ``training/convert`` (``data.yaml`` with

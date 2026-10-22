@@ -1,4 +1,4 @@
-"""RF-DETR ONNX backend (commercial rebuild plan): pre-processing, decoding, metadata and the registry entry.
+"""RF-DETR ONNX backend (model rebuild plan): pre-processing, decoding, metadata and the registry entry.
 
 No trained weights are needed: a tiny ONNX graph returns fixed ``dets``/``labels`` tensors. Where the ``rfdetr``
 package is installed, pre-processing and decoding are also compared with RF-DETR's own implementation.

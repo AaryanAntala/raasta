@@ -1,7 +1,7 @@
 """Decoding of the retired YOLOv8 ONNX exports, kept only to benchmark them against their replacements.
 
 Models A, B, Classifier C, the supplements and the vehicle mask were Ultralytics YOLOv8 models (AGPL-3.0, trained
-partly on non-commercial data). They are no longer part of the app; ``training/contest.py`` still scores their ONNX
+partly on MTSD, CC BY-NC-SA 4.0). They are no longer part of the app; ``training/contest.py`` still scores their ONNX
 exports on the same splits as the RF-DETR candidates, so every replacement is judged against what it replaces.
 Nothing in ``raasta`` outside ``training`` imports this module.
 

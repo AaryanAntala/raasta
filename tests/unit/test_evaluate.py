@@ -1,4 +1,4 @@
-"""Library-independent detector evaluation, CPU timing and the contest verdict (commercial rebuild plan)."""
+"""Library-independent detector evaluation, CPU timing and the contest verdict (model rebuild plan)."""
 
 from __future__ import annotations
 

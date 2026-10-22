@@ -1,4 +1,4 @@
-"""Training data of the commercial detectors (commercial rebuild plan): every source is licensed for commercial use.
+"""Training data of the single-class detectors (model rebuild plan).
 
 Each detector gets its own single-class YOLO dataset under ``<out>/<name>``:
 
