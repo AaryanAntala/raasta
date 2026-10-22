@@ -1,0 +1,37 @@
+{
+  "cache_key": "6708ea07d983166b45a3d1d7b324fbeaae17785f4bf9a4292d6cd99390d60533",
+  "code_version": "0093127dcb223c7b",
+  "config_sections": {
+    "models": "0a745a5af3c5d01f127252f9a6e6a770403b847fb6e79b5719e726c7ddf36317"
+  },
+  "finished_at": "2026-10-08T05:59:22+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "491ed41"
+  },
+  "inputs": {
+    "images": "ff5bf02020e0123dbed73d9784e7aeb9bcdc4065717705cf7f65f15ae2b0dffb",
+    "images_qc": "7dbfed79ef3b8da5ca7e305cbb44f6462207384a88dc30ff7d669c711780a4b6"
+  },
+  "name": "blur",
+  "outputs": {
+    "blur_log": {
+      "file": "blur_log.parquet",
+      "kind": "artefact",
+      "rows": 2514,
+      "sha256": "d14d41d7590122342528afe817d2f49954b87cb99c07e688664e3882c21d9598"
+    },
+    "images_blurred": {
+      "bytes": 613964363,
+      "files": 2514,
+      "kind": "extra",
+      "sha256": "1d665af2f5d7cd05190b6b1a110ac7e63c6e71e166fda06cf9f9494da688c65e"
+    }
+  },
+  "seconds": 38.287,
+  "stage_id": "S02",
+  "started_at": "2026-10-08T05:58:43+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

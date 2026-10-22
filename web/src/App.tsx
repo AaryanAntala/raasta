@@ -11,6 +11,9 @@ import ResurveyView from "./views/ResurveyView";
 import SectionsView from "./views/SectionsView";
 import AboutView from "./views/AboutView";
 import BridgeView from "./views/BridgeView";
+import MonitoringView from "./views/MonitoringView";
+import TunnelView from "./views/TunnelView";
+import VerificationView from "./views/VerificationView";
 import AddCorridorView from "./views/AddCorridorView";
 import ChangesView from "./views/ChangesView";
 import HomeView from "./views/HomeView";
@@ -43,7 +46,7 @@ export default function App() {
       <div className="workspace">
         <TopBar title={title} corridors={corridors} corridorId={corridorId} onCorridor={open} corridor={corridor} />
         <main className={tab === "corridor" ? "content fill" : "content"} id="main">
-          {tab === "bridge" ? <BridgeView /> : tab === "add" ? (
+          {tab === "bridge" ? <BridgeView /> : tab === "verify" ? <VerificationView /> : tab === "monitor" ? <MonitoringView /> : tab === "tunnel" ? <TunnelView /> : tab === "add" ? (
             <AddCorridorView onAdded={(id) => {
               setCorridorId(id);
               setReload((n) => n + 1);

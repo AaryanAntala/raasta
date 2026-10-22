@@ -1,0 +1,31 @@
+{
+  "cache_key": "d09ad8fa1e18cb5406a53a6a93b2d7ddd5ef87657ce3f0c6fffda9fafa1c8231",
+  "code_version": "90a8e3b3875e2174",
+  "config_sections": {
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "rules": "92479687ab12375785c9e1bdecbaf3f5fe1a055ceeef27787f77b921fa1fde41"
+  },
+  "finished_at": "2026-10-08T05:58:43+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "491ed41"
+  },
+  "inputs": {
+    "centreline": "fcd680f72a07a200e036a070b44a729ca7037f262f374438f199582ede8a76d1"
+  },
+  "name": "geometry",
+  "outputs": {
+    "geometry_features": {
+      "file": "geometry_features.geoparquet",
+      "kind": "artefact",
+      "rows": 28,
+      "sha256": "bd385445cfef7154a68856e8c1dcd48e8b5509b22eeebaf94274319decad95cf"
+    }
+  },
+  "seconds": 0.3008,
+  "stage_id": "S11",
+  "started_at": "2026-10-08T05:58:42+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

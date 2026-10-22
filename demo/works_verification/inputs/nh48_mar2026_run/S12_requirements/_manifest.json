@@ -1,0 +1,33 @@
+{
+  "cache_key": "fdf0a2ac6a40030197f930835ee518dd5097c1e7dff0b0df3c7479312c12856a",
+  "code_version": "7cacfe021b7e5122",
+  "config_sections": {
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "rules": "5ff1b4c3c0880cc76434cb09d5241249f9fbf155d4a0ecf7b2990a9155299214"
+  },
+  "finished_at": "2026-10-21T14:01:00+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "21ea4d3"
+  },
+  "inputs": {
+    "centreline": "4fb730f7f5f25f3c32a845e8a3bccef74fcf6db42697c0c21b4316de675bf0e3",
+    "geometry_features": "925d1681a454f3251deeb2d4f0406b87c1d637e7d3ff8de014239214ba1aeea1",
+    "segments": "f70de9da5f14366efddcf036da22933e8f190c664ae93bf934ccb65ffaa71ad3"
+  },
+  "name": "requirements",
+  "outputs": {
+    "requirements": {
+      "file": "requirements.parquet",
+      "kind": "artefact",
+      "rows": 50,
+      "sha256": "2114e039980b2c90e3f8061bab8a07835af10cee1e13d50877ad305450033774"
+    }
+  },
+  "seconds": 0.0581,
+  "stage_id": "S12",
+  "started_at": "2026-10-21T14:01:00+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

@@ -17,10 +17,30 @@ analysis. Detector precision on our own corridors has been checked on random sam
 writes the page for repeating it. Recall is not measured. What works, what failed and what is not built is in
 `docs/testing_report.md` and `docs/decisions.md` (ADR-017 to ADR-022). Submission documents are in `docs/submission/`.
 
+## Works verification, bridge monitoring, tunnel lighting
+Three further features, each a separate module with its own tests. `demo/` runs all three on a laptop from inputs in
+the repository (`uv run --with pillow python demo/run_demo.py`), and the web app has a page for each. The numbers
+below come from our own testing; `demo/README.md` explains each test and what it does not prove.
+- **Works verification** (`src/raasta/verify/`): was the work on a plan or a contractor's bill actually done? It
+  compares the survey before with a re-survey after, at each work's place.
+  - On the real NH-48 survey, with simulated works whose answer is known: 120 of 120 verdicts right.
+  - The survey compared with itself (nothing done): 0 works called done.
+- **Bridge monitoring** (`src/raasta/shm/`): strain and vibration sensors. It learns how a bridge carries load while
+  healthy and alarms when that changes, naming the sensors.
+  - A real crack on the Vänersborg Bridge, Sweden: found 18 h after it formed, at the gauges next to the cracked
+    member, with 0 false alarms.
+  - Route 345 Bridge, USA: 5 of 6 imposed damages found, 0 of 6 healthy tests flagged.
+- **Tunnel lighting** (`src/raasta/tunnel/`): lamps and lamps out, from drive photos, whatever the camera's tilt.
+  - Lamps found: F1 0.78 on 355 hand-checked lamps from 12 tunnels; Mapillary's own detector gets 0.72.
+  - On a full drive through Eidet tunnel: 0 lamps wrongly reported out, and 14 of 15 lamps switched off in the photos
+    found at the right place.
+
 ## Layout
 - `src/raasta/`: the pipeline (`stages/` S01-S18), sources (Mapillary, OpenStreetMap), models, forecast, rules,
   economics, optimiser, reporting, the API (`api/`) and its data access (`db/`).
 - `web/`: the web app (React, Vite, MapLibre).
+- `src/raasta/verify/`, `src/raasta/shm/`, `src/raasta/tunnel/`: works verification, bridge monitoring, tunnel
+  lighting; `demo/` runs them on the inputs it holds.
 - `configs/`: every threshold and rate, each with its source.
 - `notebooks/kaggle/`, `notebooks/aws/`: GPU jobs (training, detection).
 - `docs/`: decisions, progress, testing report, licences, hosting runbook, OpenAPI schema, `submission/` (dataset note, privacy, video script, slides outline).
@@ -45,4 +65,6 @@ for tokens, only if you need Mapillary. Data, model weights and tokens are never
 ## Data and licences
 Imagery © Mapillary contributors (CC BY-SA 4.0); faces and number plates are blurred and only blurred copies are
 served. Road data © OpenStreetMap contributors (ODbL). Models (RF-DETR, DINOv2, EgoBlur; all Apache-2.0) and
-training-data licences: `docs/licences.md`.
+training-data licences: `docs/licences.md`. Bridge monitoring uses the Vänersborg Bridge and Route 345 Bridge
+datasets (CC BY 4.0); the tunnel lamp detector (RF-DETR Small, Apache-2.0) is trained on Open Images V7 (boxes
+CC BY 4.0, photos CC BY 2.0) and tested on Mapillary photos (CC BY-SA 4.0).

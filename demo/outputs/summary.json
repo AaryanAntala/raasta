@@ -1,0 +1,495 @@
+{
+ "works_verification": {
+  "simulated_table": [
+   {
+    "treatment_code": "BARRIER_INSTALL",
+    "answer": "done",
+    "verdict": "done",
+    "works": 5
+   },
+   {
+    "treatment_code": "BARRIER_INSTALL",
+    "answer": "not_done",
+    "verdict": "not_done",
+    "works": 5
+   },
+   {
+    "treatment_code": "POTHOLE_PATCH",
+    "answer": "done",
+    "verdict": "done",
+    "works": 5
+   },
+   {
+    "treatment_code": "POTHOLE_PATCH",
+    "answer": "not_done",
+    "verdict": "not_done",
+    "works": 5
+   },
+   {
+    "treatment_code": "SIGN_INSTALL",
+    "answer": "done",
+    "verdict": "done",
+    "works": 10
+   },
+   {
+    "treatment_code": "SIGN_INSTALL",
+    "answer": "not_done",
+    "verdict": "not_done",
+    "works": 10
+   }
+  ],
+  "simulated": [
+   {
+    "seed": 7,
+    "claims": 40,
+    "judged": 40,
+    "right": 40,
+    "not_assessable": 0,
+    "wrong": 0
+   },
+   {
+    "seed": 11,
+    "claims": 40,
+    "judged": 40,
+    "right": 40,
+    "not_assessable": 0,
+    "wrong": 0
+   },
+   {
+    "seed": 23,
+    "claims": 40,
+    "judged": 40,
+    "right": 40,
+    "not_assessable": 0,
+    "wrong": 0
+   }
+  ],
+  "nothing_done": {
+   "done": 0,
+   "partly_done": 0,
+   "not_done": 65,
+   "already_present": 0,
+   "not_assessable": 87
+  },
+  "real_pair": {
+   "by_verdict": {
+    "done": 1,
+    "partly_done": 0,
+    "not_done": 0,
+    "already_present": 0,
+    "not_assessable": 151
+   },
+   "warnings": [
+    "121 works lie off the road the later survey followed.",
+    "Different cameras (GoPro HERO13 Black, 1920x1080; video, 1920x994): 15 works on cracks, potholes or markings were not judged."
+   ],
+   "done": [
+    {
+     "work_id": "iv_00004",
+     "treatment_code": "BARRIER_INSTALL",
+     "reason": "25-25 m of crash barrier seen of 25 m claimed. The earlier survey saw none here: check its photos first, because something it missed looks the same as new work."
+    }
+   ]
+  }
+ },
+ "bridge_monitoring": {
+  "vanersborg": {
+   "healthy_test_openings": 28,
+   "healthy_test_flagged": 5,
+   "false_alarms": 0,
+   "detected": true,
+   "first_alarm": "2023-03-10 17:37:53.265000+00:00",
+   "hours_from_fracture_to_alarm": 17.9,
+   "alarm_sensors": [
+    "SG10",
+    "SG9"
+   ],
+   "sensor_faults": [
+    "SG12"
+   ],
+   "alarm_text": "SG10 carries less load at 50-75\u00b0 of opening, -21 \u00b5m/m (-6.6% lower, -5.0% raise); SG9 carries more load at 50-75\u00b0 of opening, +23 \u00b5m/m (+5.0% lower, +3.6% raise)",
+   "sensors_set_aside": [
+    "SG11",
+    "SG13"
+   ]
+  },
+  "route345": {
+   "healthy_flagged": 0,
+   "healthy_tests": 6,
+   "damage_states_alarmed": 5,
+   "states": [
+    {
+     "state": "damage_1",
+     "damage": "Damage 1 - Upward displacement of eastmost rocker bearing by approximately 3 mm",
+     "flagged": 3,
+     "tests": 3,
+     "alarm": true
+    },
+    {
+     "state": "damage_2",
+     "damage": "Damage 2 - Upward displacement of eastmost rocker bearing by approximately 5 mm",
+     "flagged": 3,
+     "tests": 3,
+     "alarm": true
+    },
+    {
+     "state": "damage_3",
+     "damage": "Damage 3 - Removal of 4 of 6 bolts from intermediate diaphragm between stringers 4 and 5 at stringer 4",
+     "flagged": 1,
+     "tests": 3,
+     "alarm": false
+    },
+    {
+     "state": "damage_4",
+     "damage": "Damage 4 - Removal of all 6 bolts from intermediate diaphragm between stringers 4 and 5 at stringer 4",
+     "flagged": 2,
+     "tests": 3,
+     "alarm": true
+    },
+    {
+     "state": "damage_5",
+     "damage": "Damage 5 - Removal of all 6 bolts from intermediate diaphragm between stringers 2 and 3 at stringer 3",
+     "flagged": 3,
+     "tests": 3,
+     "alarm": true
+    },
+    {
+     "state": "damage_6",
+     "damage": "Damage 6 - Removal of all 6 bolts from end diaphragm between stringers 2 and 3 at stringer 3",
+     "flagged": 4,
+     "tests": 4,
+     "alarm": true
+    }
+   ]
+  }
+ },
+ "tunnel_lighting": {
+  "lamps": {
+   "Trained detector + lit-lamp checks": {
+    "lamps": 355,
+    "found": 281,
+    "false_alarms": 89,
+    "recall": 0.792,
+    "precision": 0.759,
+    "f1": 0.775
+   },
+   "Mapillary's own street-light boxes": {
+    "lamps": 355,
+    "found": 225,
+    "false_alarms": 48,
+    "recall": 0.634,
+    "precision": 0.824,
+    "f1": 0.717
+   },
+   "Trained detector alone (score >= 0.2)": {
+    "lamps": 355,
+    "found": 280,
+    "false_alarms": 274,
+    "recall": 0.789,
+    "precision": 0.505,
+    "f1": 0.616
+   },
+   "Bright spots (score >= 0.99)": {
+    "lamps": 355,
+    "found": 232,
+    "false_alarms": 1417,
+    "recall": 0.654,
+    "precision": 0.141,
+    "f1": 0.232
+   }
+  },
+  "single_photos": {
+   "photos": 68,
+   "usable": 35,
+   "gaps_reported": 5,
+   "on_a_lit_lamp": 0
+  },
+  "drive": {
+   "photos": 225,
+   "usable": 207,
+   "spacing_m": 6.21,
+   "lamps_lit": 132,
+   "measured_m": 806,
+   "lamps_out": 0,
+   "single_photo_suspects": 2,
+   "notes": [],
+   "length_m": 883,
+   "lamps_at": [
+    26.44,
+    32.65,
+    38.87,
+    45.08,
+    51.29,
+    57.51,
+    63.72,
+    69.93,
+    76.14,
+    82.36,
+    88.57,
+    94.78,
+    101.0,
+    107.21,
+    113.42,
+    119.63,
+    125.85,
+    132.06,
+    138.27,
+    144.48,
+    150.7,
+    156.91,
+    163.12,
+    169.34,
+    175.55,
+    181.76,
+    187.97,
+    194.19,
+    200.4,
+    206.61,
+    212.83,
+    219.04,
+    225.25,
+    231.46,
+    237.68,
+    243.89,
+    250.1,
+    256.31,
+    262.53,
+    268.74,
+    274.95,
+    281.17,
+    287.38,
+    293.59,
+    299.8,
+    306.02,
+    312.23,
+    318.44,
+    324.65,
+    330.87,
+    337.08,
+    343.29,
+    386.78,
+    393.0,
+    399.21,
+    405.42,
+    411.63,
+    417.85,
+    424.06,
+    430.27,
+    436.48,
+    442.7,
+    448.91,
+    455.12,
+    461.34,
+    467.55,
+    473.76,
+    479.97,
+    486.19,
+    492.4,
+    498.61,
+    504.83,
+    511.04,
+    517.25,
+    523.46,
+    529.68,
+    535.89,
+    542.1,
+    548.31,
+    554.53,
+    560.74,
+    566.95,
+    573.17,
+    579.38,
+    585.59,
+    591.8,
+    598.02,
+    604.23,
+    610.44,
+    616.66,
+    622.87,
+    629.08,
+    635.29,
+    641.51,
+    647.72,
+    653.93,
+    660.14,
+    666.36,
+    672.57,
+    678.78,
+    685.0,
+    691.21,
+    697.42,
+    703.63,
+    709.85,
+    716.06,
+    722.27,
+    728.48,
+    734.7,
+    740.91,
+    747.12,
+    753.34,
+    759.55,
+    765.76,
+    771.97,
+    778.19,
+    784.4,
+    790.61,
+    796.83,
+    803.04,
+    809.25,
+    815.46,
+    821.68,
+    827.89,
+    834.1,
+    840.31,
+    846.53,
+    852.74,
+    858.95,
+    865.17,
+    871.38,
+    877.59
+   ],
+   "measured_spans": [
+    [
+     27.1,
+     342.0
+    ],
+    [
+     386.8,
+     877.3
+    ]
+   ],
+   "out_at": [],
+   "suspects_at": [
+    630.2,
+    707.2
+   ],
+   "switch_off": {
+    "targets": 15,
+    "found": 14,
+    "others": 0,
+    "lamps": [
+     {
+      "at_m": 52.1,
+      "photos_switched_off_in": 8,
+      "found": true,
+      "missing_in": 5,
+      "measured_by": 5,
+      "others_reported": 0
+     },
+     {
+      "at_m": 71.1,
+      "photos_switched_off_in": 9,
+      "found": true,
+      "missing_in": 4,
+      "measured_by": 4,
+      "others_reported": 0
+     },
+     {
+      "at_m": 90.3,
+      "photos_switched_off_in": 7,
+      "found": true,
+      "missing_in": 3,
+      "measured_by": 4,
+      "others_reported": 0
+     },
+     {
+      "at_m": 129.7,
+      "photos_switched_off_in": 8,
+      "found": true,
+      "missing_in": 3,
+      "measured_by": 5,
+      "others_reported": 0
+     },
+     {
+      "at_m": 169.4,
+      "photos_switched_off_in": 8,
+      "found": true,
+      "missing_in": 3,
+      "measured_by": 3,
+      "others_reported": 0
+     },
+     {
+      "at_m": 225.7,
+      "photos_switched_off_in": 9,
+      "found": true,
+      "missing_in": 4,
+      "measured_by": 4,
+      "others_reported": 0
+     },
+     {
+      "at_m": 266.5,
+      "photos_switched_off_in": 10,
+      "found": true,
+      "missing_in": 4,
+      "measured_by": 4,
+      "others_reported": 0
+     },
+     {
+      "at_m": 392.9,
+      "photos_switched_off_in": 4,
+      "found": true,
+      "missing_in": 2,
+      "measured_by": 2,
+      "others_reported": 0
+     },
+     {
+      "at_m": 452.1,
+      "photos_switched_off_in": 10,
+      "found": true,
+      "missing_in": 5,
+      "measured_by": 5,
+      "others_reported": 0
+     },
+     {
+      "at_m": 490.7,
+      "photos_switched_off_in": 9,
+      "found": true,
+      "missing_in": 2,
+      "measured_by": 4,
+      "others_reported": 0
+     },
+     {
+      "at_m": 548.3,
+      "photos_switched_off_in": 11,
+      "found": true,
+      "missing_in": 5,
+      "measured_by": 7,
+      "others_reported": 0
+     },
+     {
+      "at_m": 567.5,
+      "photos_switched_off_in": 12,
+      "found": true,
+      "missing_in": 6,
+      "measured_by": 6,
+      "others_reported": 0
+     },
+     {
+      "at_m": 625.3,
+      "photos_switched_off_in": 9,
+      "found": false,
+      "missing_in": 0,
+      "measured_by": 0,
+      "others_reported": 0
+     },
+     {
+      "at_m": 672.1,
+      "photos_switched_off_in": 7,
+      "found": true,
+      "missing_in": 2,
+      "measured_by": 2,
+      "others_reported": 0
+     },
+     {
+      "at_m": 845.6,
+      "photos_switched_off_in": 9,
+      "found": true,
+      "missing_in": 4,
+      "measured_by": 4,
+      "others_reported": 0
+     }
+    ]
+   }
+  }
+ }
+}

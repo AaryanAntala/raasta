@@ -1,0 +1,40 @@
+{
+  "cache_key": "a3c0851ddb26f1eeb3441ed9ff17e2588c1ac9e74837008ccdd12cc68a0c0144",
+  "code_version": "8da08bce8b2aa047",
+  "config_sections": {
+    "forecast": "f68208ce64d196b6c5f8a3efe5a99d2e7af716a9744690f5fbf61db83c72b7d6",
+    "irc82": "d285c4da0256c008bee793bce8c4820988bbf30c7dacaf48ac425bdb2cd9dacc",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364"
+  },
+  "finished_at": "2026-10-08T05:54:28+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "491ed41"
+  },
+  "inputs": {
+    "centreline": "fcd680f72a07a200e036a070b44a729ca7037f262f374438f199582ede8a76d1",
+    "segment_distress": "43e4997756644867df14c9b77da8bb7e571e2782f89227b93857b8bc5cbe6b87",
+    "segment_drainage": "aca22a61c323462afaf5d97c01c3f66fec28035755e83f3e8c6ad554e2a9accc"
+  },
+  "name": "forecast",
+  "outputs": {
+    "forecast": {
+      "file": "forecast.parquet",
+      "kind": "artefact",
+      "rows": 882,
+      "sha256": "ee778758ef10514bd39be7b426ec285a7217cab834f5831ad274a2ba35c872e3"
+    },
+    "monsoon_readiness": {
+      "file": "monsoon_readiness.parquet",
+      "kind": "artefact",
+      "rows": 249,
+      "sha256": "c19e0cab2614b8c86a168d3fd7b7ebe03e6886ebf6cdb063bca1eb9af26e5625"
+    }
+  },
+  "seconds": 0.1616,
+  "stage_id": "S10",
+  "started_at": "2026-10-08T05:54:28+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

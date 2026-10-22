@@ -1,0 +1,23 @@
+{
+  "config_hashes": {
+    "corridors": "718402cdb9e307cfced1a8a48f3fa8f834bcd0f3e011fd2e9f24989e03eaeb3d",
+    "costs": "940346f02c888aee150fd8d74f191437990c90cce36a18944703a7f8df5b2afa",
+    "forecast": "f68208ce64d196b6c5f8a3efe5a99d2e7af716a9744690f5fbf61db83c72b7d6",
+    "irc82": "d285c4da0256c008bee793bce8c4820988bbf30c7dacaf48ac425bdb2cd9dacc",
+    "models": "0a745a5af3c5d01f127252f9a6e6a770403b847fb6e79b5719e726c7ddf36317",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "rules": "5ff1b4c3c0880cc76434cb09d5241249f9fbf155d4a0ecf7b2990a9155299214",
+    "safety": "8e1786a7b7a6425231ecad911c9d11320a5e9d5233c5afb3936bee473a9e02f2",
+    "taxonomy": "232c34316ba9e0e95bde50085acaaa652fc6a408b61d23a68a5c72f1e38e7cae",
+    "treatments": "21746518d3d43dc985849299b7c90fab244d301ad6ce5949b5c9431c9d4e6f3d"
+  },
+  "corridor_id": "nh48_day_vtest",
+  "created_at": "2026-10-21T13:48:42+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "21ea4d3"
+  },
+  "run_id": "20261021T134842Z-da127cb5",
+  "seed": 20261002,
+  "updated_at": "2026-10-21T13:48:42+00:00"
+}

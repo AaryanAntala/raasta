@@ -1,0 +1,93 @@
+{
+  "created_at": "2026-10-22T18:10:43+00:00",
+  "alarms": [
+    {
+      "time": "2023-03-10T17:37:53.265000+00:00",
+      "record_id": "2023_03_10T17_37_28",
+      "event": 0,
+      "sensors": [
+        "SG10",
+        "SG9"
+      ],
+      "flagged_sensors": [
+        "SG10",
+        "SG9"
+      ],
+      "explanation": "SG10 carries less load at 50-75° of opening, -21 µm/m (-6.6% lower, -5.0% raise); SG9 carries more load at 50-75° of opening, +23 µm/m (+5.0% lower, +3.6% raise)",
+      "inspect": "Inspect the members at SG10, SG9 (counterweight truss).",
+      "events_in_alarm": 5
+    }
+  ],
+  "sensor_faults": [
+    {
+      "sensor": "SG12",
+      "first_time": "2023-02-20T03:11:18.420000+00:00",
+      "events": 41,
+      "reason": "100% of samples missing"
+    }
+  ],
+  "sensors_set_aside": {
+    "SG11": "erratic: unusual in 21% of the healthy period's own events; check the sensor",
+    "SG13": "erratic: unusual in 7% of the healthy period's own events; check the sensor"
+  },
+  "what_the_monitor_can_see": {
+    "healthy_events": 29,
+    "warnings": [
+      "Healthy sessions differ from each other by more than the alarm threshold at 4 sensor(s) (SG10, SG9, SG8, SG5): a change of that size there cannot be told from normal variation.",
+      "The healthy period covers only 7 °C of air temperature; behaviour in other weather is unknown.",
+      "4 event(s) happened more than 2 °C outside the healthy temperature range."
+    ],
+    "healthy_sessions": 26,
+    "healthy_span_hours": 208.6,
+    "session_difference_max": 7.4,
+    "healthy_temperature_c": [
+      -2.1,
+      5.1
+    ],
+    "smallest_detectable_change": {
+      "SG1": "20.0% change in the load it carries",
+      "SG2": "18.1% change in the load it carries",
+      "SG4": "13.2% change in the load it carries",
+      "SG5": "6.0% change in the load it carries",
+      "SG6": "6.3% change in the load it carries",
+      "SG7": "4.6% change in the load it carries",
+      "SG8": "8.6% change in the load it carries",
+      "SG9": "2.7% change in the load it carries",
+      "SG10": "4.6% change in the load it carries",
+      "SG14": "4.1% change in the load it carries",
+      "SG15": "5.1% change in the load it carries",
+      "SG16": "4.2% change in the load it carries"
+    },
+    "covariates": []
+  },
+  "corrected_for": {},
+  "threshold": 6.0,
+  "common_patterns_removed": 3,
+  "common_pattern_share": 0.819,
+  "metrics": {
+    "healthy_period_until": "2023-03-01",
+    "healthy_period_openings": 29,
+    "healthy_test_openings": 28,
+    "healthy_test_flagged": 5,
+    "false_alarms": 0,
+    "openings_from_fracture_on": 7,
+    "openings_from_fracture_on_flagged": 6,
+    "detected": true,
+    "first_alarm": "2023-03-10 17:37:53.265000+00:00",
+    "alarm_sensors": [
+      "SG10",
+      "SG9"
+    ],
+    "openings_to_alarm": 3,
+    "hours_from_fracture_to_alarm": 17.9,
+    "threshold": 6.0,
+    "common_patterns_removed": 3,
+    "sensors_set_aside": {
+      "SG11": "erratic: unusual in 21% of the healthy period's own events; check the sensor",
+      "SG13": "erratic: unusual in 7% of the healthy period's own events; check the sensor"
+    },
+    "sensor_faults": [
+      "SG12"
+    ]
+  }
+}
