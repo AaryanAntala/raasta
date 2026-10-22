@@ -1,0 +1,36 @@
+{
+  "cache_key": "e19c3073d8643976d01e242008519e401a19c924ce4f903ce459e2eac35383d2",
+  "code_version": "6425ef9f65a4fa4b",
+  "config_sections": {
+    "irc82": "d285c4da0256c008bee793bce8c4820988bbf30c7dacaf48ac425bdb2cd9dacc",
+    "models": "0a745a5af3c5d01f127252f9a6e6a770403b847fb6e79b5719e726c7ddf36317",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364"
+  },
+  "finished_at": "2026-10-08T13:03:54+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "73a69a8"
+  },
+  "inputs": {
+    "images_qc": "7dbfed79ef3b8da5ca7e305cbb44f6462207384a88dc30ff7d669c711780a4b6",
+    "observations": "ddc8bb5e3b506b176c16932c686feb9e4a4732434c3439dea2ac79ab8213fbf1",
+    "requirements": "b20e2587f29815449a73b34d6b97b402469c700991b5c6dd4cfef8f125d0c314",
+    "segment_distress": "43e4997756644867df14c9b77da8bb7e571e2782f89227b93857b8bc5cbe6b87",
+    "segments": "dc9de974652384259d26fc965c1acf0bbc84c3461ed8bc34454496fcb424661c"
+  },
+  "name": "findings",
+  "outputs": {
+    "findings": {
+      "file": "findings.parquet",
+      "kind": "artefact",
+      "rows": 124,
+      "sha256": "ec396f5e533d6744a15772e848daabbe91a55b210e49f04fef3e36fe370b1689"
+    }
+  },
+  "seconds": 0.2613,
+  "stage_id": "S13",
+  "started_at": "2026-10-08T13:03:53+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

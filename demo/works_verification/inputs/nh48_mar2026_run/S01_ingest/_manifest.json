@@ -1,0 +1,36 @@
+{
+  "cache_key": "118a83dea8db732235ac0a0d03e0fe8fd575d0aefd74c92732e8a52da55d5f07",
+  "code_version": "d430a81a83167246",
+  "config_sections": {
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364"
+  },
+  "finished_at": "2026-10-21T13:49:50+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "21ea4d3"
+  },
+  "inputs": {
+    "centreline": "4fb730f7f5f25f3c32a845e8a3bccef74fcf6db42697c0c21b4316de675bf0e3"
+  },
+  "name": "ingest",
+  "outputs": {
+    "images": {
+      "file": "images.parquet",
+      "kind": "artefact",
+      "rows": 863,
+      "sha256": "eafd5d8b6c064c52eb2e4afb00d9bc15592c8b1debb42f009dd4b400fc1df6c0"
+    },
+    "images_qc": {
+      "file": "images_qc.parquet",
+      "kind": "artefact",
+      "rows": 863,
+      "sha256": "2574ac05a6320f87f8d307de831b2a109502fa3941bc45517021ad76b99f0d8d"
+    }
+  },
+  "seconds": 15.9219,
+  "stage_id": "S01",
+  "started_at": "2026-10-21T13:49:34+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

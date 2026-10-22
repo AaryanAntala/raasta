@@ -1,0 +1,40 @@
+{
+  "cache_key": "b35fe67cd07cbd2d4df5b310e585b36e772c5ca90aba30aefbaecfd65988dacd",
+  "code_version": "2f6ce5890cad1c7a",
+  "config_sections": {
+    "corridors": "61a292bdd052f74661d26bade0ecc227466df1c1f71c19ada264c1c88240974e",
+    "models": "0a745a5af3c5d01f127252f9a6e6a770403b847fb6e79b5719e726c7ddf36317",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "taxonomy": "232c34316ba9e0e95bde50085acaaa652fc6a408b61d23a68a5c72f1e38e7cae"
+  },
+  "finished_at": "2026-10-08T05:59:23+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "491ed41"
+  },
+  "inputs": {
+    "blur_log": "d14d41d7590122342528afe817d2f49954b87cb99c07e688664e3882c21d9598",
+    "images": "ff5bf02020e0123dbed73d9784e7aeb9bcdc4065717705cf7f65f15ae2b0dffb"
+  },
+  "name": "detect",
+  "outputs": {
+    "crop_labels": {
+      "file": "crop_labels.parquet",
+      "kind": "artefact",
+      "rows": 2667,
+      "sha256": "c33b7d299693e28531c41df4c40c48930fe7b8f8d39941d9955fc1fa84e7b8dc"
+    },
+    "detections": {
+      "file": "detections.parquet",
+      "kind": "artefact",
+      "rows": 4981,
+      "sha256": "d0f22fa41f41144c6b6dc2fa0e6d993cc58c2718b5a2e9f0d26e84adb67616d0"
+    }
+  },
+  "seconds": 0.509,
+  "stage_id": "S03",
+  "started_at": "2026-10-08T05:59:23+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

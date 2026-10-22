@@ -67,6 +67,12 @@ class DriveReport:
     lamps_out: list[LampOut]
     suspects: list[LampOut]  # called missing, but not often enough to report
     notes: list[str] = field(default_factory=list)
+    lamps_at: list[float] = field(
+        default_factory=list
+    )  # where each distinct lit lamp is placed (m)
+    measured_spans: list[tuple[float, float]] = field(
+        default_factory=list
+    )  # stretches some photo judged (m)
 
 
 def positions(drive: list[dict[str, Any]]) -> list[float]:
@@ -229,10 +235,16 @@ def combine(photos: list[Photo], cfg: TunnelConfig) -> DriveReport:
         / (2 * np.pi)
         * spacing
     )
-    lamps_lit = len({round((v - phase) / spacing) for v in lit})
+    slots = sorted({round((v - phase) / spacing) for v in lit})
+    lamps_lit = len(slots)
     measured, end = 0.0, -np.inf
+    spans: list[tuple[float, float]] = []
     for a, b in sorted(covered):
         measured += max(0.0, b - max(a, end))
+        if spans and a <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], b))
+        else:
+            spans.append((a, b))
         end = max(end, b)
     out: list[LampOut] = []
     suspects: list[LampOut] = []
@@ -247,8 +259,9 @@ def combine(photos: list[Photo], cfg: TunnelConfig) -> DriveReport:
         )
         (out if ok else suspects).append(item)
     return DriveReport(
-        len(photos), len(usable), p, spacing, lamps_lit, measured, out, suspects, notes
-    )
+        len(photos), len(usable), p, spacing, lamps_lit, measured, out, suspects, notes,
+        [round(phase + k * spacing, 2) for k in slots], [(round(a, 1), round(b, 1)) for a, b in spans],
+    )  # fmt: skip
 
 
 def switch_off_test(

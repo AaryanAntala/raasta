@@ -1,0 +1,34 @@
+{
+  "cache_key": "64f8e67e5ad18755b6d3635dcb25db9df763bf6434bd2007d77c090387dd9b52",
+  "code_version": "0a250ca9783d56b7",
+  "config_sections": {
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364"
+  },
+  "finished_at": "2026-10-08T13:03:57+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "73a69a8"
+  },
+  "inputs": {
+    "findings": "ec396f5e533d6744a15772e848daabbe91a55b210e49f04fef3e36fe370b1689",
+    "images": "ff5bf02020e0123dbed73d9784e7aeb9bcdc4065717705cf7f65f15ae2b0dffb",
+    "images_qc": "7dbfed79ef3b8da5ca7e305cbb44f6462207384a88dc30ff7d669c711780a4b6",
+    "requirements": "b20e2587f29815449a73b34d6b97b402469c700991b5c6dd4cfef8f125d0c314",
+    "segments": "dc9de974652384259d26fc965c1acf0bbc84c3461ed8bc34454496fcb424661c"
+  },
+  "name": "resurvey",
+  "outputs": {
+    "resurvey": {
+      "file": "resurvey.parquet",
+      "kind": "artefact",
+      "rows": 33,
+      "sha256": "3bfbde500529af639f78a2c37c8bba60ea6ecd8d416ff24b41dc50cd1c36a7dc"
+    }
+  },
+  "seconds": 0.1419,
+  "stage_id": "S18",
+  "started_at": "2026-10-08T13:03:57+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

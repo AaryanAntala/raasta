@@ -1,0 +1,28 @@
+{
+  "cache_key": "a9c10c2e2cf131e3bb39ea671341e7eb96fc5b730cd6fc91c84f40edb3643089",
+  "code_version": "1dfc7fa63db3b97d",
+  "config_sections": {
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364"
+  },
+  "finished_at": "2026-10-21T13:49:34+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "21ea4d3"
+  },
+  "inputs": {},
+  "name": "centreline",
+  "outputs": {
+    "centreline": {
+      "file": "centreline.geoparquet",
+      "kind": "artefact",
+      "rows": 1,
+      "sha256": "4fb730f7f5f25f3c32a845e8a3bccef74fcf6db42697c0c21b4316de675bf0e3"
+    }
+  },
+  "seconds": 51.1327,
+  "stage_id": "S06",
+  "started_at": "2026-10-21T13:48:42+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

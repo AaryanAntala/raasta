@@ -1,0 +1,32 @@
+{
+  "cache_key": "29f24262683e251f4e5d02678f5dd1d26fc2aa0b1a0473a2ab7882285ded7920",
+  "code_version": "ac73dbdd5bf928c5",
+  "config_sections": {
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364"
+  },
+  "finished_at": "2026-10-08T05:59:23+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "491ed41"
+  },
+  "inputs": {
+    "centreline": "fcd680f72a07a200e036a070b44a729ca7037f262f374438f199582ede8a76d1",
+    "images": "ff5bf02020e0123dbed73d9784e7aeb9bcdc4065717705cf7f65f15ae2b0dffb",
+    "images_qc": "7dbfed79ef3b8da5ca7e305cbb44f6462207384a88dc30ff7d669c711780a4b6"
+  },
+  "name": "segments",
+  "outputs": {
+    "segments": {
+      "file": "segments.geoparquet",
+      "kind": "artefact",
+      "rows": 249,
+      "sha256": "dc9de974652384259d26fc965c1acf0bbc84c3461ed8bc34454496fcb424661c"
+    }
+  },
+  "seconds": 0.2127,
+  "stage_id": "S07",
+  "started_at": "2026-10-08T05:59:22+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

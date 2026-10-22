@@ -1,0 +1,34 @@
+{
+  "cache_key": "3550d3c3ab4171d2cd99ca006a147409f0c318bd95b43846934b9809b8c95fc2",
+  "code_version": "e939aa7246faaab9",
+  "config_sections": {
+    "corridors": "718402cdb9e307cfced1a8a48f3fa8f834bcd0f3e011fd2e9f24989e03eaeb3d",
+    "pipeline": "d20caa7a2ca3f0279d8b77a4eac45c7a8c121a60448cdcab0312dbab543dc364",
+    "taxonomy": "232c34316ba9e0e95bde50085acaaa652fc6a408b61d23a68a5c72f1e38e7cae"
+  },
+  "finished_at": "2026-10-21T14:01:00+00:00",
+  "git": {
+    "dirty": true,
+    "sha": "21ea4d3"
+  },
+  "inputs": {
+    "centreline": "4fb730f7f5f25f3c32a845e8a3bccef74fcf6db42697c0c21b4316de675bf0e3",
+    "detections": "9166b755b35b12b13a56d1ad44cb2e5bd2483372e0c75153923b160e3e99cd6e",
+    "images": "eafd5d8b6c064c52eb2e4afb00d9bc15592c8b1debb42f009dd4b400fc1df6c0"
+  },
+  "name": "projection",
+  "outputs": {
+    "projections": {
+      "file": "projections.parquet",
+      "kind": "artefact",
+      "rows": 516,
+      "sha256": "4f1dd70a0dbb5c46fd3ddfd466df50e8d1cccb4c01ceff0f906bd56866419c54"
+    }
+  },
+  "seconds": 0.0544,
+  "stage_id": "S04",
+  "started_at": "2026-10-21T14:01:00+00:00",
+  "status": "ok",
+  "version": "1",
+  "warnings": []
+}

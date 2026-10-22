@@ -1,0 +1,779 @@
+{
+ "386341027670714": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.84386398156194,
+   0.00027655872883541,
+   0.00015236954298714
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 87.857484298237
+ },
+ "379635358139933": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 81.473530735744
+ },
+ "1436206117102593": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85242487271208,
+   -0.00020952911500147,
+   -6.67372627038e-06
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 80.961273034741
+ },
+ "920852023076924": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 80.006961414481
+ },
+ "1331533414174862": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 265.24729266142
+ },
+ "3608497692704003": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85581407386954,
+   -8.8619306601e-07,
+   5.2575338031e-05
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 86.838995642276
+ },
+ "2111882602888238": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.59762176356082,
+   -0.0031236571850653,
+   -0.004255322788289
+  ],
+  "width": 2560,
+  "height": 1440,
+  "computed_compass_angle": 18.435891869759
+ },
+ "903879628742622": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.47262709011138,
+   -0.18231216245941,
+   0.025940260245389
+  ],
+  "width": 3840,
+  "height": 2160,
+  "computed_compass_angle": 199.6061649144
+ },
+ "2509173106246407": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.2913400388936,
+   -0.070732060785017,
+   0.0038308994644055
+  ],
+  "width": 3840,
+  "height": 2160,
+  "computed_compass_angle": 190.83675059386
+ },
+ "950694726423390": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.73594644010775,
+   0.001733150736027,
+   0.0015830102093217
+  ],
+  "width": 4560,
+  "height": 2025,
+  "computed_compass_angle": 154.84884783649
+ },
+ "459797822863610": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.45787059927313,
+   0.0022628050289509,
+   0.00061585483442518
+  ],
+  "width": 5184,
+  "height": 3888,
+  "computed_compass_angle": 40.587933577462
+ },
+ "1715745849729811": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   1.6245667722915,
+   -0.0019436192511546,
+   -0.00036698430662862
+  ],
+  "width": 2560,
+  "height": 1440,
+  "computed_compass_angle": 22.645557934802
+ },
+ "1353438323282222": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.37668957763975,
+   -0.0063056453248391,
+   -0.015530273456399
+  ],
+  "width": 5568,
+  "height": 4872,
+  "computed_compass_angle": 89.840028305404
+ },
+ "221148963621045": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.77777777777778,
+   0,
+   0
+  ],
+  "width": 4032,
+  "height": 3024,
+  "computed_compass_angle": 270.6052900145
+ },
+ "845086404276792": {
+  "camera_type": "fisheye",
+  "camera_parameters": [
+   0.33058559993013,
+   0.088989495166232,
+   0.0074733826628894
+  ],
+  "width": 2704,
+  "height": 2028,
+  "computed_compass_angle": 266.43791905102
+ },
+ "1745064953399258": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.35165246506054,
+   -0.094709702596597,
+   0.0070792787663085
+  ],
+  "width": 3840,
+  "height": 2160,
+  "computed_compass_angle": 109.12671340555
+ },
+ "829103850122295": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.32329012731814,
+   -0.065363409623083,
+   0.0021941726027123
+  ],
+  "width": 3840,
+  "height": 2160,
+  "computed_compass_angle": 266.27971730666
+ },
+ "2292750038329223": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.73883510957089,
+   -0.0043497738524742,
+   -0.0039934156972488
+  ],
+  "width": 2560,
+  "height": 1440,
+  "computed_compass_angle": 89.107874377063
+ },
+ "1832063386975544": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 5760,
+  "height": 2880,
+  "computed_compass_angle": 249.48638083171
+ },
+ "783483933149549": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.89418382078885,
+   -0.0001288996639641,
+   -0.00012030416296042
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 211.65015046758
+ },
+ "315056094531503": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 8192,
+  "height": 4096,
+  "computed_compass_angle": 96.892832432802
+ },
+ "2370031433368396": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.84519539114607,
+   -0.00026803109857036,
+   -2.281730540637e-05
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 75.921661894268
+ },
+ "927257082080034": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 8192,
+  "height": 4096,
+  "computed_compass_angle": 69.538154356927
+ },
+ "217819250329493": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 5760,
+  "height": 2880,
+  "computed_compass_angle": 331.35337734597
+ },
+ "944944320494044": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 191.1698233803
+ },
+ "1421778339831795": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 7680,
+  "height": 3840,
+  "computed_compass_angle": 106.51335135257
+ },
+ "416959924042221": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85100512789987,
+   8.15629211613e-05,
+   4.636504162731e-05
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 19.992634047958
+ },
+ "1851059891982874": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.84913669382203,
+   2.336399711343e-05,
+   2.865005970659e-05
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 328.08280543495
+ },
+ "1115664870787237": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 7680,
+  "height": 3840,
+  "computed_compass_angle": 64.209731208625
+ },
+ "717198330567824": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85006613499955,
+   2.633992469931e-05,
+   -1.78690373836e-05
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 200.15580785386
+ },
+ "1312749703848845": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 5760,
+  "height": 2880,
+  "computed_compass_angle": null
+ },
+ "989464830860406": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.44469992077065,
+   -0.00066312167680309,
+   -0.00070930625683909
+  ],
+  "width": 5568,
+  "height": 4872,
+  "computed_compass_angle": 58.355999507597
+ },
+ "2723917621397977": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.43902379151388,
+   -0.0039111447567987,
+   -0.0018900617241418
+  ],
+  "width": 5568,
+  "height": 4872,
+  "computed_compass_angle": 83.152380778923
+ },
+ "937964914518968": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 160.20067101751
+ },
+ "1049067996164797": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 336.72623693024
+ },
+ "254720467609114": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 160.15989878389
+ },
+ "887102376547384": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 346.10781558897
+ },
+ "385116841138641": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 155.0338764249
+ },
+ "389761287128076": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 336.72474741803
+ },
+ "793472506009225": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 8192,
+  "height": 4096,
+  "computed_compass_angle": 243.06475893853
+ },
+ "399842856122610": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 23.223838821136
+ },
+ "750568253755362": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.83436714753718,
+   -0.00012777140889856,
+   -3.152870953832e-05
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 231.21521330267
+ },
+ "252633197901339": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 214.99281418093
+ },
+ "3221396414833047": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 8192,
+  "height": 4096,
+  "computed_compass_angle": 47.342319272735
+ },
+ "1158285755166376": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 23.178313021301
+ },
+ "408774805095889": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.86815104666027,
+   0.00026705488816116,
+   9.755289523295e-05
+  ],
+  "width": 3657,
+  "height": 2039,
+  "computed_compass_angle": 332.23369261817
+ },
+ "1592474691502934": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.84741988304229,
+   -2.832840483955e-05,
+   -8.968801194535e-05
+  ],
+  "width": 3657,
+  "height": 2039,
+  "computed_compass_angle": 211.90985975546
+ },
+ "772387041151372": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 3657,
+  "height": 2039,
+  "computed_compass_angle": 147.09605410136
+ },
+ "397710776552282": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85918753026684,
+   2.59026977424e-05,
+   8.6251840824e-07
+  ],
+  "width": 3657,
+  "height": 2039,
+  "computed_compass_angle": 174.15420199719
+ },
+ "810834421090752": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85518234150512,
+   -1.9534423208e-06,
+   -3.820503162956e-05
+  ],
+  "width": 3657,
+  "height": 2039,
+  "computed_compass_angle": 145.21678758383
+ },
+ "963827532075303": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.86815104666027,
+   0.00026705488816116,
+   9.755289523295e-05
+  ],
+  "width": 3657,
+  "height": 2039,
+  "computed_compass_angle": 332.05798744614
+ },
+ "787145229939746": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 350.43695198296
+ },
+ "308960768864266": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85493690565588,
+   3.821054943568e-05,
+   4.590779441206e-05
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 354.86047289076
+ },
+ "818947633602818": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.88876358410786,
+   0.00012884693482194,
+   -1.099820751898e-05
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 340.78400013089
+ },
+ "363890889816755": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.88924775789913,
+   0.00014066834988775,
+   -2.877846246e-07
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 8.1680376267901
+ },
+ "382924924532949": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.88876358410786,
+   0.00012884693482194,
+   -1.099820751898e-05
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 107.9726183563
+ },
+ "1753710658456491": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.94556641938903,
+   0.00044693994862367,
+   0.00014211627627441
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 190.85430754162
+ },
+ "2044683085905815": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.84495998945084,
+   0.00022323023743621,
+   0.00010709948670664
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 269.89462565562
+ },
+ "2785357311604809": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.851708982539,
+   -2.480659302002e-05,
+   -4.282839089e-07
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 50.969633095379
+ },
+ "268266525144546": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 5760,
+  "height": 2880,
+  "computed_compass_angle": 351.12312456047
+ },
+ "1151133175822592": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.86021664233689,
+   0.00020979158646025,
+   0.00017537770703676
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 76.779342781832
+ },
+ "1386292548628006": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.77777777777778,
+   0,
+   0
+  ],
+  "width": 4032,
+  "height": 3024,
+  "computed_compass_angle": 244.91104354794
+ },
+ "1094061924462882": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   1.138889,
+   0,
+   0
+  ],
+  "width": 4608,
+  "height": 1976,
+  "computed_compass_angle": 70.083548445654
+ },
+ "720870683497555": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 201.88426519352
+ },
+ "946009073915048": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 20.692870892012
+ },
+ "1496237534576267": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 201.8013023758
+ },
+ "957321739334154": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 8192,
+  "height": 4096,
+  "computed_compass_angle": 5.6057866241481
+ },
+ "250739851438594": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 21.181154159838
+ },
+ "389525347146288": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4396,
+  "height": 1800,
+  "computed_compass_angle": 201.72235301158
+ },
+ "1114169690004179": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 97.545123572764
+ },
+ "375718368561423": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.83717118167447,
+   -4.399207939465e-05,
+   -8.689611465921e-05
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 326.32774741291
+ },
+ "1064774641481765": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 86.372783267025
+ },
+ "419216467263498": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 276.39225111028
+ },
+ "930752891968492": {
+  "camera_type": "spherical",
+  "camera_parameters": null,
+  "width": 8192,
+  "height": 4096,
+  "computed_compass_angle": 119.06640572003
+ },
+ "1093528808457867": {
+  "camera_type": "perspective",
+  "camera_parameters": [
+   0.85,
+   0,
+   0
+  ],
+  "width": 4022,
+  "height": 1800,
+  "computed_compass_angle": 26.607742335495
+ }
+}
