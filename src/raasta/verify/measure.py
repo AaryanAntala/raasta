@@ -331,7 +331,11 @@ def _remaining(
         f, box = vcfg.pothole_ellipse_factor, vcfg.default_pothole_box_m2
 
         def area(col: str) -> float:
-            return float(sum(box if pd.isna(e) else float(e) / f for e in cand[col]))
+            # a pothole seen but without a usable area (none, or 0 when its outline could not be projected) is
+            # one box, not nothing: otherwise a pothole still there reads as patched
+            return float(
+                sum(box if pd.isna(e) or float(e) <= 0 else float(e) / f for e in cand[col])
+            )
 
         qty, q_lo, q_hi, unit = area("extent_m2"), area("extent_lo_m2"), area("extent_hi_m2"), "m2"
     else:

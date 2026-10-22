@@ -419,6 +419,13 @@ def test_pothole_patching() -> None:
     assert r["measured_qty"] == pytest.approx(0.36) and r["verdict"] == PARTLY
 
 
+def test_pothole_seen_with_zero_area_is_not_patched() -> None:
+    # found on NH-48: two real potholes have extent 0 (outline not projected); summing areas read them as patched
+    w = work("POTHOLE_PATCH", 200, 300, qty=0.6)
+    r = one(w, potholes(earlier(), [0.0]), potholes(later(), [0.0]))
+    assert r["verdict"] != DONE and r["measured_qty"] > 0
+
+
 # --------------------------------------------------------------------------------------------
 # surface works
 # --------------------------------------------------------------------------------------------
