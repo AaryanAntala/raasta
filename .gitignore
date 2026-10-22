@@ -35,3 +35,8 @@ reports/
 serve/
 
 web/data/
+
+# Local inputs and archives (large; never commit)
+data/demo_inputs/
+demo_inputs.zip
+weights.zip
