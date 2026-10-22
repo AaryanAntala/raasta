@@ -23,7 +23,7 @@ import boto3
 
 REGION = "us-east-1"
 AMI_PARAM = "/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id"
-TYPE = "t3.large"
+TYPE = "m7i.xlarge"
 DISK_GB = 40
 STATE = Path("serve/host_state.json")
 BUNDLE = [
