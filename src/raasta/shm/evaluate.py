@@ -89,17 +89,16 @@ def evaluate_vanersborg(
     return Evaluation(res, table, metrics)
 
 
-def evaluate_route345(
+def route345_table(
     path: Path,
     cfg: ShmConfig | None = None,
     reference: str = "A15z",
     axes: tuple[str, ...] = ("y", "z"),
     neighbours: bool = True,
     free: bool = False,
-) -> Evaluation:
-    """Healthy: the baseline states. Events are whole tests, or with ``free`` the free-vibration windows after
-    each vehicle pass. A damage state is detected when the monitor alarms within it (the same sensor unusual
-    in two of its events in a row)."""
+) -> tuple[pd.DataFrame, dict[str, str], dict[str, dict[str, Any]]]:
+    """Feature table of Route 345 (one row per test, or per free-vibration window with ``free``), the place of each
+    sensor and sensor pair, and each state's recorded damage."""
     cfg = cfg or ShmConfig(mode_search_hz=(5.0, 15.0))
     records = read_route345(path, axes=axes)
     if reference not in records[0].names():
@@ -116,7 +115,28 @@ def evaluate_route345(
         if col.startswith("trans|"):
             a, b = col.split("|")[1].split("~")
             locations[f"{a}~{b}"] = f"between {locations.get(a, a)} and {locations.get(b, b)}"
-    meta = {str(r.state): r.meta for r in records}
+    meta = {str(r.state): dict(r.meta) for r in records}
+    return table, locations, meta
+
+
+def evaluate_route345(
+    path: Path | None = None,
+    cfg: ShmConfig | None = None,
+    reference: str = "A15z",
+    axes: tuple[str, ...] = ("y", "z"),
+    neighbours: bool = True,
+    free: bool = False,
+    prepared: tuple[pd.DataFrame, dict[str, str], dict[str, dict[str, Any]]] | None = None,
+) -> Evaluation:
+    """Healthy: the baseline states. Events are whole tests, or with ``free`` the free-vibration windows after
+    each vehicle pass. A damage state is detected when the monitor alarms within it (the same sensor unusual
+    in two of its events in a row). ``prepared`` is the output of ``route345_table``, to skip reading the file."""
+    cfg = cfg or ShmConfig(mode_search_hz=(5.0, 15.0))
+    if prepared is None:
+        if path is None:
+            raise ValueError("give the Route 345 file or a prepared feature table")
+        prepared = route345_table(path, cfg, reference, axes, neighbours, free)
+    table, locations, meta = prepared
     healthy = table["state"].str.startswith("baseline")
     res = assess(table, healthy, cfg, locations=locations)
     ev = res.events
