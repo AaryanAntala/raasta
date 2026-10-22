@@ -29,25 +29,33 @@ export default function MonitoringView() {
 
       <MonitorTry />
 
-      <h2 style={{ margin: "8px 0" }}>How well it works: our tests</h2>
+      <h2 style={{ margin: "8px 0" }}>Our test results</h2>
       <section className="home-grid" style={{ marginBottom: 16 }} aria-label="Results in short">
         <div className="panel">
-          <span className="eyebrow">Real crack, Vänersborg Bridge (Sweden)</span>
-          <p className="big ok">found in {Math.round(vs.hours_from_fracture_to_alarm)} h</p>
-          <p className="muted small">at the two gauges next to the cracked member; {vs.false_alarms} false alarms over {vs.healthy_test_openings} healthy openings</p>
+          <span className="eyebrow">Real bridge, real crack: Vänersborg, Sweden</span>
+          <p className="big ok">Alarm {Math.round(vs.hours_from_fracture_to_alarm)} h after the crack</p>
+          <p className="muted small">
+            It named the two gauges next to the cracked member. Before the crack: {vs.false_alarms} false alarms in{" "}
+            {vs.healthy_test_openings} openings of the healthy bridge.
+          </p>
         </div>
         <div className="panel">
-          <span className="eyebrow">Imposed damage, Route 345 Bridge (USA)</span>
-          <p className="big">{rs.damage_states_alarmed} of {rs.states.length} found</p>
-          <p className="muted small">{rs.healthy_flagged} of {rs.healthy_tests} healthy tests flagged; missed: the smallest damage (4 of 6 bolts out)</p>
+          <span className="eyebrow">Real bridge, damage made on purpose: Route 345, USA</span>
+          <p className="big">{rs.damage_states_alarmed} of {rs.states.length} damages caught</p>
+          <p className="muted small">
+            Engineers lifted a bearing and removed bolts step by step. Only the smallest damage (4 of 6 bolts out) was missed;{" "}
+            {rs.healthy_flagged} of {rs.healthy_tests} tests of the healthy bridge were flagged.
+          </p>
         </div>
         <div className="panel">
-          <span className="eyebrow">Sensor health</span>
-          <p className="big">{v.sensor_faults.length + r.sensor_faults.length} faults found</p>
-          <p className="muted small">dead or flat sensors are reported apart, so they are not mistaken for damage</p>
+          <span className="eyebrow">Broken sensors, told apart from damage</span>
+          <p className="big">{v.sensor_faults.length + r.sensor_faults.length} faulty sensors found</p>
+          <p className="muted small">On the two bridges above. Dead or stuck sensors are reported separately, so a broken sensor is not mistaken for a damaged bridge.</p>
         </div>
       </section>
 
+      <details className="disclose">
+        <summary>Show the full test results and how it works</summary>
       <section className="panel" style={{ marginBottom: 16 }} aria-labelledby="v-heading">
         <h2 id="v-heading">Vänersborg Bridge: a crack forms on 9 March 2023</h2>
         <p className="muted small">
@@ -66,7 +74,7 @@ export default function MonitoringView() {
       </section>
 
       <section className="panel" aria-labelledby="r-heading">
-        <h2 id="r-heading">Route 345 Bridge: six damages imposed one after another</h2>
+        <h2 id="r-heading">Route 345 Bridge: six damages made on purpose, one after another</h2>
         <p className="muted small">
           A steel road bridge with 30 accelerometers, tested under passing traffic on one day in 2008: two healthy states, then a
           bearing lifted and diaphragm bolts removed step by step. Each dot is one test.
@@ -92,6 +100,7 @@ export default function MonitoringView() {
         </div>
         <SensorNotes data={r} />
       </section>
+      </details>
     </div>
   );
 }

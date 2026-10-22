@@ -27,27 +27,32 @@ export default function TunnelView() {
 
       <TunnelTry />
 
-      <h2 style={{ margin: "8px 0" }}>How well it works: our tests</h2>
+      <h2 style={{ margin: "8px 0" }}>Our test results</h2>
       <section className="home-grid" style={{ marginBottom: 16 }} aria-label="Results in short">
         <div className="panel">
-          <span className="eyebrow">Lamps found, 355 hand-checked lamps</span>
-          <p className="big ok">{Math.round(ours.recall * 100)}% found, F1 {ours.f1.toFixed(2)}</p>
-          <p className="muted small">Mapillary's own detector: {Math.round(mly.recall * 100)}% found, F1 {mly.f1.toFixed(2)}</p>
+          <span className="eyebrow">Finding lamps: 69 tunnel photos, 355 lamps marked by hand</span>
+          <p className="big ok">{Math.round(ours.recall * 100)}% of lamps found</p>
+          <p className="muted small">
+            Score F1 {ours.f1.toFixed(2)} (1.00 = every lamp found and no false boxes). Mapillary's own detector on the same
+            photos: {Math.round(mly.recall * 100)}% found, F1 {mly.f1.toFixed(2)}.
+          </p>
         </div>
         <div className="panel">
-          <span className="eyebrow">A full drive, every lamp lit</span>
-          <p className="big ok">{d.lamps_out} lamps out reported</p>
-          <p className="muted small">{d.lamps_lit} lamps placed over {d.measured_m} m of Eidet tunnel from {d.usable} photos</p>
+          <span className="eyebrow">Real drive, every lamp working</span>
+          <p className="big ok">{d.lamps_out} false "lamp out"</p>
+          <p className="muted small">No working lamp wrongly reported out: {d.lamps_lit} lamps placed along {d.measured_m} m of the Eidet tunnel, Norway, from {d.usable} photos.</p>
         </div>
         {sw && (
           <div className="panel">
-            <span className="eyebrow">Lamps switched off in the photos</span>
+            <span className="eyebrow">Same drive, 15 lamps painted out as a test</span>
             <p className="big ok">{sw.found} of {sw.targets} found</p>
-            <p className="muted small">at the right place, with {sw.others} other lamps wrongly reported</p>
+            <p className="muted small">We painted 15 real lamps out of the photos, so we knew the answer. {sw.found} were found at the right place, and {sw.others} working lamps were wrongly reported.</p>
           </div>
         )}
       </section>
 
+      <details className="disclose">
+        <summary>Show the full test results and how it works</summary>
       <section className="panel" style={{ marginBottom: 16 }} aria-labelledby="strip-heading">
         <h2 id="strip-heading">Eidet tunnel, one drive: every lamp placed along the tunnel</h2>
         <p className="muted small">
@@ -108,6 +113,7 @@ export default function TunnelView() {
           ))}
         </div>
       </section>
+      </details>
     </div>
   );
 }

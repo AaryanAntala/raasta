@@ -60,19 +60,27 @@ export default function MonitorTry() {
 
   return (
     <section className="panel" style={{ marginBottom: 16 }} aria-labelledby="mtry-heading">
-      <h2 id="mtry-heading">Try it on your bridge's sensor readings</h2>
-      <p className="muted small">
-        A CSV with one row per event (a vehicle pass, an opening, a daily reading) and one column per sensor (any names):
-        an optional <code>time</code>, an optional <code>healthy</code> column (1 for events known to be from the healthy
-        bridge) and an optional <code>temperature</code>, whose effect is removed. Readings are compared as shares of the
-        load, so a heavier truck does not alarm and a member carrying a different share does.
-      </p>
+      <h2 id="mtry-heading">Try it</h2>
+      <ol className="try-steps">
+        <li>Upload your bridge's sensor readings, or click a sample</li>
+        <li>Press "Analyse"</li>
+        <li>Click an event on the chart to see which sensors moved</li>
+      </ol>
       <div className="filters">
         <label className="field inline row-field">
           Sensor table (.csv) <input type="file" accept=".csv,text/csv" disabled={busy} onChange={(e) => { setFile(e.target.files?.[0] ?? null); setBrush(null); if (mode === "chart") setMode("auto"); }} />
         </label>
         <button className="btn btn-primary" disabled={!ready} onClick={() => void run()}>{busy ? "Analysing…" : "Analyse"}</button>
       </div>
+      <details className="fmt">
+        <summary>What should the file look like?</summary>
+        <div>
+          A CSV with one row per event (a vehicle pass, an opening, a daily reading) and one column per sensor, with any
+          names. Optional columns: <code>time</code>, <code>healthy</code> (1 for events known to be from the healthy bridge)
+          and <code>temperature</code>, whose effect is removed. Readings are compared as shares of the load, so a heavier
+          truck does not alarm and a member carrying a different share does. Download a sample below to see one.
+        </div>
+      </details>
       <p className="small" style={{ marginTop: 6 }}>
         Or try a sample:{" "}
         {SAMPLES.map((s, i) => (
@@ -84,7 +92,7 @@ export default function MonitorTry() {
         ))}
       </p>
       <fieldset style={{ border: 0, padding: 0, margin: "8px 0 0" }}>
-        <legend className="small" style={{ marginBottom: 4 }}>The healthy period, learnt as normal:</legend>
+        <legend className="small" style={{ marginBottom: 4 }}>Healthy period (optional; the default suits most tables):</legend>
         <div className="filters" role="radiogroup" aria-label="Healthy period">
           {([
             ["auto", "the table's healthy column, else the first third"],

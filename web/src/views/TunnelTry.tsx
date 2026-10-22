@@ -42,8 +42,8 @@ export default function TunnelTry() {
     <section className="panel" style={{ marginBottom: 16 }} aria-labelledby="try-heading">
       <div className="panel-head">
         <div>
-          <h2 id="try-heading">Try it on your own photo or video</h2>
-          <p className="muted small">A photo or video taken inside a road tunnel, from a dashcam, a phone or a 360° camera. Uploads are deleted after the analysis; a video's frames are kept for the last 10 analyses only.</p>
+          <h2 id="try-heading">Try it</h2>
+          <p className="muted small">A photo or video from inside a road tunnel: dashcam, phone or 360° camera. A photo takes seconds; a video a few minutes.</p>
         </div>
         <div className="filters" role="group" aria-label="Input">
           <button className={mode === "photo" ? "chip on" : "chip"} aria-pressed={mode === "photo"} onClick={() => setMode("photo")}>Photo</button>
@@ -63,9 +63,8 @@ export default function TunnelTry() {
 
 function FovField({ hfov, setHfov }: { hfov: number; setHfov: (v: number) => void }) {
   return (
-    <label className="field inline row-field">
+    <label className="field inline row-field" title="Used only when the file carries no lens information. Phones about 70°, dashcams 100–140°; a 360° camera needs none. Leave 90 if unsure.">
       Field of view <input type="number" min={30} max={170} value={hfov} onChange={(e) => setHfov(Number(e.target.value) || 90)} style={{ width: 70 }} />°
-      <span className="muted small">used only when the file carries no focal length; phones ≈ 70°, dashcams 100–140°, 360° needs none</span>
     </label>
   );
 }
@@ -247,9 +246,8 @@ function VideoTry({ maxMb }: { maxMb: number }) {
         <label className="field inline row-field">
           Video (up to {maxMb} MB) <input type="file" accept="video/*" disabled={running} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </label>
-        <label className="field inline row-field">
+        <label className="field inline row-field" title="GPS is lost in a tunnel, so frames are placed along it by time at this speed">
           Average speed <input type="number" min={5} max={150} value={speed} onChange={(e) => setSpeed(Number(e.target.value) || 60)} style={{ width: 70 }} /> km/h
-          <span className="muted small">GPS is lost in a tunnel, so frames are placed by time at this speed</span>
         </label>
         <FovField hfov={hfov} setHfov={setHfov} />
         <button className="btn btn-primary" disabled={!file || running} onClick={() => void start()}>Start the analysis</button>
