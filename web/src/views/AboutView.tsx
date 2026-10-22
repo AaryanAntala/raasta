@@ -45,13 +45,14 @@ export default function AboutView({ corridor }: { corridor?: Corridor }) {
       <section>
         <h2>What it cannot do yet</h2>
         <ul>
-          <li>Ravelling, patching, edge breaks, drainage state, road studs and the condition of signs and barriers are not assessed
-            (no usable training data, or they failed the field check); they are shown as not assessed, never as fine or missing.
-            Delineators are not used on dashcam footage.</li>
+          <li>Ravelling, patching, edge breaks, drainage state, road studs and whether a sign or barrier is damaged or obscured are not
+            assessed (no usable training data, or they failed the field check); they are shown as not assessed, never as fine or
+            missing. Crash barriers are detected, so their presence or absence is judged (16 of 16 boxes right on NH-352, 15 of 16
+            on NH-48, by a person), but not their condition. Delineators are not used on dashcam footage.</li>
           <li>Detector precision was checked on random samples by a person, and the missing-asset findings were checked on one
             corridor (below). Recall, what the detectors miss, is not measured.</li>
           <li>The imagery covers one direction of travel, so the opposite approach cannot be checked.</li>
-          <li>Unit costs come from published Schedules of Rates of other states (Tamil Nadu Highways 2024-25, Mumbai MCGM 2023) until the Bihar RCD schedule is available; a few rates and several engineering thresholds still await confirmation.</li>
+          <li>Most unit costs come from the Bihar Road Construction Department Schedule of Rates (2021 and 2023 editions, so older than today's prices); a few items the Bihar schedule does not list (microsurfacing, edge repair, investigation, sign face) are still placeholders, one comes from the Tamil Nadu 2024-25 schedule, and several engineering thresholds await confirmation.</li>
         </ul>
       </section>
       {ev?.field_human && (

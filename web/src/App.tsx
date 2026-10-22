@@ -10,6 +10,7 @@ import StripView from "./views/StripView";
 import ResurveyView from "./views/ResurveyView";
 import SectionsView from "./views/SectionsView";
 import AboutView from "./views/AboutView";
+import BridgeView from "./views/BridgeView";
 import AddCorridorView from "./views/AddCorridorView";
 import ChangesView from "./views/ChangesView";
 import HomeView from "./views/HomeView";
@@ -42,7 +43,7 @@ export default function App() {
       <div className="workspace">
         <TopBar title={title} corridors={corridors} corridorId={corridorId} onCorridor={open} corridor={corridor} />
         <main className={tab === "corridor" ? "content fill" : "content"} id="main">
-          {tab === "add" ? (
+          {tab === "bridge" ? <BridgeView /> : tab === "add" ? (
             <AddCorridorView onAdded={(id) => {
               setCorridorId(id);
               setReload((n) => n + 1);
