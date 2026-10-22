@@ -551,3 +551,21 @@ a.attention-item:hover { background: var(--hover); text-decoration: none; }
 .field.inline.row-field select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .field.inline.row-field input[type="checkbox"] { width: auto; }
 .field.inline.row-field input[type="file"] { width: auto; max-width: 100%; }
+
+/* feature pages: detail folded away until asked for */
+details.disclose { margin: 4px 0 16px; }
+details.disclose > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel); color: var(--ink); font-weight: 500;
+}
+details.disclose > summary::-webkit-details-marker, details.fmt > summary::-webkit-details-marker { display: none; }
+details.disclose > summary::before, details.fmt > summary::before { content: "▸"; display: inline-block; transition: transform 140ms ease; }
+details.disclose[open] > summary::before, details.fmt[open] > summary::before { transform: rotate(90deg); }
+details.disclose[open] > summary { margin-bottom: 12px; }
+details.disclose > summary:hover { background: var(--hover); }
+details.fmt { margin: 6px 0; font-size: 13px; }
+details.fmt > summary { cursor: pointer; list-style: none; color: var(--accent); display: inline-flex; gap: 6px; }
+details.fmt > div { margin-top: 6px; color: var(--mut); }
+.try-steps { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; color: var(--mut); }
+.try-steps li::before { content: counter(step); counter-increment: step; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 9px; background: var(--chip); color: var(--ink); font-size: 11px; font-weight: 600; }
+.try-steps { counter-reset: step; }

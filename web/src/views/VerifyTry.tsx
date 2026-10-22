@@ -90,12 +90,12 @@ export default function VerifyTry() {
 
   return (
     <section className="panel" style={{ marginBottom: 16 }} aria-labelledby="vtry-heading">
-      <h2 id="vtry-heading">Try it: verify works between two surveys</h2>
-      <p className="muted small">
-        Pick the survey from before the works and the re-survey after. Any road analysed in this app can be used, including
-        one added from your own dashcam video under "Analyse a new road". Then check the earlier survey's planned works,
-        or upload a contractor's bill.
-      </p>
+      <h2 id="vtry-heading">Try it</h2>
+      <ol className="try-steps">
+        <li>Pick the survey before the works and the one after</li>
+        <li>Choose which works to check</li>
+        <li>Press "Verify the works"</li>
+      </ol>
       <div className="filters">
         <label className="field inline row-field">Before the works
           <select value={before} onChange={(e) => setBefore(e.target.value)}>{corridors?.map(option)}</select>
@@ -128,22 +128,24 @@ export default function VerifyTry() {
             <a className="btn btn-secondary btn-sm" href="/features/samples/claims_template.csv" download>Download a template</a>
           </div>
           <div className="filters" style={{ marginTop: 6 }}>
-            <label className="field inline row-field">Chainage at survey start <input type="number" value={offset} onChange={(e) => setOffset(Number(e.target.value) || 0)} style={{ width: 100 }} /> m
-              <span className="muted small">the project chainage where the survey video starts; 0 if the claims count from there</span>
+            <label className="field inline row-field" title="The project chainage where the survey video starts; 0 if the claims count from there">Chainage at survey start <input type="number" value={offset} onChange={(e) => setOffset(Number(e.target.value) || 0)} style={{ width: 100 }} /> m
             </label>
             <label className="field inline row-field"><input type="checkbox" checked={onAfter} onChange={(e) => setOnAfter(e.target.checked)} /> chainages are measured on the later survey</label>
           </div>
-          <p className="muted small">
-            One row per item: <code>work_id</code>, <code>treatment_code</code> (e.g. SIGN_INSTALL, BARRIER_INSTALL, POTHOLE_PATCH,
-            MARKING_REPAINT, MICRO_SURF), <code>qty</code>, and a place: <code>ch_from_m</code> (and <code>ch_to_m</code>) or
-            <code> lon_from</code>/<code>lat_from</code>. Optional: <code>side</code> (L/R), <code>sign_type</code>, <code>amount_inr</code>.
-          </p>
+          <details className="fmt">
+            <summary>What should the claims file look like?</summary>
+            <div>
+              One row per item: <code>work_id</code>, <code>treatment_code</code> (e.g. SIGN_INSTALL, BARRIER_INSTALL, POTHOLE_PATCH,
+              MARKING_REPAINT, MICRO_SURF), <code>qty</code>, and a place: <code>ch_from_m</code> (and <code>ch_to_m</code>) or
+              <code> lon_from</code>/<code>lat_from</code>. Optional: <code>side</code> (L/R), <code>sign_type</code>, <code>amount_inr</code>.
+              The template above has an example of each.
+            </div>
+          </details>
         </div>
       )}
       <div className="filters" style={{ marginTop: 8 }}>
         <label className="field inline row-field">
-          <input type="checkbox" checked={acrossCameras} onChange={(e) => setAcrossCameras(e.target.checked)} /> compare cracks and markings across different cameras
-          <span className="muted small">off by default: they look different through different cameras</span>
+          <input type="checkbox" checked={acrossCameras} onChange={(e) => setAcrossCameras(e.target.checked)} /> also compare cracks and markings when the cameras differ
         </label>
         <button className="btn btn-primary" disabled={busy || !before || !after || (works === "plan" && !planId) || (works === "claims" && !claims)} onClick={() => void run()}>
           {busy ? "Checking…" : "Verify the works"}

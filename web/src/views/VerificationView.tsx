@@ -39,25 +39,36 @@ export default function VerificationView() {
 
       <VerifyTry />
 
-      <h2 style={{ margin: "8px 0" }}>How well it works: our tests</h2>
+      <h2 style={{ margin: "8px 0" }}>Our test results</h2>
       <section className="home-grid" style={{ marginBottom: 16 }} aria-label="Results in short">
         <div className="panel">
-          <span className="eyebrow">Simulated works on a real survey</span>
-          <p className="big ok">{right} of {total}</p>
-          <p className="muted small">verdicts right, over {sim.length} random sets of claims on the 24.9 km NH-48 survey</p>
+          <span className="eyebrow">Test with known answers</span>
+          <p className="big ok">{right} of {total} right</p>
+          <p className="muted small">
+            We made a "before" copy of our real 24.9 km NH-48 survey with some signs and barriers removed and potholes added,
+            so we knew which claimed works were really done. {sim.length} random sets of claims, every verdict right.
+          </p>
         </div>
         <div className="panel">
-          <span className="eyebrow">Nothing was done</span>
-          <p className="big ok">{data.nothing_done.done} "done"</p>
-          <p className="muted small">when the survey is compared with itself, out of {Object.values(data.nothing_done).reduce((a, b) => a + b, 0)} planned works</p>
+          <span className="eyebrow">Safety test: no work was done</span>
+          <p className="big ok">{data.nothing_done.done} wrongly "done"</p>
+          <p className="muted small">
+            The same survey used as both before and after, so nothing changed. None of the{" "}
+            {Object.values(data.nothing_done).reduce((a, b) => a + b, 0)} planned works was called done: it never invents work.
+          </p>
         </div>
         <div className="panel">
-          <span className="eyebrow">Real re-survey, Aug 2025 to Mar 2026</span>
+          <span className="eyebrow">Real re-survey that took another route</span>
           <p className="big">{real.done} done · {real.not_assessable} can't tell</p>
-          <p className="muted small">the March drive mostly followed another stretch, with another camera; the verifier says so instead of guessing</p>
+          <p className="muted small">
+            Our March 2026 drive passed only about 30 of the 152 work sites of August 2025, and with a different camera. It
+            says "can't tell" for places it has no photos of, instead of guessing. A re-drive of the same road would judge most of them.
+          </p>
         </div>
       </section>
 
+      <details className="disclose">
+        <summary>Show the full test results and how it works</summary>
       <section className="panel" style={{ marginBottom: 16 }} aria-labelledby="how-heading">
         <h2 id="how-heading">How it decides, in plain words</h2>
         <ul className="list">
@@ -74,6 +85,7 @@ export default function VerificationView() {
 
       <SimulatedTable works={data.simulated.works} />
       <RealTable data={data} />
+      </details>
     </div>
   );
 }
@@ -89,8 +101,9 @@ function SimulatedTable({ works }: { works: Work[] }) {
         <div>
           <h2 id="sim-heading">Test with known answers: {right} of {works.length} right</h2>
           <p className="muted small">
-            The real August survey is the re-survey. The earlier survey is the same one with real signs and 50 m of barrier
-            removed and potholes added, so those works were "done". The other claims are at places where nothing changed.
+            "After" is our real August 2025 survey. "Before" is a copy of it with some real signs and 50 m of barrier
+            removed and potholes added, so works claimed at those places really were done. The other claims are at places
+            where nothing changed, so the right answer there is "not done".
           </p>
         </div>
         <div className="filters" role="group" aria-label="Work type">
@@ -139,8 +152,11 @@ function RealTable({ data }: { data: VerificationData }) {
     <section className="panel" aria-labelledby="real-heading">
       <div className="panel-head">
         <div>
-          <h2 id="real-heading">The real re-survey</h2>
-          <p className="muted small">{data.real_pair.before} → {data.real_pair.after}. Every planned work of the August survey.</p>
+          <h2 id="real-heading">The real re-survey: two drives that mostly don't overlap</h2>
+          <p className="muted small">
+            {data.real_pair.before} → {data.real_pair.after}. Every planned work of the August survey, checked against a March
+            drive that mostly took another route. Works it has no photos of are "can't tell", as they should be.
+          </p>
         </div>
         <label className="field inline row-field">
           <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> show the {works.length - judged.length} it can't tell
