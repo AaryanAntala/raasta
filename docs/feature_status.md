@@ -7,7 +7,7 @@ Checked 8 October 2026. A person judged random samples of detections and of NH-3
 | Video and GPS ingestion | cuts frames, finds the road from GPS, blurs people and vehicles | worked end to end on 4 drives and a test upload | works; slow on a laptop (about 6 min per km) |
 | Crack and pothole detection | Model A v3 | public test split; AI-assisted samples on 3 corridors | alligator and longitudinal good, transverse about 75% right, potholes too rare to judge (6 in 30 km). **Recall unmeasured.** |
 | Sign detection and type | Model B + Classifier C | **human audit:** 8 of 15 right on NH-352, 6 of 16 on NH-48; AI-assisted by night 8/10 | weak: about half the boxes are not real signs (on NH-352 I saw billboards and the camera watermark) |
-| Barrier detection | Barrier v2 | **human audit:** 16/16 on NH-352, 15/15 on NH-48 | good |
+| Barrier detection | Barrier v2 | **human audit:** 16/16 on NH-352, 15 of 16 on NH-48 (one unsure); presence only, not condition | good |
 | Faded marking detection | Model B | **human audit:** 9 of 16 right on NH-352 | weak; 18 found in 30 km |
 | Delineators | AHRV model | 0/25 right on dashcam, 7/12 on Mapillary | off for dashcam; unreliable |
 | Placement on the road (chainage) | projection from the camera | synthetic test within 2%; camera geometry measured by eye on dashcams | position error in metres **never measured against ground truth** |

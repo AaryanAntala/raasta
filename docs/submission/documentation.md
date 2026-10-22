@@ -50,7 +50,7 @@ individuals. Full page: [privacy and compliance](privacy_compliance.md). Licence
 component are listed in [licences](licences.md); datasets are described in the [dataset note](dataset_note.md).
 
 ## 5. What it does not do yet
-Ravelling, patching, edge break, drainage state and the condition of signs and barriers are not assessed; recall is not measured;
+Ravelling, patching, edge break, drainage state and whether a sign or barrier is damaged or obscured are not assessed (crash barriers are detected, so presence and absence are judged, but not condition); recall is not measured;
 the sign detector is the weakest part (about half of its boxes are not real signs); costs use other states' schedules of rates until
 Rodic's own are loaded. The [testing report](testing_report.md) lists every measured number and every limit.
 
