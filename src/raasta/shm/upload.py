@@ -102,20 +102,68 @@ def prepare(
             continue  # a text or empty column
         cols[c if c.split("|", 1)[0] in KINDS else f"shape|{c}"] = values
     plain = [c for c in cols if c.startswith("shape|") and c[6:] in df.columns]
-    if len(plain) >= 2:
-        # plain readings become each sensor's share of the event's total, so the load (a heavier truck, more
-        # traffic) cancels and a member carrying a different share stands out
-        block = pd.DataFrame({c: cols[c] for c in plain})
-        total = block.abs().mean(axis=1).replace(0.0, np.nan)
-        for c in plain:
-            cols[c] = block[c] / total
     sensors = len(cols)
-    shares_only = len(plain) >= 2 and len(plain) == len(cols)
-    out = pd.concat([out, pd.DataFrame(cols, index=df.index)], axis=1)
     if sensors < 2:
         raise TableError("at least two numeric sensor columns are needed")
     if sensors > MAX_SENSORS:
         raise TableError(f"{sensors} reading columns; at most {MAX_SENSORS} are accepted")
+    healthy, how = _healthy(df, out, lower, healthy_events, healthy_rows, healthy_dates)
+    faults = pd.Series("", index=df.index)
+    if len(plain) >= 2:
+        # plain readings become each sensor's share of the event's total, so the load (a heavier truck, more
+        # traffic) cancels and a member carrying a different share stands out. A faulty reading is left out and
+        # reported apart (a dead gauge is a maintenance job, not damage); the event's load is then taken from the
+        # sensors left, weighted by their healthy shares, so the others' shares do not move.
+        block = pd.DataFrame({c: cols[c] for c in plain})
+        bad = _faulty(block, healthy)
+        for c in plain:
+            sep = faults.where(faults == "", faults + "; ")
+            faults = faults.where(~bad[c], sep + f"{c[6:]}: {bad.attrs[c]}")
+        block = block.mask(bad)
+        typical = (block[healthy].abs().div(block[healthy].abs().mean(axis=1), axis=0)).median()
+        typical = (typical / typical.mean()).fillna(1.0)
+        present = block.notna()
+        total = block.abs().sum(axis=1) / present.mul(typical, axis=1).sum(axis=1)
+        total = total.replace(0.0, np.nan)
+        for c in plain:
+            cols[c] = block[c] / total
+    shares_only = len(plain) >= 2 and len(plain) == len(cols)
+    out = pd.concat([out, pd.DataFrame(cols, index=df.index)], axis=1)
+    if faults.ne("").any():
+        out["faults"] = faults
+    out["state"] = np.where(healthy, "healthy (learning)", "monitored")
+    out.attrs["healthy_from"] = how
+    out.attrs["shares_only"] = shares_only
+    return out, healthy, covariates
+
+
+def _faulty(block: pd.DataFrame, healthy: pd.Series) -> pd.DataFrame:
+    """Readings that cannot be trusted, per event and sensor: missing, about zero for a sensor that normally reads
+    well away from it (dead), or the same value 3 or more events in a row (stuck). ``attrs[sensor]`` says why."""
+    bad = pd.DataFrame(False, index=block.index, columns=block.columns)
+    for c in block.columns:
+        v = block[c]
+        typical = v[healthy].abs().median()
+        missing = v.isna() & bool(v.notna().any())
+        dead = v.notna() & (v.abs() <= 0.02 * typical) & (typical > 0)
+        run = v.ne(v.shift()).cumsum()
+        stuck = v.notna() & ~dead & (v.groupby(run).transform("size") >= 3)
+        bad[c] = missing | dead | stuck
+        reason = "stuck: the same reading event after event" if stuck.any() else ""
+        reason = "reads zero: no output" if dead.any() else reason
+        bad.attrs[c] = reason or "reading missing"
+    return bad
+
+
+def _healthy(
+    df: pd.DataFrame,
+    out: pd.DataFrame,
+    lower: dict[str, str],
+    healthy_events: int | None,
+    healthy_rows: tuple[int, int] | None,
+    healthy_dates: tuple[str, str] | None,
+) -> tuple[pd.Series, str]:
+    """The healthy events and how they were chosen (see ``prepare``)."""
     if healthy_rows is not None:
         lo, hi = sorted(healthy_rows)
         healthy = pd.Series((np.arange(len(df)) >= lo) & (np.arange(len(df)) <= hi), index=df.index)
@@ -144,10 +192,7 @@ def prepare(
         n = healthy_events or max(5, len(df) // 3)
         healthy = pd.Series(np.arange(len(df)) < n, index=df.index)
         how = f"the first {n} rows"
-    out["state"] = np.where(healthy, "healthy (learning)", "monitored")
-    out.attrs["healthy_from"] = how
-    out.attrs["shares_only"] = shares_only
-    return out, healthy, covariates
+    return healthy, how
 
 
 def analyse(
